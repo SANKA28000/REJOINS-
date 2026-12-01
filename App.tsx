@@ -1331,22 +1331,41 @@ if (tab === 'Accueil') {
             Trouve une activité et rejoins les participants.
           </Text>
           
-<TextInput
-  placeholder="Rechercher une activité ou une ville..."
-  placeholderTextColor="#9CA3AF"
-  value={searchQuery}
-  onChangeText={setSearchQuery}
+
+<View
   style={{
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#211F32',
-    color: '#FFFFFF',
     borderRadius: 14,
-    padding: 14,
-    marginTop: 12,
-    marginBottom: 12,
     borderWidth: 1,
     borderColor: '#7657E8',
+    marginTop: 12,
+    marginBottom: 12,
+    paddingRight: 12,
   }}
-/>
+>
+  <TextInput
+    placeholder="Rechercher une activité ou une ville..."
+    placeholderTextColor="#9CA3AF"
+    value={searchQuery}
+    onChangeText={setSearchQuery}
+    style={{
+      flex: 1,
+      color: '#FFFFFF',
+      padding: 14,
+    }}
+  />
+
+  {searchQuery.length > 0 ? (
+    <TouchableOpacity onPress={() => setSearchQuery('')}>
+      <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900' }}>
+        ✕
+      </Text>
+    </TouchableOpacity>
+  ) : null}
+</View>
+
 
           <TouchableOpacity
             style={styles.secondaryButton}
