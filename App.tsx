@@ -1396,29 +1396,30 @@ if (tab === 'Accueil') {
   </Text>
 ) : null}
 
+          
 {events
   .filter((event: any) => {
-    if (selectedCategory === 'Toutes') return true;
-
     const text = [
-  event.title,
-  event.name,
-  event.category,
-  event.description,
-  event.city,
-  event.location,
-  event.place,
-]
-  .filter(Boolean)
-  .join(' ')
-  .toLowerCase();
+      event.title,
+      event.name,
+      event.category,
+      event.description,
+      event.city,
+      event.location,
+      event.place,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
 
-if (
-  searchQuery.trim() &&
-  !text.includes(searchQuery.trim().toLowerCase())
-) {
-  return false;
-}
+    if (
+      searchQuery.trim() &&
+      !text.includes(searchQuery.trim().toLowerCase())
+    ) {
+      return false;
+    }
+
+    if (selectedCategory === 'Toutes') return true;
 
     const keywords: Record<string, string[]> = {
       Sport: ['sport', 'foot', 'football', 'tennis', 'basket', 'vélo', 'fitness'],
@@ -1434,6 +1435,7 @@ if (
     );
   })
   .map(renderEvent)}
+
 
 {Array.isArray(externalEvents) &&
   externalEvents
