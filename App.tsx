@@ -1498,7 +1498,10 @@ if (tab === 'Accueil') {
       return false;
     }
 
-    if (selectedCategory === 'Autour de moi') {
+    if (category === 'Autour de moi') {
+  setSelectedCategory('Autour de moi');
+  activateNearby();
+}
   if (!userLocation) return false;
 
   const location = event?.isLocatedAt?.[0];
