@@ -1498,7 +1498,41 @@ if (tab === 'Accueil') {
       return false;
     }
 
-    if (selectedCategory === 'Toutes') return true;
+    if (selectedCategory === 'Autour de moi') {
+  if (!userLocation) return false;
+
+  const location = event?.isLocatedAt?.[0];
+  const geo =
+    location?.geo ||
+    location?.geometry ||
+    location?.schema?.geo;
+
+  const coordinates = geo?.coordinates;
+
+  const latitude =
+    geo?.latitude ??
+    geo?.lat ??
+    (Array.isArray(coordinates) ? coordinates[1] : undefined);
+
+  const longitude =
+    geo?.longitude ??
+    geo?.long ??
+    geo?.lon ??
+    (Array.isArray(coordinates) ? coordinates[0] : undefined);
+
+  if (latitude == null || longitude == null) return false;
+
+  return (
+    getDistanceKm(
+      userLocation.latitude,
+      userLocation.longitude,
+      Number(latitude),
+      Number(longitude)
+    ) <= 25
+  );
+}
+
+if (selectedCategory === 'Toutes') return true;
 
     const keywords: Record<string, string[]> = {
       Sport: ['sport', 'foot', 'football', 'tennis', 'basket', 'vélo', 'fitness'],
