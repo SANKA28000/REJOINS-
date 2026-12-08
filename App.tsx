@@ -1417,16 +1417,16 @@ if (tab === 'Accueil') {
 
           
 {events
-  .filter((event: any) => {
-    const text = [
-      event.title,
-      event.name,
-      event.category,
-      event.description,
-      event.city,
-      event.location,
-      event.place,
-    ]
+  const text = [
+  event.title,
+  event.name,
+  event.category,
+  event.description,
+  event.city,
+  event.location,
+  event.place,
+  event.place_name,
+]
       .filter(Boolean)
       .join(' ')
       .toLowerCase();
