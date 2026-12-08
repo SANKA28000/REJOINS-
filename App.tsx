@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 
 import * as ImagePicker from 'expo-image-picker';
+import * as Location from 'expo-location';
 import { AuthProvider, useAuth } from './src/context/AuthProvider';
 import { supabase, supabaseConfigured } from './src/lib/supabaseClient';
 function urlBase64ToUint8Array(base64String: string) {
