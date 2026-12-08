@@ -209,6 +209,30 @@ const calendarDays = [
   ...Array(firstDayOfMonth).fill(null),
   ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
 ];
+  const activateNearby = async () => {
+  try {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+
+    if (status !== 'granted') {
+      setMessage('Autorise la localisation pour trouver les activités proches.');
+      return;
+    }
+
+    const position = await Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+    });
+
+    setUserLocation({
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+    });
+
+    setNearbyEnabled(true);
+    setMessage('Position récupérée !');
+  } catch (error) {
+    setMessage('Impossible de récupérer ta position.');
+  }
+};
 
 const selectCalendarDay = (day: number) => {
   const selected = new Date(
