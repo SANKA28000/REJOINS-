@@ -1417,7 +1417,7 @@ if (tab === 'Accueil') {
     marginVertical: 16,
   }}
 >
-  {['Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée'].map((category) => (
+  {['Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée', 'Autour de moi'].map((category) => (
     <TouchableOpacity
       key={category}
       onPress={() => setSelectedCategory(category)}
