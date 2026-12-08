@@ -1554,11 +1554,27 @@ if (
           : event?.label?.['@fr'] || 'Activité à découvrir';
 
       const address = event?.isLocatedAt?.[0]?.address?.[0];
-      const geo = event?.isLocatedAt?.[0]?.geo ||
-  event?.isLocatedAt?.[0]?.geometry;
+      const location = event?.isLocatedAt?.[0];
 
-const latitude = geo?.latitude ?? geo?.lat;
-const longitude = geo?.longitude ?? geo?.long ?? geo?.lon;
+const geo =
+  location?.geo ||
+  location?.geometry ||
+  location?.schema?.geo;
+
+const coordinates =
+  geo?.coordinates ||
+  location?.geo?.coordinates;
+
+const latitude =
+  geo?.latitude ??
+  geo?.lat ??
+  (Array.isArray(coordinates) ? coordinates[1] : undefined);
+
+const longitude =
+  geo?.longitude ??
+  geo?.long ??
+  geo?.lon ??
+  (Array.isArray(coordinates) ? coordinates[0] : undefined);
 
       const city =
         address?.addressLocality ||
