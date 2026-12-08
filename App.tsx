@@ -110,6 +110,12 @@ function AppContent() {
   const [participantCounts, setParticipantCounts] = useState<Record<string, number>>({});
   const [selectedCategory, setSelectedCategory] = useState('Toutes');
   const [searchQuery, setSearchQuery] = useState('');
+  const [userLocation, setUserLocation] = useState<{
+  latitude: number;
+  longitude: number;
+} | null>(null);
+
+const [nearbyEnabled, setNearbyEnabled] = useState(false);
   useEffect(() => {
   if (!chatConversationId) return;
 
