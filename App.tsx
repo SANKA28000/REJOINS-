@@ -1422,6 +1422,7 @@ if (tab === 'Accueil') {
       key={category}
       onPress={() => {
   if (category === 'Autour de moi') {
+    setSelectedCategory('Autour de moi');
     activateNearby();
   } else {
     setNearbyEnabled(false);
