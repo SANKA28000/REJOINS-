@@ -1566,6 +1566,7 @@ const geo =
   location?.geo ||
   location?.geometry ||
   location?.schema?.geo;
+  console.log('COORDONNÉES DATATOURISME :', geo);
 
 const coordinates =
   geo?.coordinates ||
