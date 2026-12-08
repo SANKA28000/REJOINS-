@@ -1416,17 +1416,19 @@ if (tab === 'Accueil') {
 ) : null}
 
           
+
 {events
-  const text = [
-  event.title,
-  event.name,
-  event.category,
-  event.description,
-  event.city,
-  event.location,
-  event.place,
-  event.place_name,
-]
+  .filter((event: any) => {
+    const text = [
+      event.title,
+      event.name,
+      event.category,
+      event.description,
+      event.city,
+      event.location,
+      event.place,
+      event.place_name,
+    ]
       .filter(Boolean)
       .join(' ')
       .toLowerCase();
@@ -1454,6 +1456,7 @@ if (tab === 'Accueil') {
     );
   })
   .map(renderEvent)}
+
 
 
 {Array.isArray(externalEvents) &&
