@@ -1420,7 +1420,14 @@ if (tab === 'Accueil') {
   {['Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée', 'Autour de moi'].map((category) => (
     <TouchableOpacity
       key={category}
-      onPress={() => setSelectedCategory(category)}
+      onPress={() => {
+  if (category === 'Autour de moi') {
+    activateNearby();
+  } else {
+    setNearbyEnabled(false);
+    setSelectedCategory(category);
+  }
+}}
       style={{
         backgroundColor:
           selectedCategory === category ? '#7657E8' : '#211F32',
