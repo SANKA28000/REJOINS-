@@ -1455,28 +1455,9 @@ if (tab === 'Accueil') {
 
           
 
+
 {events
   .filter((event: any) => {
-    const getDistanceKm = (
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number
-) => {
-  const toRad = (value: number) => (value * Math.PI) / 180;
-
-  const R = 6371;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) *
-      Math.cos(toRad(lat2)) *
-      Math.sin(dLon / 2) ** 2;
-
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-};
     const text = [
       event.title,
       event.name,
@@ -1498,44 +1479,10 @@ if (tab === 'Accueil') {
       return false;
     }
 
-    if (category === 'Autour de moi') {
-  setSelectedCategory('Autour de moi');
-  activateNearby();
-}
-  if (!userLocation) return false;
+    // Les événements internes n'ont pas encore de coordonnées GPS.
+    if (selectedCategory === 'Autour de moi') return false;
 
-  const location = event?.isLocatedAt?.[0];
-  const geo =
-    location?.geo ||
-    location?.geometry ||
-    location?.schema?.geo;
-
-  const coordinates = geo?.coordinates;
-
-  const latitude =
-    geo?.latitude ??
-    geo?.lat ??
-    (Array.isArray(coordinates) ? coordinates[1] : undefined);
-
-  const longitude =
-    geo?.longitude ??
-    geo?.long ??
-    geo?.lon ??
-    (Array.isArray(coordinates) ? coordinates[0] : undefined);
-
-  if (latitude == null || longitude == null) return false;
-
-  return (
-    getDistanceKm(
-      userLocation.latitude,
-      userLocation.longitude,
-      Number(latitude),
-      Number(longitude)
-    ) <= 25
-  );
-}
-
-if (selectedCategory === 'Toutes') return true;
+    if (selectedCategory === 'Toutes') return true;
 
     const keywords: Record<string, string[]> = {
       Sport: ['sport', 'foot', 'football', 'tennis', 'basket', 'vélo', 'fitness'],
@@ -1551,6 +1498,7 @@ if (selectedCategory === 'Toutes') return true;
     );
   })
   .map(renderEvent)}
+
 
 
 
