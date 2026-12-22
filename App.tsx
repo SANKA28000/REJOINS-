@@ -180,6 +180,33 @@ const [time, setTime] = useState('');
 const [showTimes, setShowTimes] = useState(false);
 const [reportingId, setReportingId] = useState<string | null>(null);
 const [reportStatus, setReportStatus] = useState<Record<string, string>>({});
+const [blockedIds, setBlockedIds] = useState<string[]>([]);
+const loadBlocks = async () => {
+  const { data, error } = await supabase.from('blocks').select('blocked_id');
+  if (!error) setBlockedIds((data || []).map((row: any) => row.blocked_id));
+};
+const toggleBlock = async (memberId: string) => {
+  if (!session) return;
+  const isBlocked = blockedIds.includes(memberId);
+  const { error } = isBlocked
+    ? await supabase
+        .from('blocks')
+        .delete()
+        .eq('blocker_id', session.user.id)
+        .eq('blocked_id', memberId)
+    : await supabase
+        .from('blocks')
+        .insert({ blocker_id: session.user.id, blocked_id: memberId });
+  setReportStatus((current) => ({
+    ...current,
+    [memberId]: error
+      ? 'L’action a échoué. Réessaie plus tard.'
+      : isBlocked
+        ? 'Membre débloqué.'
+        : 'Membre bloqué : vous ne pouvez plus vous écrire en privé.',
+  }));
+  if (!error) loadBlocks();
+};
 const sendReport = async (memberId: string, reason: string) => {
   setReportingId(null);
   setReportStatus((current) => ({ ...current, [memberId]: 'Envoi du signalement…' }));
@@ -385,6 +412,7 @@ useEffect(() => {
   if (tab === 'Membres') {
 
     loadDirectMembers();
+    loadBlocks();
 
   }
 
@@ -2066,6 +2094,11 @@ const longitude =
               <Text style={styles.muted}>🚩 Signaler ce membre</Text>
             </TouchableOpacity>
           )}
+          <TouchableOpacity onPress={() => toggleBlock(member.member_id)}>
+            <Text style={styles.muted}>
+              {blockedIds.includes(member.member_id) ? '✅ Débloquer ce membre' : '🚫 Bloquer ce membre'}
+            </Text>
+          </TouchableOpacity>
           {reportStatus[member.member_id] ? (
             <Text style={styles.eventInfo}>{reportStatus[member.member_id]}</Text>
           ) : null}
