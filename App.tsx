@@ -207,6 +207,32 @@ const toggleBlock = async (memberId: string) => {
   }));
   if (!error) loadBlocks();
 };
+const [showDelete, setShowDelete] = useState(false);
+const [deleteWord, setDeleteWord] = useState('');
+const [deleting, setDeleting] = useState(false);
+const [deleteError, setDeleteError] = useState('');
+const deleteAccount = async () => {
+  if (!session || deleteWord.trim().toUpperCase() !== 'SUPPRIMER') return;
+  const myId = session.user.id;
+  setDeleting(true);
+  setDeleteError('');
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) {
+    setDeleting(false);
+    setDeleteError('La suppression a échoué : ' + error.message);
+    return;
+  }
+  const { data: files } = await supabase.storage.from('Avatars').list(myId);
+  if (files && files.length > 0) {
+    await supabase.storage
+      .from('Avatars')
+      .remove(files.map((file) => `${myId}/${file.name}`));
+  }
+  setDeleting(false);
+  setShowDelete(false);
+  setDeleteWord('');
+  await signOut();
+};
 const sendReport = async (memberId: string, reason: string) => {
   setReportingId(null);
   setReportStatus((current) => ({ ...current, [memberId]: 'Envoi du signalement…' }));
@@ -2254,6 +2280,46 @@ const longitude =
             Me déconnecter
           </Text>
         </TouchableOpacity>
+
+        {showDelete ? (
+          <View style={{ marginTop: 24 }}>
+            <Text style={styles.eventInfo}>
+              Cette action est définitive. Ton profil, tes messages, les activités que tu as créées et leurs discussions seront supprimés.
+            </Text>
+            <Text style={styles.fieldLabel}>Écris SUPPRIMER pour confirmer</Text>
+            <TextInput
+              style={styles.input}
+              value={deleteWord}
+              onChangeText={setDeleteWord}
+              autoCapitalize="characters"
+              autoCorrect={false}
+            />
+            <TouchableOpacity
+              style={[styles.primaryButton, { backgroundColor: '#B91C1C', opacity: deleteWord.trim().toUpperCase() === 'SUPPRIMER' ? 1 : 0.4 }]}
+              onPress={deleteAccount}
+              disabled={deleting || deleteWord.trim().toUpperCase() !== 'SUPPRIMER'}
+            >
+              <Text style={styles.primaryButtonText}>
+                {deleting ? 'Suppression…' : 'Supprimer définitivement'}
+              </Text>
+            </TouchableOpacity>
+            {deleteError ? <Text style={styles.message}>{deleteError}</Text> : null}
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              onPress={() => {
+                setShowDelete(false);
+                setDeleteWord('');
+                setDeleteError('');
+              }}
+            >
+              <Text style={styles.secondaryButtonText}>Annuler</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity style={{ marginTop: 24 }} onPress={() => setShowDelete(true)}>
+            <Text style={styles.muted}>Supprimer mon compte</Text>
+          </TouchableOpacity>
+        )}
      </View>
     );
   }
