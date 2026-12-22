@@ -177,6 +177,7 @@ const [date, setDate] = useState(
   new Date(Date.now() + 86400000).toISOString().slice(0, 10)
 );
 const [time, setTime] = useState('');
+const [showTimes, setShowTimes] = useState(false);
 const [showPreview, setShowPreview] = useState(false);
 const [showCalendar, setShowCalendar] = useState(false);
 const [calendarMonth, setCalendarMonth] = useState(new Date());
@@ -1825,17 +1826,18 @@ const longitude =
   </View>
 )}
 
-<TextInput
+<TouchableOpacity
   style={styles.input}
-  placeholder="Heure (ex. 18:30)"
-  placeholderTextColor="#85849A"
-  value={time}
-  onChangeText={setTime}
-  keyboardType="numbers-and-punctuation"
-/>
+  onPress={() => setShowTimes(!showTimes)}
+>
+  <Text style={{ color: time ? '#FFFFFF' : '#85849A' }}>
+    {time || 'Choisir une heure'}
+  </Text>
+</TouchableOpacity>
 
 
 
+{showTimes ? (
 <View style={{
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -1851,7 +1853,10 @@ const longitude =
     return (
       <TouchableOpacity
         key={hourLabel}
-        onPress={() => setTime(hourLabel)}
+        onPress={() => {
+          setTime(hourLabel);
+          setShowTimes(false);
+        }}
         style={{
           width: '23%',
           paddingVertical: 12,
@@ -1868,6 +1873,7 @@ const longitude =
     );
   })}
 </View>
+) : null}
   
           <TextInput
             style={styles.input}
