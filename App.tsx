@@ -1844,8 +1844,8 @@ const longitude =
   justifyContent: 'space-between',
   marginTop: 12,
 }}>
-  {Array.from({ length: 61 }, (_, index) => {
-    const totalMinutes = 9 * 60 + index * 15;
+  {Array.from({ length: 96 }, (_, index) => {
+    const totalMinutes = index * 15;
     const hour = Math.floor(totalMinutes / 60) % 24;
     const minutes = totalMinutes % 60;
     const hourLabel = `${String(hour).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
