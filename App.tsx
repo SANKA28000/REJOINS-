@@ -343,6 +343,7 @@ async function sendChatMessage() {
   if (!userId || !chatConversationId || !chatDraft.trim()) return;
 
   const body = chatDraft.trim();
+  setMessage('');
 
   const { data: insertedMessage, error } = await supabase
     .from('messages')
@@ -423,8 +424,9 @@ async function openDirectChat(member: DirectMember) {
   setSelectedDirectMember(member);
   setSelectedChat(`direct:${member.member_id}`);
   setSelectedChatTitle(
-    `${member.first_name} ${member.last_name}`
+    [member.first_name, member.last_name].filter(Boolean).join(' ') || 'Membre REJOINS'
   );
+  setMessage('');
   setChatMessages([]);
   setChatConversationId(null);
 
@@ -2266,6 +2268,8 @@ const longitude =
 
   return (
 
+    <SafeAreaView style={styles.container}>
+    <ScrollView contentContainerStyle={styles.contentInner} keyboardShouldPersistTaps="handled">
     <View>
 
       <TouchableOpacity
@@ -2274,6 +2278,7 @@ const longitude =
 
         onPress={() => {
 
+          setMessage('');
           setSelectedChat(null);
 
           setChatConversationId(null);
@@ -2286,7 +2291,7 @@ const longitude =
 
         <Text style={styles.secondaryButtonText}>
 
-          ← Retour aux activités
+          ← Retour
 
         </Text>
 
@@ -2294,7 +2299,7 @@ const longitude =
 
       <Text style={styles.heading}>
 
-        💬 {selectedChatTitle || currentEvent?.title || 'Discussion'}
+        💬 {selectedChatTitle.trim() || currentEvent?.title || 'Discussion'}
 
       </Text>
 
@@ -2388,12 +2393,15 @@ const longitude =
             </Text>
 
           </TouchableOpacity>
+          {message ? <Text style={styles.message}>{message}</Text> : null}
 
         </View>
 
       )}
 
     </View>
+    </ScrollView>
+    </SafeAreaView>
 
   );
 
