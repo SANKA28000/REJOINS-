@@ -1422,6 +1422,20 @@ if (tab === 'Accueil') {
       key={category}
       onPress={() => {
   if (category === 'Autour de moi') {
+    if (selectedCategory === 'Autour de moi') {
+  if (!userLocation) return false;
+  const loc = event?.isLocatedAt?.[0];
+  const geo = loc?.geo || loc?.geometry || loc?.schema?.geo;
+  const lat = Number(geo?.latitude ?? geo?.lat ?? geo?.coordinates?.[1]);
+  const lon = Number(geo?.longitude ?? geo?.long ?? geo?.lon ?? geo?.coordinates?.[0]);
+  if (Number.isNaN(lat) || Number.isNaN(lon)) return false;
+  const rad = Math.PI / 180;
+  const a =
+    Math.sin(((lat - userLocation.latitude) * rad) / 2) ** 2 +
+    Math.cos(userLocation.latitude * rad) * Math.cos(lat * rad) *
+    Math.sin(((lon - userLocation.longitude) * rad) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(a)) <= 25;
+}
     setSelectedCategory('Autour de moi');
     activateNearby();
   } else {
