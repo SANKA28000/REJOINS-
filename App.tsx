@@ -1990,13 +1990,27 @@ const longitude =
         directMembers.map((member) => (
           <TouchableOpacity
             key={member.member_id}
-            style={styles.eventCard}
+            style={[styles.eventCard, { padding: 16 }]}
             onPress={() => openDirectChat(member)}
           >
-            <Text style={styles.eventTitle}>
-              {member.first_name} {member.last_name}
-              {member.is_verified ? ' ✓' : ''}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+              {member.avatar_url ? (
+                <Image
+                  source={{ uri: member.avatar_url }}
+                  style={{ width: 56, height: 56, borderRadius: 28 }}
+                />
+              ) : (
+                <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 18 }}>
+                    {((member.first_name?.[0] || '') + (member.last_name?.[0] || '')).toUpperCase() || 'R'}
+                  </Text>
+                </View>
+              )}
+              <Text style={[styles.eventTitle, { flex: 1 }]}>
+                {[member.first_name, member.last_name].filter(Boolean).join(' ') || 'Membre REJOINS'}
+                {member.is_verified ? ' ✓' : ''}
+              </Text>
+            </View>
 
             <Text style={styles.eventInfo}>
               📍 {member.city || 'Ville non renseignée'}
