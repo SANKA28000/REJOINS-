@@ -95,6 +95,10 @@ function AppContent() {
 
   const [tab, setTab] = useState<Tab>('Accueil');
   const [events, setEvents] = useState<EventItem[]>([]);
+  // Les activités restent visibles jusqu'à 3 h après leur début.
+  const upcomingEvents = events.filter(
+    (event) => new Date(event.starts_at).getTime() > Date.now() - 3 * 60 * 60 * 1000
+  );
   const [externalEvents, setExternalEvents] = useState<any[]>([]);
   const [memberships, setMemberships] = useState<string[]>([]);
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
@@ -1349,7 +1353,7 @@ if (tab === 'Accueil') {
         Les prochaines activités
       </Text>
 
-      {events.slice(0, 3).map(renderEvent)}
+      {upcomingEvents.slice(0, 3).map(renderEvent)}
     </View>
   );
 }
@@ -1448,7 +1452,7 @@ if (tab === 'Accueil') {
 
 {busy ? <ActivityIndicator color="#A78BFA" /> : null}
 
-{events.length === 0 && externalEvents.length === 0 && !busy ? (
+{upcomingEvents.length === 0 && externalEvents.length === 0 && !busy ? (
   <Text style={styles.muted}>
     Aucune activité pour le moment. Tu peux en créer une !
   </Text>
@@ -1457,7 +1461,7 @@ if (tab === 'Accueil') {
           
 
 
-{events
+{upcomingEvents
   .filter((event: any) => {
     const text = [
       event.title,
