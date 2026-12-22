@@ -479,7 +479,7 @@ async function openDirectChat(member: DirectMember) {
         .select('id, first_name, last_name, avatar_url')
         .in('id', participantIds);
       
-        setMessage(profilesError ? 'Erreur profils : ' + profilesError.message : 'Profils récupérés : ' + (profiles?.length || 0));
+        if (profilesError) setMessage('Erreur profils : ' + profilesError.message);
         const profilesById: Record<string, any> = {};
 
         (profiles || []).forEach((profile: any) => {
