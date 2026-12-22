@@ -2052,6 +2052,28 @@ const longitude =
           <Text style={styles.helpText}>
             4. Consulte ton profil pour gérer ton compte.
           </Text>
+          <Text style={styles.sectionTitle}>Rencontrer en sécurité</Text>
+          <Text style={styles.helpText}>
+            • Pour une première rencontre, choisis un lieu public et fréquenté.
+          </Text>
+          <Text style={styles.helpText}>
+            • Préviens un proche : où tu vas, avec qui et à quelle heure tu rentres.
+          </Text>
+          <Text style={styles.helpText}>
+            • Prévois ton propre moyen pour venir et repartir.
+          </Text>
+          <Text style={styles.helpText}>
+            • Ne donne pas ton adresse, tes coordonnées bancaires ou tes mots de passe.
+          </Text>
+          <Text style={styles.helpText}>
+            • N’envoie jamais d’argent à une personne rencontrée sur l’application.
+          </Text>
+          <Text style={styles.helpText}>
+            • Si tu te sens mal à l’aise, tu peux partir à tout moment.
+          </Text>
+          <Text style={styles.helpText}>
+            • En cas de danger, appelle le 17 ou le 112 (114 par SMS pour les personnes sourdes ou malentendantes).
+          </Text>
         </View>
       );
     } 
