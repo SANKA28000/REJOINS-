@@ -2086,6 +2086,7 @@ const longitude =
           Connecté avec : {session.user.email}
         </Text>
 
+        <Text style={styles.fieldLabel}>Prénom</Text>
         <TextInput
           style={styles.input}
           placeholder="Prénom"
@@ -2093,6 +2094,7 @@ const longitude =
           onChangeText={setProfileFirstName}
         />
 
+        <Text style={styles.fieldLabel}>Nom</Text>
         <TextInput
           style={styles.input}
           placeholder="Nom"
@@ -2100,6 +2102,7 @@ const longitude =
           onChangeText={setProfileLastName}
         />
 
+        <Text style={styles.fieldLabel}>Ville</Text>
         <TextInput
           style={styles.input}
           placeholder="Ville"
@@ -2107,6 +2110,7 @@ const longitude =
           onChangeText={setProfileCity}
         />
 
+        <Text style={styles.fieldLabel}>Présentation</Text>
         <TextInput
           style={[styles.input, styles.multiline]}
           placeholder="Présente-toi"
@@ -2115,6 +2119,7 @@ const longitude =
           multiline
         />
 
+        <Text style={styles.fieldLabel}>Centres d’intérêt</Text>
         <TextInput
           style={styles.input}
           placeholder="Mes centres d'intérêt"
