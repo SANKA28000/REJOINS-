@@ -178,6 +178,21 @@ const [date, setDate] = useState(
 );
 const [time, setTime] = useState('');
 const [showTimes, setShowTimes] = useState(false);
+const [reportingId, setReportingId] = useState<string | null>(null);
+const [reportStatus, setReportStatus] = useState<Record<string, string>>({});
+const sendReport = async (memberId: string, reason: string) => {
+  setReportingId(null);
+  setReportStatus((current) => ({ ...current, [memberId]: 'Envoi du signalement…' }));
+  const { error } = await supabase
+    .from('member_reports')
+    .insert({ reported_id: memberId, reason });
+  setReportStatus((current) => ({
+    ...current,
+    [memberId]: error
+      ? 'Le signalement n’a pas pu être envoyé. Réessaie plus tard.'
+      : 'Merci, ton signalement a été envoyé.',
+  }));
+};
 const [showPreview, setShowPreview] = useState(false);
 const [showCalendar, setShowCalendar] = useState(false);
 const [calendarMonth, setCalendarMonth] = useState(new Date());
@@ -1994,9 +2009,9 @@ const longitude =
         <ActivityIndicator color="#A78BFA" />
       ) : (
         directMembers.map((member) => (
+          <View key={member.member_id} style={{ marginBottom: 18 }}>
           <TouchableOpacity
-            key={member.member_id}
-            style={[styles.eventCard, { padding: 16 }]}
+            style={[styles.eventCard, { padding: 16, marginBottom: 8 }]}
             onPress={() => openDirectChat(member)}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
@@ -2030,6 +2045,31 @@ const longitude =
               💬 Envoyer un message
             </Text>
           </TouchableOpacity>
+          {reportingId === member.member_id ? (
+            <View>
+              <Text style={styles.eventInfo}>Pourquoi signales-tu ce membre ?</Text>
+              {['Comportement insultant ou menaçant', 'Faux profil', 'Demande d’argent ou arnaque', 'Contenu inapproprié'].map((reason) => (
+                <TouchableOpacity
+                  key={reason}
+                  style={styles.secondaryButton}
+                  onPress={() => sendReport(member.member_id, reason)}
+                >
+                  <Text style={styles.secondaryButtonText}>{reason}</Text>
+                </TouchableOpacity>
+              ))}
+              <TouchableOpacity onPress={() => setReportingId(null)}>
+                <Text style={styles.muted}>Annuler</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity onPress={() => setReportingId(member.member_id)}>
+              <Text style={styles.muted}>🚩 Signaler ce membre</Text>
+            </TouchableOpacity>
+          )}
+          {reportStatus[member.member_id] ? (
+            <Text style={styles.eventInfo}>{reportStatus[member.member_id]}</Text>
+          ) : null}
+          </View>
         ))
       )}
     </View>
@@ -2300,7 +2340,6 @@ const longitude =
           />
 
           <TouchableOpacity
-
             style={styles.primaryButton}
 
             onPress={sendChatMessage}
