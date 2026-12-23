@@ -946,7 +946,7 @@ if (
       category,
       description: description.trim(),
       starts_at: startDate.toISOString(),
-      place_name: [place.trim(), town].filter(Boolean).join(', '),
+      place_name: (sameTown(place.trim()) ? [town] : [place.trim(), town]).filter(Boolean).join(', '),
       wheelchair_accessible: accessible,
       max_participants: maximum,
     });
@@ -2088,7 +2088,7 @@ const longitude =
     </Text>
 
     <Text style={{ color: '#D8D4EC', marginBottom: 8 }}>
-      Lieu : {[place, placeCity || profileCity].filter(Boolean).join(', ') || 'Non renseigné'}
+      Lieu : {[place.trim(), (placeCity || profileCity).trim()].filter((part, i, all) => part && all.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === i).join(', ') || 'Non renseigné'}
     </Text>
 
     <Text style={{ color: '#D8D4EC', marginBottom: 8 }}>
