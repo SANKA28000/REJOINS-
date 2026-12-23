@@ -63,11 +63,11 @@ const distanceKm = (lat1: number, lon1: number, lat2: number, lon2: number) => {
 };
 
 // Cherche les coordonnées d'un lieu avec le géocodage public de l'IGN.
-const geocodePlace = async (query: string) => {
+const geocodePlace = async (query: string, params = 'index=address,poi') => {
   if (query.length < 3) return null;
   try {
     const response = await fetch(
-      `https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(query)}&index=address,poi&limit=1`
+      `https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(query)}&${params}&limit=1`
     );
     if (!response.ok) return null;
     const feature = (await response.json())?.features?.[0];
@@ -283,6 +283,7 @@ const [calendarMonth, setCalendarMonth] = useState(new Date());
 const [selectedDay, setSelectedDay] = useState(new Date(date + 'T12:00:00'));
 
 const [place, setPlace] = useState('');
+const [placeCity, setPlaceCity] = useState('');
 const [accessible, setAccessible] = useState(false);
 const [maxParticipants, setMaxParticipants] = useState('16');
 
@@ -928,7 +929,14 @@ if (
     setBusy(true);
     setMessage('');
 
-    const location = await geocodePlace(place.trim());
+    // Lieu précis s'il est trouvé dans la bonne ville, sinon centre de la ville.
+    const town = (placeCity || profileCity).trim();
+    const sameTown = (a: string) =>
+      a.toLowerCase().replace(/[-\s]+/g, ' ') === town.toLowerCase().replace(/[-\s]+/g, ' ');
+    let location = await geocodePlace(`${place.trim()} ${town}`.trim());
+    if (town && (!location || !sameTown(location.city))) {
+      location = await geocodePlace(town, 'index=address&type=municipality');
+    }
 
     const { error } = await supabase.from('events').insert({
       latitude: location?.latitude ?? null,
@@ -938,7 +946,7 @@ if (
       category,
       description: description.trim(),
       starts_at: startDate.toISOString(),
-      place_name: place.trim(),
+      place_name: [place.trim(), town].filter(Boolean).join(', '),
       wheelchair_accessible: accessible,
       max_participants: maximum,
     });
@@ -956,6 +964,7 @@ if (
     setDate('');
     setTime('');
     setPlace('');
+    setPlaceCity('');
     setAccessible(false);
     setMaxParticipants('16');
 
@@ -2003,6 +2012,15 @@ const longitude =
             onChangeText={setPlace}
           />
 
+          <Text style={styles.fieldLabel}>Ville de l’activité</Text>
+          <TextInput
+            style={styles.input}
+            placeholder={profileCity || 'Ex. Lucé'}
+            placeholderTextColor="#85849A"
+            value={placeCity}
+            onChangeText={setPlaceCity}
+          />
+
           <TextInput
             style={styles.input}
             placeholder="Nombre maximum de participants (ex. 16)"
@@ -2070,7 +2088,7 @@ const longitude =
     </Text>
 
     <Text style={{ color: '#D8D4EC', marginBottom: 8 }}>
-      Lieu : {place || 'Non renseigné'}
+      Lieu : {[place, placeCity || profileCity].filter(Boolean).join(', ') || 'Non renseigné'}
     </Text>
 
     <Text style={{ color: '#D8D4EC', marginBottom: 8 }}>
