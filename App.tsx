@@ -52,7 +52,37 @@ type DirectMember = {
   interests: string | null;
   is_verified: boolean;
 };
+// Distance à vol d'oiseau entre deux points, en kilomètres.
+const distanceKm = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const rad = Math.PI / 180;
+  const a =
+    Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+    Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(a));
+};
+
+// Cherche les coordonnées d'un lieu avec le géocodage public de l'IGN.
+const geocodePlace = async (query: string) => {
+  if (query.length < 3) return null;
+  try {
+    const response = await fetch(
+      `https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(query)}&index=address,poi&limit=1`
+    );
+    if (!response.ok) return null;
+    const feature = (await response.json())?.features?.[0];
+    if (!feature || Number(feature.properties?.score ?? 0) < 0.5) return null;
+    const [longitude, latitude] = feature.geometry.coordinates;
+    const city = [].concat(feature.properties?.city || [])[0] || '';
+    return { latitude: Number(latitude), longitude: Number(longitude), city: String(city) };
+  } catch {
+    return null;
+  }
+};
+
 type EventItem = {
+  latitude?: number | null;
+  longitude?: number | null;
   id: string;
   creator_id: string;
   title: string;
@@ -898,7 +928,11 @@ if (
     setBusy(true);
     setMessage('');
 
+    const location = await geocodePlace(place.trim());
+
     const { error } = await supabase.from('events').insert({
+      latitude: location?.latitude ?? null,
+      longitude: location?.longitude ?? null,
       creator_id: userId,
       title: title.trim(),
       category,
@@ -925,7 +959,11 @@ if (
     setAccessible(false);
     setMaxParticipants('16');
 
-    setMessage('Ton activité a bien été créée !');
+    setMessage(
+      location
+        ? `Ton activité a bien été créée ! Lieu repéré : ${location.city || 'oui'}.`
+        : 'Ton activité a été créée, mais le lieu n’a pas été localisé : elle n’apparaîtra pas dans « Autour de moi ».'
+    );
     setTab('Découvrir');
     loadEvents();
   }
@@ -1564,8 +1602,11 @@ if (tab === 'Accueil') {
       return false;
     }
 
-    // Les événements internes n'ont pas encore de coordonnées GPS.
-    if (selectedCategory === 'Autour de moi') return false;
+    // Seules les activités dont le lieu a été localisé peuvent être filtrées.
+    if (selectedCategory === 'Autour de moi') {
+      if (!userLocation || event.latitude == null || event.longitude == null) return false;
+      return distanceKm(userLocation.latitude, userLocation.longitude, event.latitude, event.longitude) <= 25;
+    }
 
     if (selectedCategory === 'Toutes') return true;
 
