@@ -16,6 +16,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { AuthProvider, useAuth } from './src/context/AuthProvider';
 import { supabase, supabaseConfigured } from './src/lib/supabaseClient';
+import PrivacyPolicy from './src/PrivacyPolicy';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -1002,6 +1003,12 @@ if (
   </TouchableOpacity>
 </View>
 
+          {isSignup ? (
+            <Text style={[styles.subtitle, { fontSize: 13 }]}>
+              En créant un compte, tu confirmes avoir 18 ans ou plus. Lis la politique de confidentialité ci-dessous.
+            </Text>
+          ) : null}
+
           {message ? <Text style={styles.message}>{message}</Text> : null}
 
           <TouchableOpacity
@@ -1030,6 +1037,7 @@ if (
                 : 'Créer un nouveau compte'}
             </Text>
           </TouchableOpacity>
+          <PrivacyPolicy />
         </ScrollView>
       </SafeAreaView>
     );
@@ -2175,6 +2183,7 @@ const longitude =
           <Text style={styles.helpText}>
             • En cas de danger, appelle le 17 ou le 112 (114 par SMS pour les personnes sourdes ou malentendantes).
           </Text>
+          <PrivacyPolicy />
         </View>
       );
     } 
