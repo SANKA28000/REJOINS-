@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Clés de notification</title>
+<style>
+body{margin:0;padding:20px 16px;background:#11101c;color:#fff;font:16px/1.4 -apple-system,sans-serif}
+h1{font-size:22px}
+section{background:#1a182a;border-radius:14px;padding:14px;margin:14px 0}
+code{display:block;word-break:break-all;color:#c4b5fd;margin:8px 0;-webkit-user-select:all;user-select:all}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#7657e8;color:#fff;font-size:16px;font-weight:700}
+</style>
+</head>
+<body>
+<h1>Clés de notification REJOINS</h1>
+<p>Les clés sont créées sur ton téléphone et ne sont envoyées nulle part. Ne fais pas de capture de cette page.</p>
+<section>
+<b>1. Clé publique</b>
+<p>À coller dans Vercel (EXPO_PUBLIC_VAPID_PUBLIC_KEY) et dans Supabase (VAPID_PUBLIC_KEY).</p>
+<code id="pub">…</code>
+<button data-target="pub">Copier la clé publique</button>
+</section>
+<section>
+<b>2. Clé privée (secrète)</b>
+<p>À coller uniquement dans Supabase (VAPID_PRIVATE_KEY).</p>
+<code id="priv">••••••••</code>
+<button data-target="priv">Copier la clé privée</button>
+</section>
+<p id="status"></p>
+<script>
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let keys = null;
+async function init() {
+  try { keys = JSON.parse(sessionStorage.getItem('vapid')); } catch (e) {}
+  if (!keys) {
+    const pair = await crypto.subtle.generateKey({name:'ECDSA', namedCurve:'P-256'}, true, ['sign','verify']);
+    const pub = b64(new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey)));
+    const priv = (await crypto.subtle.exportKey('jwk', pair.privateKey)).d;
+    keys = {pub, priv};
+    try { sessionStorage.setItem('vapid', JSON.stringify(keys)); } catch (e) {}
+  }
+  document.getElementById('pub').textContent = keys.pub;
+}
+document.querySelectorAll('button').forEach(button => button.addEventListener('click', async () => {
+  const id = button.dataset.target;
+  const status = document.getElementById('status');
+  try {
+    await navigator.clipboard.writeText(keys[id]);
+    status.textContent = id === 'pub' ? 'Clé publique copiée.' : 'Clé privée copiée.';
+  } catch (e) {
+    document.getElementById(id).textContent = keys[id];
+    status.textContent = 'Copie impossible : sélectionne le texte à la main.';
+  }
+  status.scrollIntoView();
+}));
+init();
+</script>
+</body>
+</html>
