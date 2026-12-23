@@ -875,7 +875,10 @@ async function openDirectChat(member: DirectMember) {
       setMessage('Notifications activées sur cet appareil !');
     } catch (error) {
       console.error('Erreur notifications REJOINS :', error);
-      setMessage('Impossible d’activer les notifications. Réessaie.');
+      const details = error as { name?: string; message?: string };
+      setMessage(
+        `Impossible d’activer les notifications : ${details?.name || 'Erreur'} - ${details?.message || String(error)} (clé : ${(process.env.EXPO_PUBLIC_VAPID_PUBLIC_KEY || '').length} caractères)`
+      );
     }
   }
   async function createEvent() {
