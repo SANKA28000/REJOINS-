@@ -28,10 +28,12 @@ const AUTH_ERRORS: Record<string, string> = {
   over_request_rate_limit: 'Trop d’essais. Patiente quelques minutes.',
   email_address_not_authorized:
     'Les inscriptions par e-mail ne sont pas encore ouvertes pour cette adresse.',
+  otp_expired: 'Code incorrect ou expiré. Vérifie-le ou demande un nouveau code.',
+  same_password: 'Choisis un mot de passe différent de l’ancien.',
   signup_disabled: 'Les inscriptions sont fermées pour le moment.',
 };
 
-function frenchError(error: { code?: string; message: string } | null) {
+export function frenchError(error: { code?: string; message: string } | null) {
   if (!error) return undefined;
   if (error.code && AUTH_ERRORS[error.code]) return AUTH_ERRORS[error.code];
   if (/fetch|network|load failed/i.test(error.message)) {

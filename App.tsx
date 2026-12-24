@@ -17,6 +17,7 @@ import * as Location from 'expo-location';
 import { AuthProvider, useAuth } from './src/context/AuthProvider';
 import { supabase, supabaseConfigured } from './src/lib/supabaseClient';
 import PrivacyPolicy from './src/PrivacyPolicy';
+import ForgotPassword from './src/ForgotPassword';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -1193,6 +1194,7 @@ if (
                 : 'Créer un nouveau compte'}
             </Text>
           </TouchableOpacity>
+          {!isSignup && <ForgotPassword initialEmail={email} styles={styles} />}
           <PrivacyPolicy />
         </ScrollView>
       </SafeAreaView>

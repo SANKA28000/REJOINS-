@@ -24,3 +24,18 @@ export const supabase = createClient(
     },
   }
 );
+
+// Client temporaire pour « mot de passe oublié » : rien n'est enregistré.
+export const createRecoveryClient = () =>
+  createClient(
+    SUPABASE_URL || 'https://example.supabase.co',
+    SUPABASE_ANON_KEY || 'example-anon-key',
+    {
+      auth: {
+        storageKey: 'rejoins-recovery',
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+      },
+    }
+  );
