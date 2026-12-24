@@ -24,7 +24,7 @@ const AUTH_ERRORS: Record<string, string> = {
   email_address_invalid: 'Cette adresse e-mail n’est pas valide.',
   validation_failed: 'Vérifie ton adresse e-mail et ton mot de passe.',
   over_email_send_rate_limit:
-    'Trop d’e-mails envoyés. Réessaie dans environ une heure.',
+    'Un e-mail vient peut-être déjà de partir. Regarde ta boîte et tes spams, puis réessaie dans quelques minutes.',
   over_request_rate_limit: 'Trop d’essais. Patiente quelques minutes.',
   email_address_not_authorized:
     'Les inscriptions par e-mail ne sont pas encore ouvertes pour cette adresse.',
@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return {
       error: frenchError(error),
       message: data.user && !data.session
-        ? 'Vérifie ton adresse e-mail pour confirmer ton compte.'
+        ? 'Vérifie ton adresse e-mail pour confirmer ton compte. Pense à regarder dans tes spams.'
         : undefined,
     };
   }
