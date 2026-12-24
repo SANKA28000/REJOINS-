@@ -244,7 +244,14 @@ const [cancelEventId, setCancelEventId] = useState<string | null>(null);
 const [cancellingEvent, setCancellingEvent] = useState(false);
 const cancelEvent = async (eventId: string) => {
   setCancellingEvent(true);
-  const { error } = await supabase.rpc('delete_my_event', { p_event_id: eventId });
+  // La fonction annule l'activité et prévient les participants.
+  let { error } = await supabase.functions.invoke('cancel-event', {
+    body: { event_id: eventId },
+  });
+  // Si elle ne répond pas, on annule quand même, sans notification.
+  if (error) {
+    ({ error } = await supabase.rpc('delete_my_event', { p_event_id: eventId }));
+  }
   setCancellingEvent(false);
   setCancelEventId(null);
   if (error) {
