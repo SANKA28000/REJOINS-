@@ -477,6 +477,82 @@ useEffect(() => {
 
 }, [tab]);
 
+// Ouverture d'une conversation depuis une notification.
+const [notificationConversationId, setNotificationConversationId] = useState<string | null>(
+  () => (
+    typeof window !== 'undefined' && window.location
+      ? new URLSearchParams(window.location.search).get('conversation')
+      : null
+  )
+);
+
+useEffect(() => {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+
+  const onWorkerMessage = (event: MessageEvent) => {
+    if (event.data?.type === 'open-conversation') {
+      setNotificationConversationId(event.data.conversationId);
+    }
+  };
+
+  navigator.serviceWorker.addEventListener('message', onWorkerMessage);
+  navigator.serviceWorker.startMessages();
+
+  return () => navigator.serviceWorker.removeEventListener('message', onWorkerMessage);
+}, []);
+
+useEffect(() => {
+  if (!userId || !notificationConversationId) return;
+
+  openConversationFromNotification(notificationConversationId);
+  setNotificationConversationId(null);
+  window.history.replaceState(null, '', window.location.pathname);
+}, [userId, notificationConversationId]);
+
+async function openConversationFromNotification(conversationId: string) {
+  const { data: conversation, error } = await supabase
+    .from('conversations')
+    .select('event_id')
+    .eq('id', conversationId)
+    .single();
+
+  if (error || !conversation) {
+    setMessage('Impossible de trouver la conversation.');
+    return;
+  }
+
+  setMessage('');
+
+  if (conversation.event_id) {
+    setSelectedDirectMember(null);
+    setSelectedChatTitle('');
+    await openChat(conversation.event_id);
+    return;
+  }
+
+  const { data: other } = await supabase
+    .from('conversation_members')
+    .select('user_id')
+    .eq('conversation_id', conversationId)
+    .neq('user_id', userId)
+    .limit(1)
+    .maybeSingle();
+
+  if (!other) {
+    setMessage('Impossible d’ouvrir cette conversation.');
+    return;
+  }
+
+  const { data: members } = await supabase.rpc('list_active_members');
+  const member = ((members || []) as DirectMember[]).find(
+    (item) => item.member_id === other.user_id
+  );
+
+  await openDirectChat(
+    member || ({ member_id: other.user_id } as DirectMember)
+  );
+}
+
 async function openDirectChat(member: DirectMember) {
   setMembersLoading(true);
   setSelectedDirectMember(member);

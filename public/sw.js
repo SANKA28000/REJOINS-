@@ -1,3 +1,6 @@
+// Active la nouvelle version sans attendre.
+self.addEventListener('install', () => self.skipWaiting());
+
 self.addEventListener('push', (event) => {
   let data = {
     title: 'REJOINS',
@@ -29,5 +32,18 @@ self.addEventListener('notificationclick', (event) => {
     self.location.origin
   ).href;
 
-  event.waitUntil(clients.openWindow(url));
+  const conversationId = new URL(url).searchParams.get('conversation');
+
+  event.waitUntil(
+    clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((windows) => {
+        // Application déjà ouverte : on lui demande d'afficher la conversation.
+        if (windows.length > 0 && conversationId) {
+          windows[0].postMessage({ type: 'open-conversation', conversationId });
+          return windows[0].focus().catch(() => clients.openWindow(url));
+        }
+        return clients.openWindow(url);
+      })
+  );
 });
