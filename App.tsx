@@ -836,6 +836,26 @@ async function openDirectChat(member: DirectMember) {
       let subscription =
         await registration.pushManager.getSubscription();
 
+      // Un abonnement créé avec une ancienne clé est refusé à l'envoi : on le remplace.
+      if (subscription) {
+        const currentKey = urlBase64ToUint8Array(vapidPublicKey);
+        const usedKey = new Uint8Array(
+          subscription.options.applicationServerKey || new ArrayBuffer(0)
+        );
+        const sameKey =
+          usedKey.length === currentKey.length &&
+          usedKey.every((value, index) => value === currentKey[index]);
+
+        if (!sameKey) {
+          await supabase
+            .from('push_subscriptions')
+            .delete()
+            .eq('endpoint', subscription.endpoint);
+          await subscription.unsubscribe();
+          subscription = null;
+        }
+      }
+
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
