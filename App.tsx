@@ -239,6 +239,22 @@ const toggleBlock = async (memberId: string) => {
   }));
   if (!error) loadBlocks();
 };
+// Annulation d'une activité par la personne qui l'a créée.
+const [cancelEventId, setCancelEventId] = useState<string | null>(null);
+const [cancellingEvent, setCancellingEvent] = useState(false);
+const cancelEvent = async (eventId: string) => {
+  setCancellingEvent(true);
+  const { error } = await supabase.rpc('delete_my_event', { p_event_id: eventId });
+  setCancellingEvent(false);
+  setCancelEventId(null);
+  if (error) {
+    setMessage('Impossible d’annuler cette activité.');
+    return;
+  }
+  setEvents((current) => current.filter((item) => item.id !== eventId));
+  setMemberships((current) => current.filter((id) => id !== eventId));
+  setMessage('Activité annulée.');
+};
 const [showDelete, setShowDelete] = useState(false);
 const [deleteWord, setDeleteWord] = useState('');
 const [deleting, setDeleting] = useState(false);
@@ -1445,6 +1461,40 @@ function renderEvent(event: EventItem) {
           </Text>
 
         </TouchableOpacity>
+
+        {event.creator_id === userId && (
+          cancelEventId === event.id ? (
+            <View>
+              <Text style={styles.muted}>
+                Annuler cette activité ? Elle sera supprimée, avec sa discussion.
+              </Text>
+              <TouchableOpacity
+                style={[styles.primaryButton, { backgroundColor: '#B91C1C' }]}
+                onPress={() => cancelEvent(event.id)}
+                disabled={cancellingEvent}
+              >
+                <Text style={styles.primaryButtonText}>
+                  {cancellingEvent ? 'Patiente...' : 'Oui, annuler l’activité'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.secondaryButton}
+                onPress={() => setCancelEventId(null)}
+              >
+                <Text style={styles.secondaryButtonText}>Non, la garder</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              onPress={() => setCancelEventId(event.id)}
+            >
+              <Text style={[styles.secondaryButtonText, { color: '#FCA5A5' }]}>
+                Annuler mon activité
+              </Text>
+            </TouchableOpacity>
+          )
+        )}
 
       </View>
 
