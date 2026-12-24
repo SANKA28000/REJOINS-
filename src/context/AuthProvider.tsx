@@ -13,6 +13,33 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Messages d'erreur Supabase traduits en français.
+const AUTH_ERRORS: Record<string, string> = {
+  invalid_credentials: 'E-mail ou mot de passe incorrect.',
+  email_not_confirmed:
+    'Confirme ton adresse e-mail avant de te connecter (vérifie aussi les spams).',
+  user_already_exists: 'Un compte existe déjà avec cet e-mail.',
+  email_exists: 'Un compte existe déjà avec cet e-mail.',
+  weak_password: 'Mot de passe trop faible : choisis-en un plus long.',
+  email_address_invalid: 'Cette adresse e-mail n’est pas valide.',
+  validation_failed: 'Vérifie ton adresse e-mail et ton mot de passe.',
+  over_email_send_rate_limit:
+    'Trop d’e-mails envoyés. Réessaie dans environ une heure.',
+  over_request_rate_limit: 'Trop d’essais. Patiente quelques minutes.',
+  email_address_not_authorized:
+    'Les inscriptions par e-mail ne sont pas encore ouvertes pour cette adresse.',
+  signup_disabled: 'Les inscriptions sont fermées pour le moment.',
+};
+
+function frenchError(error: { code?: string; message: string } | null) {
+  if (!error) return undefined;
+  if (error.code && AUTH_ERRORS[error.code]) return AUTH_ERRORS[error.code];
+  if (/fetch|network|load failed/i.test(error.message)) {
+    return 'Problème de connexion internet. Réessaie.';
+  }
+  return `Une erreur est survenue : ${error.message}`;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -43,7 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email,
       password,
     });
-    return { error: error?.message };
+    return { error: frenchError(error) };
   }
 
   async function signUp(email: string, password: string, name: string) {
@@ -56,7 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
 
     return {
-      error: error?.message,
+      error: frenchError(error),
       message: data.user && !data.session
         ? 'Vérifie ton adresse e-mail pour confirmer ton compte.'
         : undefined,
