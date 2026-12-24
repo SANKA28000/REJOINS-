@@ -242,6 +242,20 @@ const [showDelete, setShowDelete] = useState(false);
 const [deleteWord, setDeleteWord] = useState('');
 const [deleting, setDeleting] = useState(false);
 const [deleteError, setDeleteError] = useState('');
+// Supprime tous les fichiers d'un dossier de photos, sous-dossiers compris.
+const removeAvatarFolder = async (folder: string) => {
+  const { data: entries } = await supabase.storage.from('Avatars').list(folder);
+  const files: string[] = [];
+  for (const entry of entries || []) {
+    const path = `${folder}/${entry.name}`;
+    // Un sous-dossier n'a pas d'identifiant.
+    if (entry.id) files.push(path);
+    else await removeAvatarFolder(path);
+  }
+  if (files.length > 0) {
+    await supabase.storage.from('Avatars').remove(files);
+  }
+};
 const deleteAccount = async () => {
   if (!session || deleteWord.trim().toUpperCase() !== 'SUPPRIMER') return;
   const myId = session.user.id;
@@ -253,12 +267,7 @@ const deleteAccount = async () => {
     setDeleteError('La suppression a échoué : ' + error.message);
     return;
   }
-  const { data: files } = await supabase.storage.from('Avatars').list(myId);
-  if (files && files.length > 0) {
-    await supabase.storage
-      .from('Avatars')
-      .remove(files.map((file) => `${myId}/${file.name}`));
-  }
+  await removeAvatarFolder(myId);
   setDeleting(false);
   setShowDelete(false);
   setDeleteWord('');
@@ -844,10 +853,10 @@ async function openDirectChat(member: DirectMember) {
 
     try {
       const asset = result.assets[0];
-      const extension = asset.uri.split('.').pop()?.split('?')[0] || 'jpg';
       const response = await fetch(asset.uri);
       const blob = await response.blob();
-      const filePath = `${userId}/avatar.${extension}`;
+      // Nom fixe : une seule photo par personne, sans sous-dossier.
+      const filePath = `${userId}/avatar.jpg`;
 
       const { error } = await supabase.storage
         .from('Avatars')
@@ -862,7 +871,8 @@ async function openDirectChat(member: DirectMember) {
         .from('Avatars')
         .getPublicUrl(filePath);
 
-      setProfileAvatarUrl(data.publicUrl);
+      // Le paramètre évite que l'ancienne photo reste affichée (cache).
+      setProfileAvatarUrl(`${data.publicUrl}?v=${Date.now()}`);
       setMessage('Photo ajoutée !');
     } catch (error) {
       setMessage('Erreur photo : ' + String(error));
