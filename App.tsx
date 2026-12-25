@@ -2003,6 +2003,11 @@ const longitude =
         address?.hasAddressCity?.label?.['@fr'] ||
         '';
 
+      const street = [].concat(address?.streetAddress || []).join(', ');
+      const fullAddress = [street, [address?.postalCode, city].filter(Boolean).join(' ')]
+        .filter(Boolean)
+        .join(', ');
+
       const descriptionData = event?.hasDescription?.[0]?.description;
 
       const description =
@@ -2015,8 +2020,8 @@ const longitude =
           <View style={styles.eventBody}>
             <Text style={styles.eventTitle}>{label}</Text>
 
-            {city ? (
-              <Text style={styles.eventInfo}>📍 {city}</Text>
+            {fullAddress ? (
+              <Text style={styles.eventInfo}>📍 {fullAddress}</Text>
             ) : null}
 
             {description ? (
@@ -2026,7 +2031,7 @@ const longitude =
             ) : null}
 
             <RouteButtons
-              address={city ? `${label}, ${city}` : null}
+              address={street ? fullAddress : city ? `${label}, ${city}` : null}
               latitude={latitude}
               longitude={longitude}
               styles={styles}
