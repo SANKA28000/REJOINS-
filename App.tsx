@@ -19,6 +19,7 @@ import { supabase, supabaseConfigured } from './src/lib/supabaseClient';
 import PrivacyPolicy from './src/PrivacyPolicy';
 import ForgotPassword from './src/ForgotPassword';
 import RouteButtons from './src/RouteButtons';
+import AddressInput from './src/AddressInput';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -2199,12 +2200,16 @@ const longitude =
 </View>
 ) : null}
   
-          <TextInput
-            style={styles.input}
-            placeholder={profileCity ? `Lieu de rendez-vous (${profileCity})` : 'Lieu de rendez-vous'}
-            placeholderTextColor="#85849A"
+          <AddressInput
             value={place}
             onChangeText={setPlace}
+            onSelect={(name, city) => {
+              setPlace(name);
+              if (city) setPlaceCity(city);
+            }}
+            placeholder={profileCity ? `Lieu de rendez-vous (${profileCity})` : 'Lieu de rendez-vous'}
+            nearCity={placeCity || profileCity}
+            styles={styles}
           />
 
           <Text style={styles.fieldLabel}>Ville de l’activité</Text>
