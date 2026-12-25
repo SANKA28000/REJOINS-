@@ -674,7 +674,18 @@ async function openDirectChat(member: DirectMember) {
     if (!joinedError && joined) {
       const counts: Record<string, number> = {};
 
-      joined.forEach((item: any) => {
+      // La personne qui organise compte parmi les participants.
+      const participants: any[] = [...joined];
+      (data || []).forEach((item: any) => {
+        const alreadyListed = joined.some(
+          (row: any) => row.event_id === item.id && row.user_id === item.creator_id
+        );
+        if (item.creator_id && !alreadyListed) {
+          participants.push({ event_id: item.id, user_id: item.creator_id });
+        }
+      });
+
+      participants.forEach((item: any) => {
         counts[item.event_id] = (counts[item.event_id] || 0) + 1;
       });
 
@@ -685,7 +696,7 @@ async function openDirectChat(member: DirectMember) {
           .map((item: any) => item.event_id)
       );
     
-     const participantIds = [...new Set(joined.map((item: any) => item.user_id))];
+     const participantIds = [...new Set(participants.map((item: any) => item.user_id))];
 
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
@@ -701,7 +712,7 @@ async function openDirectChat(member: DirectMember) {
 
         const byEvent: Record<string, any[]> = {}; 
 
-        joined.forEach((item: any) => {
+        participants.forEach((item: any) => {
           const profile = profilesById[item.user_id];
 
           if (profile) {
@@ -1419,7 +1430,12 @@ function renderEvent(event: EventItem) {
 
         </View>
 
-        <TouchableOpacity
+        {event.creator_id === userId ? (
+  <Text style={[styles.muted, { textAlign: 'center', marginBottom: 12 }]}>
+    ✓ Tu organises cette activité
+  </Text>
+) : (
+<TouchableOpacity
   style={[
     {
       padding: 15,
@@ -1452,6 +1468,7 @@ function renderEvent(event: EventItem) {
       : '＋ REJOINDRE CETTE ACTIVITÉ'}
   </Text>
 </TouchableOpacity>
+)}
 
         <TouchableOpacity
 
