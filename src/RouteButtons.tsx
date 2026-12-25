@@ -23,10 +23,27 @@ export default function RouteButtons({ address, latitude, longitude, styles }: P
   if (!target) return null;
 
   const encoded = encodeURIComponent(target);
+  // Application installée sur l'écran d'accueil d'un iPhone : un lien web laisse
+  // une page blanche au retour, on ouvre donc directement l'application GPS.
+  const iosHomeScreen =
+    typeof navigator !== 'undefined' && (navigator as any).standalone === true;
+
   const apps = [
-    { name: 'Google Maps', url: `https://www.google.com/maps/dir/?api=1&destination=${encoded}` },
-    { name: 'Waze', url: `https://waze.com/ul?${point ? 'll' : 'q'}=${encoded}&navigate=yes` },
-    { name: 'Plans (iPhone)', url: `https://maps.apple.com/?daddr=${encoded}` },
+    {
+      name: 'Google Maps',
+      url: `https://www.google.com/maps/dir/?api=1&destination=${encoded}`,
+      iosUrl: `comgooglemaps://?daddr=${encoded}&directionsmode=driving`,
+    },
+    {
+      name: 'Waze',
+      url: `https://waze.com/ul?${point ? 'll' : 'q'}=${encoded}&navigate=yes`,
+      iosUrl: `waze://?${point ? 'll' : 'q'}=${encoded}&navigate=yes`,
+    },
+    {
+      name: 'Plans (iPhone)',
+      url: `https://maps.apple.com/?daddr=${encoded}`,
+      iosUrl: `maps://?daddr=${encoded}`,
+    },
   ];
 
   return (
@@ -42,7 +59,11 @@ export default function RouteButtons({ address, latitude, longitude, styles }: P
             key={app.name}
             onPress={() => {
               setOpen(false);
-              Linking.openURL(app.url);
+              if (iosHomeScreen) {
+                window.location.href = app.iosUrl;
+              } else {
+                Linking.openURL(app.url);
+              }
             }}
           >
             <Text style={styles.link}>{app.name}</Text>
