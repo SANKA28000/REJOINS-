@@ -22,6 +22,7 @@ import RouteButtons from './src/RouteButtons';
 import AddressInput from './src/AddressInput';
 import Reports from './src/Reports';
 import DangerButton from './src/DangerButton';
+import CommunityRules, { RulesList } from './src/CommunityRules';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -2558,6 +2559,10 @@ const longitude =
               🚨 En cas de danger, appelle le 17 ou le 112 (114 par SMS pour les personnes sourdes ou malentendantes).
             </Text>
           </View>
+          <View style={[styles.eventCard, { padding: 16 }]}>
+            <Text style={styles.eventTitle}>Règles de la communauté</Text>
+            <RulesList />
+          </View>
           <PrivacyPolicy />
         </View>
       );
@@ -2705,6 +2710,10 @@ const longitude =
         )}
      </View>
     );
+  }
+
+  if (!session.user.user_metadata?.community_rules_at) {
+    return <CommunityRules styles={styles} onSignOut={signOut} />;
   }
 
   if (selectedChat) {
