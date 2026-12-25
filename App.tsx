@@ -2378,9 +2378,8 @@ const longitude =
         <ActivityIndicator color="#A78BFA" />
       ) : (
         directMembers.map((member) => (
-          <View key={member.member_id} style={{ marginBottom: 18 }}>
+          <View key={member.member_id} style={[styles.eventCard, { padding: 16 }]}>
           <TouchableOpacity
-            style={[styles.eventCard, { padding: 16, marginBottom: 8 }]}
             onPress={() => openDirectChat(member)}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
@@ -2396,26 +2395,30 @@ const longitude =
                   </Text>
                 </View>
               )}
-              <Text style={[styles.eventTitle, { flex: 1 }]}>
-                {[member.first_name, member.last_name].filter(Boolean).join(' ') || 'Membre REJOINS'}
-                {member.is_verified ? ' ✓' : ''}
-              </Text>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.eventTitle, { marginBottom: 4 }]}>
+                  {[member.first_name, member.last_name].filter(Boolean).join(' ') || 'Membre REJOINS'}
+                  {member.is_verified ? ' ✓' : ''}
+                </Text>
+                <Text style={{ color: '#B5B2C9', fontSize: 14 }}>
+                  📍 {member.city || 'Ville non renseignée'}
+                </Text>
+              </View>
             </View>
-
-            <Text style={styles.eventInfo}>
-              📍 {member.city || 'Ville non renseignée'}
-            </Text>
 
             {member.bio ? (
               <Text style={styles.eventInfo}>{member.bio}</Text>
             ) : null}
 
-            <Text style={styles.secondaryButtonText}>
-              💬 Envoyer un message
-            </Text>
+            <View style={{ backgroundColor: '#7657E8', borderRadius: 999, paddingVertical: 12, alignItems: 'center', marginTop: 8 }}>
+              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 15 }}>
+                💬 Envoyer un message
+              </Text>
+            </View>
           </TouchableOpacity>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#302D49', marginTop: 14 }}>
           {reportingId === member.member_id ? (
-            <View>
+            <View style={{ width: '100%', marginTop: 12 }}>
               <Text style={styles.eventInfo}>Pourquoi signales-tu ce membre ?</Text>
               {['Comportement insultant ou menaçant', 'Faux profil', 'Demande d’argent ou arnaque', 'Contenu inapproprié'].map((reason) => (
                 <TouchableOpacity
@@ -2440,6 +2443,7 @@ const longitude =
               {blockedIds.includes(member.member_id) ? '✅ Débloquer ce membre' : '🚫 Bloquer ce membre'}
             </Text>
           </TouchableOpacity>
+          </View>
           {reportStatus[member.member_id] ? (
             <Text style={styles.eventInfo}>{reportStatus[member.member_id]}</Text>
           ) : null}
