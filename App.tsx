@@ -2107,7 +2107,7 @@ const longitude =
   fontSize: 16,
   fontWeight: '600',
 }}>
-  📅{' '}
+  🗓️{' '}
   {date
     ? new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', {
         weekday: 'long',
@@ -2303,6 +2303,7 @@ const longitude =
             onChangeText={setPlaceCity}
           />
 
+          <Text style={styles.fieldLabel}>👥 Nombre maximum de participants</Text>
           <TextInput
             style={styles.input}
             placeholder="Nombre maximum de participants (ex. 16)"
