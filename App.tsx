@@ -1335,10 +1335,19 @@ function renderEvent(event: EventItem) {
 
       >
 
-        <View style={styles.photoOverlay}>
-
-          <Text style={styles.photoCategory}>{event.category}</Text>
-
+        <View
+          style={{
+            alignSelf: 'flex-start',
+            backgroundColor: (CREATE_STYLES[event.category] || CREATE_STYLES.Autre).color,
+            borderRadius: 999,
+            paddingVertical: 7,
+            paddingHorizontal: 14,
+            margin: 12,
+          }}
+        >
+          <Text style={styles.photoCategory}>
+            {(CREATE_STYLES[event.category] || CREATE_STYLES.Autre).emoji} {event.category}
+          </Text>
         </View>
 
       </ImageBackground>
@@ -1357,8 +1366,9 @@ function renderEvent(event: EventItem) {
 
         ) : null}
 
+        <View style={{ backgroundColor: '#232138', borderRadius: 14, paddingHorizontal: 12, paddingTop: 4, paddingBottom: 11 }}>
         <Text style={styles.eventInfo}>
-  📅 {new Date(event.starts_at).toLocaleDateString('fr-FR', {
+  🗓️ {new Date(event.starts_at).toLocaleDateString('fr-FR', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -1376,6 +1386,7 @@ function renderEvent(event: EventItem) {
           <Text style={styles.eventInfo}>📍 {event.place_name}</Text>
 
         ) : null}
+        </View>
 
         <RouteButtons address={event.place_name} styles={styles} />
 
@@ -1408,7 +1419,23 @@ function renderEvent(event: EventItem) {
 
         </View>
 
-        <View style={{ marginTop: 12, marginBottom: 12 }}>
+        <View style={styles.progressBackground}>
+
+          <View
+
+            style={[
+
+              styles.progressFill,
+
+              { width: `${Math.min(100, (count / maximum) * 100)}%` },
+
+            ]}
+
+          />
+
+        </View>
+
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 4 }}>
 
           {(participantProfiles[event.id] || []).map((participant: any) => {
   const name =
@@ -1473,26 +1500,12 @@ function renderEvent(event: EventItem) {
 })}
         </View>
         
-        <View style={styles.progressBackground}>
-
-          <View
-
-            style={[
-
-              styles.progressFill,
-
-              { width: `${Math.min(100, (count / maximum) * 100)}%` },
-
-            ]}
-
-          />
-
-        </View>
-
         {event.creator_id === userId ? (
-  <Text style={[styles.muted, { textAlign: 'center', marginBottom: 12 }]}>
-    ✓ Tu organises cette activité
-  </Text>
+  <View style={{ alignSelf: 'center', backgroundColor: '#14532D', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16, marginBottom: 4 }}>
+    <Text style={{ color: '#BBF7D0', fontWeight: '800' }}>
+      ✓ Tu organises cette activité
+    </Text>
+  </View>
 ) : (
 <TouchableOpacity
   style={[
@@ -1531,13 +1544,13 @@ function renderEvent(event: EventItem) {
 
         <TouchableOpacity
 
-          style={styles.secondaryButton}
+          style={{ backgroundColor: '#7657E8', borderRadius: 999, paddingVertical: 14, alignItems: 'center', marginTop: 10 }}
 
           onPress={() => openChat(event.id)}
 
         >
 
-          <Text style={styles.secondaryButtonText}>
+          <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 15 }}>
 
             💬 Discussion de l’activité
 
@@ -1569,10 +1582,10 @@ function renderEvent(event: EventItem) {
             </View>
           ) : (
             <TouchableOpacity
-              style={styles.secondaryButton}
+              style={{ paddingVertical: 14, alignItems: 'center' }}
               onPress={() => setCancelEventId(event.id)}
             >
-              <Text style={[styles.secondaryButtonText, { color: '#FCA5A5' }]}>
+              <Text style={{ color: '#FCA5A5', fontWeight: '700' }}>
                 Annuler mon activité
               </Text>
             </TouchableOpacity>
