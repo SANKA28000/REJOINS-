@@ -21,6 +21,7 @@ import ForgotPassword from './src/ForgotPassword';
 import RouteButtons from './src/RouteButtons';
 import AddressInput from './src/AddressInput';
 import Reports from './src/Reports';
+import DangerButton from './src/DangerButton';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -2637,6 +2638,8 @@ const longitude =
     <ScrollView contentContainerStyle={styles.contentInner} keyboardShouldPersistTaps="handled">
     <View>
 
+      <DangerButton />
+
       <TouchableOpacity
 
         style={styles.secondaryButton}
@@ -2781,6 +2784,8 @@ return (
       <Text style={styles.headerLogo}>REJOINS</Text>
 
       <Text style={styles.headerSubtitle}>Les rencontres commencent ici</Text>
+
+      <DangerButton />
 
     </View>
 
