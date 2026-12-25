@@ -10,7 +10,26 @@ function callPolice() {
   }
 }
 
-export default function DangerButton() {
+export default function DangerButton({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <TouchableOpacity
+        onPress={callPolice}
+        accessibilityLabel="Danger : appeler la police au 17"
+        style={{
+          backgroundColor: '#DC2626',
+          borderRadius: 999,
+          paddingVertical: 10,
+          paddingHorizontal: 16,
+        }}
+      >
+        <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 15 }}>
+          🚨 17
+        </Text>
+      </TouchableOpacity>
+    );
+  }
+
   return (
     <TouchableOpacity
       onPress={callPolice}

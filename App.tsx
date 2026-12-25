@@ -396,6 +396,13 @@ const selectCalendarDay = (day: number) => {
 
 const userId = session?.user?.id;
 const tabs: Tab[] = ['Accueil', 'Découvrir', 'Créer', 'Membres', 'Aide', 'Profil'];
+const TAB_ICONS: Record<string, string> = {
+  Accueil: '🏠',
+  Découvrir: '🔍',
+  Membres: '👥',
+  Aide: '🛟',
+  Profil: '👤',
+};
 
   async function openChat(eventId: string) {
   if (!userId) return;
@@ -1567,18 +1574,26 @@ if (tab === 'Accueil') {
   const categories = [
     {
       name: 'Sorties',
+      emoji: '🎉',
+      color: 'rgba(234,88,12,0.82)',
       photo: 'https://images.unsplash.com/photo-1758272133786-ee98adcc6837?w=700',
     },
     {
       name: 'Sport',
+      emoji: '⚽',
+      color: 'rgba(22,163,74,0.82)',
       photo: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700',
     },
     {
       name: 'Culture',
+      emoji: '🎭',
+      color: 'rgba(37,99,235,0.82)',
       photo: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=700',
     },
     {
       name: 'Repas',
+      emoji: '🍽️',
+      color: 'rgba(220,38,38,0.82)',
       photo: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700',
     },
   ];
@@ -1590,7 +1605,7 @@ if (tab === 'Accueil') {
           uri: 'https://images.unsplash.com/photo-1758272133786-ee98adcc6837?w=1200',
         }}
         style={{
-          height: 260,
+          height: 300,
           justifyContent: 'flex-end',
           borderRadius: 22,
           overflow: 'hidden',
@@ -1598,7 +1613,7 @@ if (tab === 'Accueil') {
         }}
       >
         <View style={{
-          backgroundColor: 'rgba(10,15,30,0.62)',
+          backgroundColor: 'rgba(76,40,160,0.72)',
           padding: 20,
         }}>
           <Text style={{
@@ -1618,14 +1633,14 @@ if (tab === 'Accueil') {
           </Text>
           <TouchableOpacity
             style={{
-              backgroundColor: '#7657E8',
+              backgroundColor: '#FFFFFF',
               padding: 14,
-              borderRadius: 12,
+              borderRadius: 999,
               alignItems: 'center',
             }}
             onPress={() => setTab('Découvrir')}
           >
-            <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>
+            <Text style={{ color: '#4C28A0', fontWeight: '900' }}>
               Découvrir les activités →
             </Text>
           </TouchableOpacity>
@@ -1661,15 +1676,16 @@ if (tab === 'Accueil') {
               }}
             >
               <View style={{
-                backgroundColor: 'rgba(10,10,20,0.55)',
-                padding: 12,
+                backgroundColor: item.color,
+                paddingVertical: 10,
+                paddingHorizontal: 12,
               }}>
                 <Text style={{
                   color: '#FFFFFF',
                   fontSize: 17,
                   fontWeight: '900',
                 }}>
-                  {item.name}
+                  {item.emoji} {item.name}
                 </Text>
               </View>
             </ImageBackground>
@@ -2781,11 +2797,15 @@ return (
 
     <View style={styles.header}>
 
-      <Text style={styles.headerLogo}>REJOINS</Text>
+      <View style={styles.headerTitles}>
 
-      <Text style={styles.headerSubtitle}>Les rencontres commencent ici</Text>
+        <Text style={styles.headerLogo}>REJOINS</Text>
 
-      <DangerButton />
+        <Text style={styles.headerSubtitle}>Les rencontres commencent ici</Text>
+
+      </View>
+
+      <DangerButton compact />
 
     </View>
 
@@ -2811,7 +2831,12 @@ return (
 
           key={item}
 
-          style={styles.navItem}
+          style={[
+            styles.navItem,
+            tab === item && item !== 'Créer' && styles.navItemActive,
+          ]}
+
+          accessibilityLabel={item}
 
           onPress={() => {
 
@@ -2823,7 +2848,23 @@ return (
 
         >
 
+          {item === 'Créer' ? (
+
+            <View style={styles.navCreate}>
+
+              <Text style={styles.navCreateText}>+</Text>
+
+            </View>
+
+          ) : (
+
+            <Text style={styles.navIcon}>{TAB_ICONS[item]}</Text>
+
+          )}
+
           <Text
+
+            numberOfLines={1}
 
             style={[
 
@@ -2910,10 +2951,18 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   header: {
-    padding: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 14,
     backgroundColor: '#19182B',
     borderBottomWidth: 1,
     borderBottomColor: '#302D49',
+  },
+  headerTitles: {
+    flex: 1,
+    marginRight: 12,
   },
   headerLogo: {
     fontSize: 26,
@@ -3111,15 +3160,45 @@ const styles = StyleSheet.create({
   },
   navigation: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    backgroundColor: '#19182B',
-    borderTopWidth: 1,
-    borderTopColor: '#302D49',
-    paddingVertical: 14,
+    alignItems: 'flex-end',
+    backgroundColor: '#1D1B30',
+    borderWidth: 1,
+    borderColor: '#302D49',
+    borderRadius: 26,
+    marginHorizontal: 10,
+    marginBottom: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
   },
   navItem: {
+    flex: 1,
     alignItems: 'center',
-    paddingHorizontal: 3,
+    paddingVertical: 5,
+    borderRadius: 18,
+  },
+  navItemActive: {
+    backgroundColor: '#302A52',
+  },
+  navIcon: {
+    fontSize: 20,
+    lineHeight: 26,
+    marginBottom: 2,
+  },
+  navCreate: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: '#7657E8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -22,
+    marginBottom: 2,
+  },
+  navCreateText: {
+    color: '#FFFFFF',
+    fontSize: 28,
+    lineHeight: 32,
+    fontWeight: '700',
   },
   navText: {
     fontSize: 11,
