@@ -80,7 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email,
       password,
       options: {
-        data: { display_name: name },
+        data: { display_name: name, first_name: name },
       },
     });
 
