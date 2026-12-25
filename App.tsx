@@ -433,8 +433,25 @@ const tabs: Tab[] = ['Accueil', 'Découvrir', 'Créer', 'Membres', 'Aide', 'Prof
   setChatLoading(false);
 }
   
+// Une photo de profil est nécessaire pour participer.
+async function hasProfilePhoto() {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('avatar_url')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error || data?.avatar_url) return true;
+  setSelectedChat(null);
+  setChatConversationId(null);
+  setChatMessages([]);
+  setTab('Profil');
+  setMessage('Ajoute d’abord une photo de profil pour participer.');
+  return false;
+}
+
 async function sendChatMessage() {
   if (!userId || !chatConversationId || !chatDraft.trim()) return;
+  if (!(await hasProfilePhoto())) return;
 
   const body = chatDraft.trim();
   setMessage('');
@@ -788,6 +805,9 @@ async function openDirectChat(member: DirectMember) {
       return;
     }
 
+    // Se désinscrire reste possible sans photo.
+    if (!alreadyJoined && !(await hasProfilePhoto())) return;
+
     setBusy(true);
     setMessage('');
 
@@ -910,7 +930,14 @@ async function openDirectChat(member: DirectMember) {
         .getPublicUrl(filePath);
 
       // Le paramètre évite que l'ancienne photo reste affichée (cache).
-      setProfileAvatarUrl(`${data.publicUrl}?v=${Date.now()}`);
+      const avatarUrl = `${data.publicUrl}?v=${Date.now()}`;
+      // La photo est enregistrée tout de suite dans le profil.
+      const { error: saveError } = await supabase
+        .from('profiles')
+        .update({ avatar_url: avatarUrl })
+        .eq('id', userId);
+      if (saveError) throw saveError;
+      setProfileAvatarUrl(avatarUrl);
       setMessage('Photo ajoutée !');
     } catch (error) {
       setMessage('Erreur photo : ' + String(error));
@@ -1027,6 +1054,7 @@ async function openDirectChat(member: DirectMember) {
   }
   async function createEvent() {
     if (!userId) return;
+    if (!(await hasProfilePhoto())) return;
 
     if (!title.trim() || !date.trim() || !time.trim()) {
       setMessage('Ajoute un titre, une date et une heure.');
