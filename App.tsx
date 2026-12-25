@@ -396,6 +396,16 @@ const selectCalendarDay = (day: number) => {
 
 const userId = session?.user?.id;
 const tabs: Tab[] = ['Accueil', 'Découvrir', 'Créer', 'Membres', 'Aide', 'Profil'];
+const FILTER_STYLES: Record<string, { emoji: string; color: string }> = {
+  Toutes: { emoji: '✨', color: '#7657E8' },
+  Sport: { emoji: '⚽', color: '#16A34A' },
+  Culture: { emoji: '🎭', color: '#2563EB' },
+  Repas: { emoji: '🍽️', color: '#DC2626' },
+  Sorties: { emoji: '🎉', color: '#EA580C' },
+  Musique: { emoji: '🎵', color: '#DB2777' },
+  Randonnée: { emoji: '🥾', color: '#0F766E' },
+  'Autour de moi': { emoji: '📍', color: '#0284C7' },
+};
 const TAB_ICONS: Record<string, string> = {
   Accueil: '🏠',
   Découvrir: '🔍',
@@ -1743,7 +1753,7 @@ if (tab === 'Accueil') {
   }}
 >
   <TextInput
-    placeholder="Rechercher une activité ou une ville..."
+    placeholder="🔍 Activité ou ville..."
     placeholderTextColor="#9CA3AF"
     value={searchQuery}
     onChangeText={setSearchQuery}
@@ -1765,23 +1775,21 @@ if (tab === 'Accueil') {
 
 
           <TouchableOpacity
-            style={styles.secondaryButton}
+            style={{ alignSelf: 'flex-end', paddingVertical: 6, paddingHorizontal: 4 }}
             onPress={() => {
               loadEvents();
               loadExternalEvents(profileCity);
             }}
           >
-            <Text style={styles.secondaryButtonText}>Actualiser les activités</Text>
+            <Text style={{ color: '#C4B5FD', fontWeight: '800' }}>🔄 Actualiser</Text>
           </TouchableOpacity>
 
           
-<View
-  style={{
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginVertical: 16,
-  }}
+<ScrollView
+  horizontal
+  showsHorizontalScrollIndicator={false}
+  style={{ marginTop: 6, marginBottom: 16 }}
+  contentContainerStyle={{ gap: 8 }}
 >
   {['Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée', 'Autour de moi'].map((category) => (
     <TouchableOpacity
@@ -1797,20 +1805,20 @@ if (tab === 'Accueil') {
 }}
       style={{
         backgroundColor:
-          selectedCategory === category ? '#7657E8' : '#211F32',
-        paddingVertical: 9,
-        paddingHorizontal: 13,
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: '#7657E8',
+          selectedCategory === category ? FILTER_STYLES[category].color : '#211F32',
+        paddingVertical: 10,
+        paddingHorizontal: 14,
+        borderRadius: 999,
+        borderWidth: 2,
+        borderColor: FILTER_STYLES[category].color,
       }}
     >
       <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>
-        {category}
+        {FILTER_STYLES[category].emoji} {category}
       </Text>
     </TouchableOpacity>
   ))}
-</View>
+</ScrollView>
 
 {busy ? <ActivityIndicator color="#A78BFA" /> : null}
 
