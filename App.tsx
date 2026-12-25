@@ -20,6 +20,7 @@ import PrivacyPolicy from './src/PrivacyPolicy';
 import ForgotPassword from './src/ForgotPassword';
 import RouteButtons from './src/RouteButtons';
 import AddressInput from './src/AddressInput';
+import Reports from './src/Reports';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -2536,7 +2537,9 @@ const longitude =
           </Text>
         </TouchableOpacity>
 
-        <Text style={styles.eventInfo}>
+        <Reports styles={styles} />
+
+          <Text style={styles.eventInfo}>
           Activités rejointes : {memberships.length}
         </Text>
 
