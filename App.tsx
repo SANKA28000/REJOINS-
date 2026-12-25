@@ -1610,20 +1610,22 @@ if (tab === 'Accueil') {
 
   return (
     <View>
-      <ImageBackground
-        source={{
-          uri: 'https://images.unsplash.com/photo-1758272133786-ee98adcc6837?w=1200',
-        }}
+      <View
         style={{
-          height: 300,
-          justifyContent: 'flex-end',
           borderRadius: 22,
           overflow: 'hidden',
           marginBottom: 22,
         }}
       >
+        <Image
+          source={{
+            uri: 'https://images.unsplash.com/photo-1758272133786-ee98adcc6837?w=1200',
+          }}
+          style={{ width: '100%', height: 200 }}
+          resizeMode="cover"
+        />
         <View style={{
-          backgroundColor: 'rgba(76,40,160,0.72)',
+          backgroundColor: '#4C28A0',
           padding: 20,
         }}>
           <Text style={{
@@ -1655,7 +1657,7 @@ if (tab === 'Accueil') {
             </Text>
           </TouchableOpacity>
         </View>
-      </ImageBackground>
+      </View>
 
       <Text style={styles.sectionTitle}>
         Que souhaites-tu faire ?
