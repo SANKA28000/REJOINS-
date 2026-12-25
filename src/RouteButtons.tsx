@@ -1,0 +1,53 @@
+import React, { useState } from 'react';
+import { Linking, Text, TouchableOpacity, View } from 'react-native';
+
+type Props = {
+  // Adresse écrite par l'organisateur.
+  address?: string | null;
+  // Coordonnées exactes du lieu, si elles sont connues.
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+  styles: any;
+};
+
+export default function RouteButtons({ address, latitude, longitude, styles }: Props) {
+  const [open, setOpen] = useState(false);
+
+  const hasPoint =
+    latitude != null && longitude != null &&
+    latitude !== '' && longitude !== '' &&
+    !Number.isNaN(Number(latitude)) && !Number.isNaN(Number(longitude));
+  const point = hasPoint ? `${Number(latitude)},${Number(longitude)}` : '';
+  const target = point || (address || '').trim();
+
+  if (!target) return null;
+
+  const encoded = encodeURIComponent(target);
+  const apps = [
+    { name: 'Google Maps', url: `https://www.google.com/maps/dir/?api=1&destination=${encoded}` },
+    { name: 'Waze', url: `https://waze.com/ul?${point ? 'll' : 'q'}=${encoded}&navigate=yes` },
+    { name: 'Plans (iPhone)', url: `https://maps.apple.com/?daddr=${encoded}` },
+  ];
+
+  return (
+    <View>
+      <TouchableOpacity style={styles.secondaryButton} onPress={() => setOpen(!open)}>
+        <Text style={styles.secondaryButtonText}>
+          {open ? '✕ Fermer' : '🧭 Itinéraire'}
+        </Text>
+      </TouchableOpacity>
+      {open &&
+        apps.map((app) => (
+          <TouchableOpacity
+            key={app.name}
+            onPress={() => {
+              setOpen(false);
+              Linking.openURL(app.url);
+            }}
+          >
+            <Text style={styles.link}>{app.name}</Text>
+          </TouchableOpacity>
+        ))}
+    </View>
+  );
+}

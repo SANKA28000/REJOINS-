@@ -18,6 +18,7 @@ import { AuthProvider, useAuth } from './src/context/AuthProvider';
 import { supabase, supabaseConfigured } from './src/lib/supabaseClient';
 import PrivacyPolicy from './src/PrivacyPolicy';
 import ForgotPassword from './src/ForgotPassword';
+import RouteButtons from './src/RouteButtons';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -1320,6 +1321,8 @@ function renderEvent(event: EventItem) {
 
         ) : null}
 
+        <RouteButtons address={event.place_name} styles={styles} />
+
         {event.wheelchair_accessible ? (
 
           <Text style={styles.eventInfo}>♿ Accessible en fauteuil</Text>
@@ -1943,6 +1946,13 @@ const longitude =
                 {description}
               </Text>
             ) : null}
+
+            <RouteButtons
+              address={city ? `${label}, ${city}` : null}
+              latitude={latitude}
+              longitude={longitude}
+              styles={styles}
+            />
 
             <Text style={styles.capacityText}>
               Activité proposée par DATAtourisme
