@@ -2494,41 +2494,65 @@ const longitude =
       return (
         <View>
           <Text style={styles.heading}>Besoin d'aide ?</Text>
-          <Text style={styles.sectionTitle}>Comment fonctionne REJOINS ?</Text>
-          <Text style={styles.helpText}>
-            1. Découvre les activités près de chez toi.
-          </Text>
-          <Text style={styles.helpText}>
-            2. Rejoins une activité qui te plaît.
-          </Text>
-          <Text style={styles.helpText}>
-            3. Crée tes propres activités.
-          </Text>
-          <Text style={styles.helpText}>
-            4. Consulte ton profil pour gérer ton compte.
-          </Text>
-          <Text style={styles.sectionTitle}>Rencontrer en sécurité</Text>
-          <Text style={styles.helpText}>
-            • Pour une première rencontre, choisis un lieu public et fréquenté.
-          </Text>
-          <Text style={styles.helpText}>
-            • Préviens un proche : où tu vas, avec qui et à quelle heure tu rentres.
-          </Text>
-          <Text style={styles.helpText}>
-            • Prévois ton propre moyen pour venir et repartir.
-          </Text>
-          <Text style={styles.helpText}>
-            • Ne donne pas ton adresse, tes coordonnées bancaires ou tes mots de passe.
-          </Text>
-          <Text style={styles.helpText}>
-            • N’envoie jamais d’argent à une personne rencontrée sur l’application.
-          </Text>
-          <Text style={styles.helpText}>
-            • Si tu te sens mal à l’aise, tu peux partir à tout moment.
-          </Text>
-          <Text style={styles.helpText}>
-            • En cas de danger, appelle le 17 ou le 112 (114 par SMS pour les personnes sourdes ou malentendantes).
-          </Text>
+          <View style={[styles.eventCard, { padding: 16 }]}>
+            <Text style={styles.eventTitle}>Comment fonctionne REJOINS ?</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+              <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#EA580C', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>1</Text>
+              </View>
+              <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>Découvre les activités près de chez toi.</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+              <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#16A34A', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>2</Text>
+              </View>
+              <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>Rejoins une activité qui te plaît.</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+              <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#2563EB', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>3</Text>
+              </View>
+              <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>Crée tes propres activités.</Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+              <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>4</Text>
+              </View>
+              <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>Consulte ton profil pour gérer ton compte.</Text>
+            </View>
+          </View>
+          <View style={[styles.eventCard, { padding: 16 }]}>
+            <Text style={styles.eventTitle}>Rencontrer en sécurité</Text>
+            <View style={{ flexDirection: 'row', marginTop: 10 }}>
+              <Text style={{ fontSize: 18, width: 34 }}>📍</Text>
+              <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>Pour une première rencontre, choisis un lieu public et fréquenté.</Text>
+            </View>
+            <View style={{ flexDirection: 'row', marginTop: 10 }}>
+              <Text style={{ fontSize: 18, width: 34 }}>👨‍👩‍👧</Text>
+              <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>Préviens un proche : où tu vas, avec qui et à quelle heure tu rentres.</Text>
+            </View>
+            <View style={{ flexDirection: 'row', marginTop: 10 }}>
+              <Text style={{ fontSize: 18, width: 34 }}>🚗</Text>
+              <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>Prévois ton propre moyen pour venir et repartir.</Text>
+            </View>
+            <View style={{ flexDirection: 'row', marginTop: 10 }}>
+              <Text style={{ fontSize: 18, width: 34 }}>🔒</Text>
+              <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>Ne donne pas ton adresse, tes coordonnées bancaires ou tes mots de passe.</Text>
+            </View>
+            <View style={{ flexDirection: 'row', marginTop: 10 }}>
+              <Text style={{ fontSize: 18, width: 34 }}>💶</Text>
+              <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>N’envoie jamais d’argent à une personne rencontrée sur l’application.</Text>
+            </View>
+            <View style={{ flexDirection: 'row', marginTop: 10 }}>
+              <Text style={{ fontSize: 18, width: 34 }}>🚶</Text>
+              <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>Si tu te sens mal à l’aise, tu peux partir à tout moment.</Text>
+            </View>
+          </View>
+          <View style={{ backgroundColor: '#7F1D1D', borderRadius: 18, padding: 16, marginBottom: 18 }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 15, lineHeight: 23, fontWeight: '700' }}>
+              🚨 En cas de danger, appelle le 17 ou le 112 (114 par SMS pour les personnes sourdes ou malentendantes).
+            </Text>
+          </View>
           <PrivacyPolicy />
         </View>
       );
@@ -2537,32 +2561,33 @@ const longitude =
    return (
       <View>
         <Text style={styles.heading}>Mon profil</Text>
-        {profileAvatarUrl ? (
-          <Image
-            source={{ uri: profileAvatarUrl }}
-            style={{
-              width: 110,
-              height: 110,
-              borderRadius: 55,
-              alignSelf: 'center',
-              marginBottom: 15,
-            }}
-          />
-        ) : null}
-
-        
-        <TouchableOpacity
-          style={styles.secondaryButton}
-          onPress={chooseProfilePhoto}
-        >
-          <Text style={styles.secondaryButtonText}>
-            Choisir ma photo
+        <View style={{ backgroundColor: '#4C28A0', borderRadius: 22, padding: 20, alignItems: 'center', marginBottom: 18 }}>
+          {profileAvatarUrl ? (
+            <Image
+              source={{ uri: profileAvatarUrl }}
+              style={{ width: 110, height: 110, borderRadius: 55, borderWidth: 3, borderColor: '#FFFFFF' }}
+            />
+          ) : (
+            <View style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 44 }}>👤</Text>
+            </View>
+          )}
+          <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '900', marginTop: 12, textAlign: 'center' }}>
+            {[profileFirstName, profileLastName].filter(Boolean).join(' ') || 'Membre REJOINS'}
           </Text>
-        </TouchableOpacity>
-
-        <Text style={styles.subtitle}>
-          Connecté avec : {session.user.email}
-        </Text>
+          <Text style={{ color: '#E9E2FF', marginTop: 6 }}>
+            📍 {profileCity || 'Ville non renseignée'} · {memberships.length} activité(s) rejointe(s)
+          </Text>
+          <TouchableOpacity
+            style={{ backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 20, marginTop: 14 }}
+            onPress={chooseProfilePhoto}
+          >
+            <Text style={{ color: '#4C28A0', fontWeight: '900' }}>📷 Choisir ma photo</Text>
+          </TouchableOpacity>
+          <Text style={{ color: '#D6CCFA', fontSize: 12, marginTop: 12, textAlign: 'center' }}>
+            Connecté avec : {session.user.email}
+          </Text>
+        </View>
 
         <Text style={styles.fieldLabel}>Prénom</Text>
         <TextInput
@@ -2625,16 +2650,12 @@ const longitude =
 
         <Reports styles={styles} />
 
-          <Text style={styles.eventInfo}>
-          Activités rejointes : {memberships.length}
-        </Text>
-
         <TouchableOpacity
-          style={styles.primaryButton}
+          style={styles.secondaryButton}
           onPress={signOut}
         >
-          <Text style={styles.primaryButtonText}>
-            Me déconnecter
+          <Text style={styles.secondaryButtonText}>
+            🚪 Me déconnecter
           </Text>
         </TouchableOpacity>
 
