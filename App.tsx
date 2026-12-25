@@ -406,6 +406,14 @@ const FILTER_STYLES: Record<string, { emoji: string; color: string }> = {
   Randonnée: { emoji: '🥾', color: '#0F766E' },
   'Autour de moi': { emoji: '📍', color: '#0284C7' },
 };
+const CREATE_STYLES: Record<string, { emoji: string; color: string }> = {
+  Sortie: { emoji: '🎉', color: '#EA580C' },
+  Sport: { emoji: '🏃', color: '#16A34A' },
+  Football: { emoji: '⚽', color: '#15803D' },
+  Culture: { emoji: '🎭', color: '#2563EB' },
+  Repas: { emoji: '🍽️', color: '#DC2626' },
+  Autre: { emoji: '✨', color: '#7657E8' },
+};
 const TAB_ICONS: Record<string, string> = {
   Accueil: '🏠',
   Découvrir: '🔍',
@@ -2045,7 +2053,11 @@ const longitude =
                 key={item}
                 style={[
                   styles.categoryButton,
-                  category === item && styles.categorySelected,
+                  {
+                    borderWidth: 2,
+                    borderColor: CREATE_STYLES[item].color,
+                    backgroundColor: category === item ? CREATE_STYLES[item].color : '#211F35',
+                  },
                 ]}
                 onPress={() => setCategory(item)}
               >
@@ -2056,7 +2068,7 @@ const longitude =
                       : styles.categoryButtonText
                   }
                 >
-                  {item}
+                  {CREATE_STYLES[item].emoji} {item}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -2082,6 +2094,7 @@ const longitude =
   fontSize: 16,
   fontWeight: '600',
 }}>
+  📅{' '}
   {date
     ? new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', {
         weekday: 'long',
@@ -2212,7 +2225,7 @@ const longitude =
   onPress={() => setShowTimes(!showTimes)}
 >
   <Text style={{ color: time ? '#FFFFFF' : '#85849A' }}>
-    {time || 'Choisir une heure'}
+    🕒 {time || 'Choisir une heure'}
   </Text>
 </TouchableOpacity>
 
