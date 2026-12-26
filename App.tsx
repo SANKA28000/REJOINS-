@@ -1424,6 +1424,20 @@ if (
 
   
 
+// Titre et séparation d'une partie de « Découvrir » ; rien si la partie est vide.
+function renderSection(title: string, text: string, color: string, items: any[]) {
+  if (!items.length) return null;
+  return (
+    <View>
+      <View style={{ borderTopWidth: 3, borderTopColor: color, borderRadius: 2, paddingTop: 14, marginTop: 14, marginBottom: 14 }}>
+        <Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900' }}>{title}</Text>
+        <Text style={{ color: '#B5B2C9', fontSize: 13, marginTop: 4 }}>{text}</Text>
+      </View>
+      {items}
+    </View>
+  );
+}
+
 function renderEvent(event: EventItem) {
 
   const joined = memberships.includes(event.id);
@@ -2038,7 +2052,7 @@ if (tab === 'Accueil') {
           
 
 
-{upcomingEvents
+{renderSection('👥 Activités des membres', 'Rejoins-les et discute avec eux.', '#7657E8', upcomingEvents
   .filter((event: any) => {
     const text = [
       event.title,
@@ -2091,13 +2105,9 @@ if (tab === 'Accueil') {
       return new RegExp(`(^|[^a-zà-ÿ])${word}${ending}`).test(text.toLowerCase());
     });
   })
-  .map(renderEvent)}
+  .map(renderEvent))}
 
-
-
-
-{Array.isArray(externalEvents) &&
-  externalEvents
+{renderSection('🗺️ Sorties près de chez toi', 'Proposées par DATAtourisme, sans inscription sur REJOINS.', '#D9772B', !Array.isArray(externalEvents) ? [] : externalEvents
     .filter((event) => {
       const label =
         typeof event?.label === 'string'
@@ -2275,7 +2285,7 @@ const longitude =
           </View>
         </View>
       );
-    })}
+    }))}
 
       </View>
     );
