@@ -2867,6 +2867,7 @@ const longitude =
       return (
         <View>
           <Text style={styles.heading}>Besoin d'aide ?</Text>
+          <DangerButton />
           <View style={[styles.eventCard, { padding: 16 }]}>
             <Text style={styles.eventTitle}>Comment fonctionne REJOINS ?</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>

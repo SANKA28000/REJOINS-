@@ -1,51 +1,54 @@
 import React from 'react';
-import { Linking, Platform, Text, TouchableOpacity } from 'react-native';
+import { Linking, Platform, Text, TouchableOpacity, View } from 'react-native';
 
-// Appel direct de la police (17). Le téléphone demande de confirmer l'appel.
-function callPolice() {
+// Numéros d'urgence. Le téléphone demande de confirmer avant d'appeler.
+// Le 114 est le numéro par SMS des personnes sourdes ou malentendantes.
+function open(url: string) {
   if (Platform.OS === 'web') {
-    window.location.href = 'tel:17';
+    window.location.href = url;
   } else {
-    Linking.openURL('tel:17');
+    Linking.openURL(url);
   }
+}
+
+function Button({ url, label, hint, color, small }: { url: string; label: string; hint: string; color: string; small?: boolean }) {
+  return (
+    <TouchableOpacity
+      onPress={() => open(url)}
+      accessibilityLabel={hint}
+      style={{
+        backgroundColor: color,
+        borderRadius: small ? 999 : 14,
+        paddingVertical: small ? 10 : 12,
+        paddingHorizontal: small ? 11 : 8,
+        marginLeft: small ? 6 : 0,
+        flex: small ? undefined : 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 16, textAlign: 'center' }}>{label}</Text>
+    </TouchableOpacity>
+  );
 }
 
 export default function DangerButton({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
-      <TouchableOpacity
-        onPress={callPolice}
-        accessibilityLabel="Danger : appeler la police au 17"
-        style={{
-          backgroundColor: '#DC2626',
-          borderRadius: 999,
-          paddingVertical: 10,
-          paddingHorizontal: 16,
-        }}
-      >
-        <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 17 }}>
-          🚨 17
-        </Text>
-      </TouchableOpacity>
+      <View style={{ flexDirection: 'row' }}>
+        <Button small url="tel:17" label="🚨 17" hint="Appeler la police au 17" color="#DC2626" />
+        <Button small url="tel:15" label="🚑 15" hint="Appeler le SAMU au 15" color="#1D4ED8" />
+      </View>
     );
   }
 
   return (
-    <TouchableOpacity
-      onPress={callPolice}
-      accessibilityLabel="Danger : appeler la police au 17"
-      style={{
-        backgroundColor: '#DC2626',
-        borderRadius: 14,
-        paddingVertical: 12,
-        alignItems: 'center',
-        marginTop: 12,
-        marginBottom: 4,
-      }}
-    >
-      <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 17 }}>
-        🚨 DANGER · APPELER LE 17
-      </Text>
-    </TouchableOpacity>
+    <View style={{ marginTop: 12, marginBottom: 4 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Button url="tel:17" label={'🚨 17\nPolice'} hint="Danger : appeler la police au 17" color="#DC2626" />
+        <Button url="tel:15" label={'🚑 15\nSAMU'} hint="Urgence médicale : appeler le SAMU au 15" color="#1D4ED8" />
+        <Button url="sms:114" label={'💬 114\nSMS sourds'} hint="Sourds et malentendants : écrire au 114 par SMS" color="#6D28D9" />
+      </View>
+    </View>
   );
 }
