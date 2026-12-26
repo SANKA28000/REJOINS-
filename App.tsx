@@ -361,7 +361,8 @@ const [selectedDay, setSelectedDay] = useState(new Date(date + 'T12:00:00'));
 const [place, setPlace] = useState('');
 const [placeCity, setPlaceCity] = useState('');
 const [accessible, setAccessible] = useState(false);
-const [maxParticipants, setMaxParticipants] = useState('16');
+const [maxParticipants, setMaxParticipants] = useState('');
+const [numberMissing, setNumberMissing] = useState(false);
 
 const changeCalendarMonth = (amount: number) => {
   setCalendarMonth(
@@ -1150,7 +1151,7 @@ async function openDirectChat(member: DirectMember) {
     const maximum = Number(maxParticipants);
 
     if (!Number.isInteger(maximum) || maximum < 1) {
-      setMessage('Indique un nombre de places valide.');
+      setMessage('Choisis le nombre maximum de participants.');
       return;
     }
 
@@ -1227,7 +1228,7 @@ if (
     setPlace('');
     setPlaceCity('');
     setAccessible(false);
-    setMaxParticipants('16');
+    setMaxParticipants('');
 
     setMessage(
       location
@@ -2468,36 +2469,59 @@ const longitude =
 </View>
 ) : null}
   
-          <AddressInput
-            value={place}
-            onChangeText={setPlace}
-            onSelect={(name, city) => {
-              setPlace(name);
-              if (city) setPlaceCity(city);
-            }}
-            placeholder={profileCity ? `Lieu de rendez-vous (${profileCity})` : 'Lieu de rendez-vous'}
-            nearCity={placeCity || profileCity}
-            styles={styles}
-          />
+          <View style={{ backgroundColor: '#19182B', borderRadius: 18, borderWidth: 1, borderColor: '#302D49', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>📍 Où ?</Text>
+            <AddressInput
+              value={place}
+              onChangeText={setPlace}
+              onSelect={(name, city) => {
+                setPlace(name);
+                if (city) setPlaceCity(city);
+              }}
+              placeholder={profileCity ? `Lieu de rendez-vous (${profileCity})` : 'Lieu de rendez-vous'}
+              nearCity={placeCity || profileCity}
+              styles={styles}
+            />
 
-          <Text style={styles.fieldLabel}>Ville de l’activité</Text>
-          <TextInput
-            style={styles.input}
-            placeholder={profileCity || 'Ex. Lucé'}
-            placeholderTextColor="#85849A"
-            value={placeCity}
-            onChangeText={setPlaceCity}
-          />
+            <Text style={styles.fieldLabel}>Ville de l’activité</Text>
+            <TextInput
+              style={styles.input}
+              placeholder={profileCity || 'Ex. Lucé'}
+              placeholderTextColor="#85849A"
+              value={placeCity}
+              onChangeText={setPlaceCity}
+            />
+          </View>
 
-          <Text style={styles.fieldLabel}>👥 Nombre maximum de participants</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Nombre maximum de participants (ex. 16)"
-            placeholderTextColor="#85849A"
-            value={maxParticipants}
-            onChangeText={setMaxParticipants}
-            keyboardType="number-pad"
-          />
+          <View style={{ backgroundColor: '#19182B', borderRadius: 18, borderWidth: 1, borderColor: numberMissing && !maxParticipants ? '#DC2626' : '#302D49', padding: 14, marginBottom: 14 }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '800', marginBottom: 4 }}>👥 Combien de participants ?</Text>
+            <Text style={{ color: '#B5B2C9', fontSize: 13, marginBottom: 12 }}>C’est toi qui choisis le maximum.</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
+              <TouchableOpacity
+                onPress={() => setMaxParticipants(maxParticipants && Number(maxParticipants) > 1 ? String(Number(maxParticipants) - 1) : '')}
+                style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#353149', alignItems: 'center', justifyContent: 'center' }}
+                accessibilityLabel="Un participant de moins"
+              >
+                <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '700' }}>−</Text>
+              </TouchableOpacity>
+              <TextInput
+                style={[styles.input, { width: 110, marginBottom: 0, textAlign: 'center', fontSize: 22, fontWeight: '800' }]}
+                placeholder="?"
+                placeholderTextColor="#85849A"
+                value={maxParticipants}
+                onChangeText={(value) => setMaxParticipants(value.replace(/[^0-9]/g, '').slice(0, 4))}
+                keyboardType="number-pad"
+                accessibilityLabel="Nombre maximum de participants"
+              />
+              <TouchableOpacity
+                onPress={() => setMaxParticipants(String(Math.min((Number(maxParticipants) || 0) + 1, 9999)))}
+                style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}
+                accessibilityLabel="Un participant de plus"
+              >
+                <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '700' }}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
 
           <TouchableOpacity
             style={{
@@ -2524,9 +2548,18 @@ const longitude =
           </TouchableOpacity>
 
           
+{numberMissing && !maxParticipants ? (
+  <Text style={{ color: '#FCA5A5', fontWeight: '700', textAlign: 'center', marginBottom: 10 }}>
+    Choisis le nombre de participants.
+  </Text>
+) : null}
 <TouchableOpacity
   style={styles.primaryButton}
-  onPress={() => setShowPreview(true)}
+  onPress={() => {
+    const missing = !(Number(maxParticipants) >= 1);
+    setNumberMissing(missing);
+    setShowPreview(!missing);
+  }}
   disabled={busy}
 >
   <Text style={styles.primaryButtonText}>
@@ -2576,7 +2609,7 @@ const longitude =
     </Text>
 
     <Text style={{ color: '#D8D4EC', marginBottom: 8 }}>
-      Participants : {maxParticipants}
+      Participants : {maxParticipants || 'Non renseigné'}
     </Text>
 
     <Text style={{ color: '#FFFFFF', marginTop: 8, marginBottom: 18 }}>
