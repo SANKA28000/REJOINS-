@@ -1245,12 +1245,30 @@ if (
     return (
       <SafeAreaView style={styles.container}>
         <ScrollView contentContainerStyle={styles.authContainer}>
-          <Text style={styles.logo}>REJOINS</Text>
-          <Text style={styles.heading}>
-            {isSignup ? 'Créer un compte' : 'Bienvenue !'}
-          </Text>
-          <Text style={styles.subtitle}>
+          <Image
+            source={{ uri: '/icon-512.png' }}
+            style={styles.authHero}
+            accessibilityLabel="Trois amis souriants"
+          />
+          <Text style={[styles.logo, styles.authBrand]}>REJOINS</Text>
+          <Text style={[styles.subtitle, styles.authSlogan]}>
             Les rencontres commencent ici.
+          </Text>
+          <View style={styles.authChips}>
+            {[
+              ['⚽ Sport', '#1F9D6B'],
+              ['🍽️ Repas', '#D9772B'],
+              ['🎵 Musique', '#C2458F'],
+              ['🥾 Balades', '#2F7FC1'],
+              ['🎨 Culture', '#7C5CE0'],
+            ].map(([label, color]) => (
+              <Text key={label} style={[styles.authChip, { backgroundColor: color }]}>
+                {label}
+              </Text>
+            ))}
+          </View>
+          <Text style={[styles.heading, styles.authHeading]}>
+            {isSignup ? 'Créer un compte' : 'Bienvenue !'}
           </Text>
 
           {isSignup && (
@@ -3091,6 +3109,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 24,
     backgroundColor: '#101020',
+  },
+  authHero: {
+    width: 140,
+    height: 140,
+    borderRadius: 32,
+    alignSelf: 'center',
+    marginBottom: 14,
+  },
+  authBrand: {
+    marginBottom: 4,
+  },
+  authSlogan: {
+    textAlign: 'center',
+    marginBottom: 14,
+  },
+  authChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+    marginBottom: 22,
+  },
+  authChip: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 13,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  authHeading: {
+    textAlign: 'center',
   },
   authContainer: {
     flexGrow: 1,
