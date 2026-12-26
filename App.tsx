@@ -26,6 +26,7 @@ import useUnread from './src/useUnread';
 import EditEvent from './src/EditEvent';
 import PhotoScreen from './src/PhotoScreen';
 import ProfileGate, { GateProfile, isProfileComplete } from './src/ProfileGate';
+import { hasFace } from './src/faceCheck';
 import CommunityRules, { RulesList } from './src/CommunityRules';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -1153,14 +1154,27 @@ async function openDirectChat(member: DirectMember) {
       const asset = result.assets[0];
       const response = await fetch(asset.uri);
       await saveAvatar(await response.blob());
-    } catch (error) {
-      setMessage('Erreur photo : ' + String(error));
+    } catch (error: any) {
+      setMessage(error?.name === 'NoFace' ? error.message : 'Erreur photo : ' + String(error));
     }
 
     setProfileLoading(false);
   }
 
   async function saveAvatar(blob: Blob) {
+    // Simple avertissement : la détection peut se tromper (photo sombre, tête penchée).
+    if (
+      !(await hasFace(blob)) &&
+      typeof window !== 'undefined' &&
+      !window.confirm(
+        'Aucun visage détecté. Les autres membres doivent pouvoir te reconnaître.\n\nOK : utiliser quand même.\nAnnuler : choisir une autre photo.'
+      )
+    ) {
+      const noFace = new Error('Photo non enregistrée. Mets-toi face à la lumière et réessaie.');
+      noFace.name = 'NoFace';
+      throw noFace;
+    }
+
     // Nom fixe : une seule photo par personne, sans sous-dossier.
     const filePath = `${userId}/avatar.jpg`;
 

@@ -81,8 +81,12 @@ export default function PhotoScreen({ styles, required, message, onPhoto, onLibr
     setError('');
     try {
       await onPhoto(shot.blob);
-    } catch {
-      setError('La photo n’a pas pu être enregistrée. Vérifie ta connexion et réessaie.');
+    } catch (problem: any) {
+      setError(
+        problem?.name === 'NoFace'
+          ? problem.message
+          : 'La photo n’a pas pu être enregistrée. Vérifie ta connexion et réessaie.'
+      );
       setSaving(false);
     }
   }
@@ -117,7 +121,7 @@ export default function PhotoScreen({ styles, required, message, onPhoto, onLibr
         {shot ? (
           <>
             <TouchableOpacity style={styles.primaryButton} onPress={usePhoto} disabled={saving}>
-              <Text style={styles.primaryButtonText}>{saving ? 'Patiente…' : '✅ Utiliser cette photo'}</Text>
+              <Text style={styles.primaryButtonText}>{saving ? 'Vérification de la photo…' : '✅ Utiliser cette photo'}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.secondaryButton} onPress={startCamera} disabled={saving}>
               <Text style={styles.secondaryButtonText}>🔄 Reprendre</Text>
