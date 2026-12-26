@@ -131,6 +131,34 @@ function externalKind(title: string, description: string) {
 }
 
 function AppContent() {
+  useEffect(() => {
+    if (typeof document === 'undefined' || document.getElementById('rejoins-app-look')) return;
+    [
+      ['theme-color', '#19182B'],
+      ['color-scheme', 'dark'],
+      ['apple-mobile-web-app-capable', 'yes'],
+      ['apple-mobile-web-app-status-bar-style', 'black'],
+      ['apple-mobile-web-app-title', 'REJOINS'],
+    ].forEach(([name, content]) => {
+      const meta = document.createElement('meta');
+      meta.name = name;
+      meta.content = content;
+      document.head.appendChild(meta);
+    });
+    const style = document.createElement('style');
+    style.id = 'rejoins-app-look';
+    style.textContent = `
+      html, body { background-color: #19182B; color-scheme: dark; overscroll-behavior: none; }
+      @media (display-mode: standalone) {
+        * { -webkit-tap-highlight-color: transparent; scrollbar-width: none; }
+        *::-webkit-scrollbar { display: none; }
+        [tabindex="0"], button, img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        input, textarea { outline: none; }
+      }
+    `;
+    document.head.appendChild(style);
+  }, []);
+
   // Logo et nom de l'application sur l'écran d'accueil du téléphone.
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -2827,6 +2855,8 @@ const longitude =
           </Text>
         </View>
 
+        <View style={{ backgroundColor: '#19182B', borderRadius: 18, borderWidth: 1, borderColor: '#302D49', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
+        <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>👤 Qui es-tu ?</Text>
         <Text style={styles.fieldLabel}>Prénom</Text>
         <TextInput
           style={styles.input}
@@ -2851,6 +2881,10 @@ const longitude =
           onChangeText={setProfileCity}
         />
 
+        </View>
+
+        <View style={{ backgroundColor: '#19182B', borderRadius: 18, borderWidth: 1, borderColor: '#302D49', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
+        <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>✨ À propos de toi</Text>
         <Text style={styles.fieldLabel}>Présentation</Text>
         <TextInput
           style={[styles.input, styles.multiline]}
@@ -2867,6 +2901,7 @@ const longitude =
           value={profileInterests}
           onChangeText={setProfileInterests}
         />
+        </View>
 
         <TouchableOpacity
           style={styles.primaryButton}
@@ -2876,6 +2911,8 @@ const longitude =
             Enregistrer mon profil
           </Text>
         </TouchableOpacity>
+
+        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>⚙️ Réglages</Text>
 
         <TouchableOpacity
           style={styles.secondaryButton}
