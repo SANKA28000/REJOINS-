@@ -114,6 +114,22 @@ const PHOTO_BY_CATEGORY: Record<string, string> = {
   Autre: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=1000',
 };
 
+// Choisit la photo d'illustration d'une activité DATAtourisme (début de mot, pour que « art » ne trouve pas « Chartres »).
+function externalKind(title: string, description: string) {
+  const rules: [string, string, RegExp][] = [
+    ['Musique', 'Musique', /(^|[^a-zà-ÿ])(concert|musique|chant|chorale|danse|bal |jazz|festival musical)/],
+    ['Repas', 'Repas', /(^|[^a-zà-ÿ])(repas|dégustation|gastronom|cuisine|dîner|brunch|marché gourmand)/],
+    ['Randonnée', 'Randonnée', /(^|[^a-zà-ÿ])(randonnée|balade|marche |sentier|nature)/],
+    ['Sport', 'Sport', /(^|[^a-zà-ÿ])(sport|football|tennis|basket|vélo|course|tournoi|patinoire)/],
+    ['Culture', 'Culture', /(^|[^a-zà-ÿ])(expo|musée|théâtre|lecture|livre|photograph|conférence|spectacle|cinéma|visite|art |arts )/],
+  ];
+  for (const text of [title.toLowerCase(), description.toLowerCase()]) {
+    const found = rules.find((rule) => rule[2].test(text + ' '));
+    if (found) return { name: found[0], photo: PHOTO_BY_CATEGORY[found[1]] };
+  }
+  return { name: 'Sorties', photo: PHOTO_BY_CATEGORY.Sortie };
+}
+
 function AppContent() {
   // Logo et nom de l'application sur l'écran d'accueil du téléphone.
   useEffect(() => {
@@ -234,6 +250,8 @@ const [date, setDate] = useState(
 );
 const [time, setTime] = useState('');
 const [showTimes, setShowTimes] = useState(false);
+const [timePeriod, setTimePeriod] = useState('Après-midi');
+const [openedExternal, setOpenedExternal] = useState<string | null>(null);
 const [reportingId, setReportingId] = useState<string | null>(null);
 const [reportStatus, setReportStatus] = useState<Record<string, string>>({});
 const [blockedIds, setBlockedIds] = useState<string[]>([]);
@@ -2124,9 +2142,21 @@ const longitude =
           ? descriptionData
           : descriptionData?.['@fr'] || '';
 
+      const kind = externalKind(label, description);
+      const kindStyle = FILTER_STYLES[kind.name];
+      const cardKey = String(event?.uuid || index);
+      const opened = openedExternal === cardKey;
+
       return (
-        <View key={event?.uuid || index} style={styles.eventCard}>
+        <View key={cardKey} style={styles.eventCard}>
+          <Image source={{ uri: kind.photo }} style={{ width: '100%', height: 150 }} resizeMode="cover" />
           <View style={styles.eventBody}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13, backgroundColor: kindStyle.color, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, overflow: 'hidden' }}>
+                {kindStyle.emoji} {kind.name}
+              </Text>
+              <Text style={{ color: '#85849A', fontSize: 11 }}>Photo d’illustration</Text>
+            </View>
             <Text style={styles.eventTitle}>{label}</Text>
 
             {fullAddress ? (
@@ -2134,9 +2164,16 @@ const longitude =
             ) : null}
 
             {description ? (
-              <Text style={styles.eventDescription}>
+              <Text style={styles.eventDescription} numberOfLines={opened ? undefined : 3}>
                 {description}
               </Text>
+            ) : null}
+            {description.length > 130 ? (
+              <TouchableOpacity onPress={() => setOpenedExternal(opened ? null : cardKey)}>
+                <Text style={{ color: '#C4B5FD', fontWeight: '700', marginBottom: 12 }}>
+                  {opened ? 'Réduire' : 'Lire la suite'}
+                </Text>
+              </TouchableOpacity>
             ) : null}
 
             <RouteButtons
@@ -2359,40 +2396,59 @@ const longitude =
 
 
 {showTimes ? (
-<View style={{
-  flexDirection: 'row',
-  flexWrap: 'wrap',
-  justifyContent: 'space-between',
-  marginTop: 12,
-}}>
-  {Array.from({ length: 96 }, (_, index) => {
-    const totalMinutes = index * 15;
-    const hour = Math.floor(totalMinutes / 60) % 24;
-    const minutes = totalMinutes % 60;
-    const hourLabel = `${String(hour).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-
-    return (
+<View style={{ marginTop: 4, marginBottom: 6 }}>
+  <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+    {[
+      ['Matin', '🌅', '#D9772B'],
+      ['Après-midi', '☀️', '#2F7FC1'],
+      ['Soir', '🌆', '#7C5CE0'],
+      ['Nuit', '🌙', '#3F3D66'],
+    ].map(([period, emoji, color]) => (
       <TouchableOpacity
-        key={hourLabel}
-        onPress={() => {
-          setTime(hourLabel);
-          setShowTimes(false);
-        }}
+        key={period}
+        onPress={() => setTimePeriod(period)}
         style={{
-          width: '23%',
+          width: '48.5%',
           paddingVertical: 12,
           marginBottom: 9,
-          borderRadius: 12,
+          borderRadius: 14,
           alignItems: 'center',
-          backgroundColor: time === hourLabel ? '#A78BFA' : '#29283A',
+          borderWidth: 2,
+          borderColor: color,
+          backgroundColor: timePeriod === period ? color : 'transparent',
         }}
       >
-        <Text style={{ color: '#FFFFFF', fontWeight: '600' }}>
-          {hourLabel}
-        </Text>
+        <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>{emoji} {period}</Text>
       </TouchableOpacity>
-    );
-  })}
+    ))}
+  </View>
+  <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 6 }}>
+    {Array.from({ length: 24 }, (_, index) => {
+      const firstHour = ({ Nuit: 0, Matin: 6, 'Après-midi': 12, Soir: 18 } as Record<string, number>)[timePeriod];
+      const hour = firstHour + Math.floor(index / 4);
+      const minutes = (index % 4) * 15;
+      const hourLabel = `${String(hour).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+      return (
+        <TouchableOpacity
+          key={hourLabel}
+          onPress={() => {
+            setTime(hourLabel);
+            setShowTimes(false);
+          }}
+          style={{
+            width: '23%',
+            paddingVertical: 12,
+            marginBottom: 9,
+            borderRadius: 12,
+            alignItems: 'center',
+            backgroundColor: time === hourLabel ? '#A78BFA' : '#29283A',
+          }}
+        >
+          <Text style={{ color: '#FFFFFF', fontWeight: '600' }}>{hourLabel}</Text>
+        </TouchableOpacity>
+      );
+    })}
+  </View>
 </View>
 ) : null}
   
@@ -2428,12 +2484,27 @@ const longitude =
           />
 
           <TouchableOpacity
-            style={styles.accessibilityRow}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: 16,
+              marginBottom: 16,
+              borderRadius: 16,
+              borderWidth: 2,
+              borderColor: accessible ? '#2563EB' : '#353149',
+              backgroundColor: '#212033',
+            }}
             onPress={() => setAccessible(!accessible)}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: accessible }}
           >
-            <Text style={styles.eventInfo}>
-              {accessible ? '☑' : '☐'} Accessible en fauteuil roulant
+            <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '600', flex: 1 }}>
+              ♿ Accessible en fauteuil roulant
             </Text>
+            <View style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 2, borderColor: accessible ? '#2563EB' : '#85849A', backgroundColor: accessible ? '#2563EB' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>{accessible ? '✓' : ''}</Text>
+            </View>
           </TouchableOpacity>
 
           
