@@ -3122,6 +3122,7 @@ const longitude =
   const myRequest = pending && request?.requested_by === userId;
   const toAnswer = pending && !myRequest;
   const canWrite = !pending || (myRequest && chatMessages.length === 0);
+  const other = selectedChat.startsWith('direct:') ? selectedDirectMember : null;
 
   return (
 
@@ -3161,6 +3162,22 @@ const longitude =
         💬 {selectedChatTitle.trim() || currentEvent?.title || 'Discussion'}
 
       </Text>
+
+      {other ? (
+        <View style={{ alignItems: 'center', marginBottom: 16 }}>
+          {other.avatar_url ? (
+            <Image
+              source={{ uri: other.avatar_url }}
+              style={{ width: 110, height: 110, borderRadius: 55, marginBottom: 8 }}
+              accessibilityLabel={`Photo de ${other.first_name || 'ce membre'}`}
+            />
+          ) : (
+            <Text style={styles.muted}>Pas de photo de profil</Text>
+          )}
+          {other.city ? <Text style={styles.eventInfo}>📍 {other.city}</Text> : null}
+          {other.bio ? <Text style={styles.eventInfo}>{other.bio}</Text> : null}
+        </View>
+      ) : null}
 
       {chatLoading ? (
 
@@ -3202,7 +3219,7 @@ const longitude =
 
                 <Text style={styles.capacityText}>
 
-                  {item.sender_id === userId ? 'Moi' : 'Participant'}
+                  {item.sender_id === userId ? 'Moi' : other?.first_name || 'Participant'}
 
                 </Text>
 
