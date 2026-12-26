@@ -337,6 +337,9 @@ const [time, setTime] = useState('');
 const [showTimes, setShowTimes] = useState(false);
 const [timePeriod, setTimePeriod] = useState('Après-midi');
 const [photoMissing, setPhotoMissing] = useState(false);
+// Fiche d'un membre ouverte depuis une activité ou une discussion.
+const [viewedMember, setViewedMember] = useState<DirectMember | null>(null);
+const [viewedCanWrite, setViewedCanWrite] = useState(false);
 // Profil à compléter avant d'utiliser l'application.
 const [missingProfile, setMissingProfile] = useState<GateProfile | null>(null);
 const [showPhotoScreen, setShowPhotoScreen] = useState(false);
@@ -806,6 +809,17 @@ async function openConversationFromNotification(conversationId: string) {
   await openDirectChat(
     member || ({ member_id: other.user_id } as DirectMember)
   );
+}
+
+async function viewMember(person: any) {
+  if (person.id === userId) {
+    setTab('Profil');
+    return;
+  }
+  const { data } = await supabase.rpc('list_active_members');
+  const member = ((data || []) as DirectMember[]).find((item) => item.member_id === person.id);
+  setViewedCanWrite(!!member);
+  setViewedMember(member || ({ ...person, member_id: person.id } as DirectMember));
 }
 
 async function openDirectChat(member: DirectMember) {
@@ -1668,8 +1682,10 @@ function renderEvent(event: EventItem) {
     .toUpperCase();
 
   return (
-    <View
+    <TouchableOpacity
       key={participant.id}
+      onPress={() => viewMember(participant)}
+      accessibilityLabel={`Voir le profil de ${name}`}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -1712,7 +1728,7 @@ function renderEvent(event: EventItem) {
       <Text style={{ color: '#211A3D', fontWeight: '700' }}>
         {name}
       </Text>
-    </View>
+    </TouchableOpacity>
   );
 })}
         </View>
@@ -3132,6 +3148,39 @@ const longitude =
         onDone={() => { setMissingProfile(null); loadProfile(); }}
         onSignOut={signOut}
       />
+    );
+  }
+
+  if (viewedMember) {
+    const fullName = [viewedMember.first_name, viewedMember.last_name].filter(Boolean).join(' ') || 'Membre REJOINS';
+    return (
+      <SafeAreaView style={styles.container}>
+        <ScrollView contentContainerStyle={styles.contentInner}>
+          <DangerButton />
+          <TouchableOpacity style={styles.secondaryButton} onPress={() => setViewedMember(null)}>
+            <Text style={styles.secondaryButtonText}>← Retour</Text>
+          </TouchableOpacity>
+          <View style={[styles.eventCard, { padding: 20, alignItems: 'center' }]}>
+            {viewedMember.avatar_url ? (
+              <Image source={{ uri: viewedMember.avatar_url }} style={{ width: 160, height: 160, borderRadius: 80 }} accessibilityLabel={`Photo de ${fullName}`} />
+            ) : (
+              <Text style={styles.muted}>Pas de photo de profil</Text>
+            )}
+            <Text style={styles.heading}>{fullName}</Text>
+            {viewedMember.city ? <Text style={styles.eventInfo}>📍 {viewedMember.city}</Text> : null}
+            {viewedMember.bio ? <Text style={[styles.eventInfo, { textAlign: 'center' }]}>{viewedMember.bio}</Text> : null}
+            {viewedMember.interests ? <Text style={[styles.eventInfo, { textAlign: 'center' }]}>⭐ {viewedMember.interests}</Text> : null}
+          </View>
+          {viewedCanWrite ? (
+            <TouchableOpacity
+              style={styles.primaryButton}
+              onPress={() => { const member = viewedMember; setViewedMember(null); openDirectChat(member); }}
+            >
+              <Text style={styles.primaryButtonText}>💬 Envoyer un message</Text>
+            </TouchableOpacity>
+          ) : null}
+        </ScrollView>
+      </SafeAreaView>
     );
   }
 
