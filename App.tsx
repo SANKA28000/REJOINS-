@@ -115,6 +115,23 @@ const PHOTO_BY_CATEGORY: Record<string, string> = {
 };
 
 function AppContent() {
+  // Logo et nom de l'application sur l'écran d'accueil du téléphone.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    [
+      ['manifest', '/manifest.json'],
+      ['apple-touch-icon', '/apple-touch-icon.png'],
+      ['icon', '/favicon.png'],
+    ].forEach(([rel, href]) => {
+      let link = document.querySelector(`link[rel="${rel}"]`);
+      if (!link) {
+        link = document.createElement('link');
+        link.setAttribute('rel', rel);
+        document.head.appendChild(link);
+      }
+      link.setAttribute('href', href);
+    });
+  }, []);
     useEffect(() => {
     if (
       typeof window !== 'undefined' &&
