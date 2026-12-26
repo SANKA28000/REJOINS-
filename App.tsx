@@ -22,6 +22,7 @@ import RouteButtons from './src/RouteButtons';
 import AddressInput from './src/AddressInput';
 import Reports from './src/Reports';
 import DangerButton from './src/DangerButton';
+import EditEvent from './src/EditEvent';
 import CommunityRules, { RulesList } from './src/CommunityRules';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -246,6 +247,7 @@ const toggleBlock = async (memberId: string) => {
 };
 // Annulation d'une activité par la personne qui l'a créée.
 const [cancelEventId, setCancelEventId] = useState<string | null>(null);
+const [editEventId, setEditEventId] = useState<string | null>(null);
 const [cancellingEvent, setCancellingEvent] = useState(false);
 const cancelEvent = async (eventId: string) => {
   setCancellingEvent(true);
@@ -474,6 +476,26 @@ async function hasProfilePhoto() {
   setTab('Profil');
   setMessage('Ajoute d’abord une photo de profil pour participer.');
   return false;
+}
+
+async function announceEventChange(eventId: string, body: string) {
+  const { data: conversation } = await supabase
+    .from('conversations')
+    .select('id')
+    .eq('event_id', eventId)
+    .single();
+  if (!conversation) return false;
+  const { data: inserted, error } = await supabase
+    .from('messages')
+    .insert({ conversation_id: conversation.id, sender_id: userId, body })
+    .select('id')
+    .single();
+  if (error || !inserted) return false;
+  const { error: pushError } = await supabase.functions.invoke('send-push', {
+    body: { message_id: inserted.id },
+  });
+  if (pushError) console.error('Erreur notification REJOINS :', pushError);
+  return true;
 }
 
 async function sendChatMessage() {
@@ -1558,6 +1580,37 @@ function renderEvent(event: EventItem) {
           </Text>
 
         </TouchableOpacity>
+
+        {event.creator_id === userId && cancelEventId !== event.id && (
+          <View>
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              onPress={() => setEditEventId(editEventId === event.id ? null : event.id)}
+            >
+              <Text style={styles.secondaryButtonText}>
+                {editEventId === event.id ? '✕ Fermer sans enregistrer' : '✏️ Modifier mon activité'}
+              </Text>
+            </TouchableOpacity>
+            {editEventId === event.id ? (
+              <EditEvent
+                event={event}
+                count={count}
+                styles={styles}
+                geocode={geocodePlace}
+                onSaved={async (news) => {
+                  setEditEventId(null);
+                  const told = news ? await announceEventChange(event.id, news) : true;
+                  setMessage(
+                    told
+                      ? 'Ton activité a été modifiée ✅'
+                      : 'Activité modifiée, mais les participants n’ont pas été prévenus : écris-leur dans la discussion.'
+                  );
+                  await loadEvents();
+                }}
+              />
+            ) : null}
+          </View>
+        )}
 
         {event.creator_id === userId && (
           cancelEventId === event.id ? (
