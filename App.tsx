@@ -1819,7 +1819,12 @@ if (tab === 'Accueil') {
         {categories.map((item) => (
           <TouchableOpacity
             key={item.name}
-            onPress={() => setTab('Découvrir')}
+            onPress={() => {
+              setSearchQuery('');
+              setNearbyEnabled(false);
+              setSelectedCategory(item.name);
+              setTab('Découvrir');
+            }}
             style={{
               width: '48%',
               height: 135,
@@ -2021,9 +2026,18 @@ if (tab === 'Accueil') {
       Randonnée: ['randonnée', 'randonnee', 'marche', 'nature', 'sentier'],
     };
 
-    return (keywords[selectedCategory] || []).some((word) =>
-      text.includes(word)
-    );
+    const chosen: Record<string, string[]> = {
+      Sport: ['Sport', 'Football'],
+      Culture: ['Culture'],
+      Repas: ['Repas'],
+      Sorties: ['Sortie'],
+    };
+    if ((chosen[selectedCategory] || []).includes(event.category)) return true;
+
+    return (keywords[selectedCategory] || []).some((word) => {
+      const ending = word === 'art' || word === 'bar' || word === 'dj' ? 's?(?![a-zà-ÿ])' : '';
+      return new RegExp(`(^|[^a-zà-ÿ])${word}${ending}`).test(text.toLowerCase());
+    });
   })
   .map(renderEvent)}
 
