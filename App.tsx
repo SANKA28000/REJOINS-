@@ -130,6 +130,29 @@ function externalKind(title: string, description: string) {
   return { name: 'Sorties', photo: PHOTO_BY_CATEGORY.Sortie };
 }
 
+// Prochaine date d'une activité DATAtourisme : 'past' si tout est terminé, null si la date est inconnue.
+function externalPeriod(event: any): { start: string; end: string } | 'past' | null {
+  const periods = ([] as any[])
+    .concat(event?.takesPlaceAt || [])
+    .map((period) => {
+      const start = String([].concat(period?.startDate || [])[0] || '').slice(0, 10);
+      const end = String([].concat(period?.endDate || [])[0] || '').slice(0, 10) || start;
+      return { start, end };
+    })
+    .filter((period) => /^\d{4}-\d{2}-\d{2}$/.test(period.start));
+  if (!periods.length) return null;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const coming = periods
+    .filter((period) => period.end >= today)
+    .sort((a, b) => a.start.localeCompare(b.start));
+  return coming[0] || 'past';
+}
+
+function frenchDay(day: string) {
+  return new Date(day + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 function AppContent() {
   useEffect(() => {
     if (typeof document === 'undefined' || document.getElementById('rejoins-app-look')) return;
@@ -2140,6 +2163,15 @@ if (
         return new RegExp(`(^|[^a-zà-ÿ])${word}${ending}`).test(text);
       });
     })
+    .filter((event) => externalPeriod(event) !== 'past')
+    // Les dates les plus proches d'abord ; sans date à la fin.
+    .sort((a, b) => {
+      const first = externalPeriod(a);
+      const second = externalPeriod(b);
+      return (first && first !== 'past' ? first.start : '9999').localeCompare(
+        second && second !== 'past' ? second.start : '9999'
+      );
+    })
     .map((event, index) => {
       const label =
         typeof event?.label === 'string'
@@ -2188,6 +2220,7 @@ const longitude =
           : descriptionData?.['@fr'] || '';
 
       const kind = externalKind(label, description);
+      const period = externalPeriod(event);
       const kindStyle = FILTER_STYLES[kind.name];
       const cardKey = String(event?.uuid || index);
       const opened = openedExternal === cardKey;
@@ -2203,6 +2236,14 @@ const longitude =
               <Text style={{ color: '#85849A', fontSize: 11 }}>Photo d’illustration</Text>
             </View>
             <Text style={styles.eventTitle}>{label}</Text>
+
+            {period && period !== 'past' ? (
+              <Text style={[styles.eventInfo, { color: '#FFFFFF', fontWeight: '700' }]}>
+                🗓️ {period.start === period.end
+                  ? `Le ${frenchDay(period.start)}`
+                  : `Du ${frenchDay(period.start)} au ${frenchDay(period.end)}`}
+              </Text>
+            ) : null}
 
             {fullAddress ? (
               <Text style={styles.eventInfo}>📍 {fullAddress}</Text>
