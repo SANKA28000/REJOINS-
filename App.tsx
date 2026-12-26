@@ -296,6 +296,25 @@ const [nearbyEnabled, setNearbyEnabled] = useState(false);
     if (chatConversationId) loadChatRequest(chatConversationId);
   }, [chatConversationId, chatMessages.length]);
 
+  // Prénoms des personnes qui écrivent dans la discussion d'une activité.
+  const [senderNames, setSenderNames] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const ids = [...new Set(chatMessages.map((item) => item.sender_id))].filter((id) => id !== userId);
+    if (!ids.length) return;
+    supabase
+      .from('profiles')
+      .select('id, first_name')
+      .in('id', ids)
+      .then(({ data }) => {
+        setSenderNames((current) => {
+          const next = { ...current };
+          (data || []).forEach((p: any) => { next[p.id] = p.first_name || 'Participant'; });
+          return next;
+        });
+      });
+  }, [chatMessages]);
+
   async function answerChatRequest(accept: boolean) {
     if (!chatConversationId) return;
     setMessage('');
@@ -3239,19 +3258,21 @@ const longitude =
       </Text>
 
       {other ? (
-        <View style={{ alignItems: 'center', marginBottom: 16 }}>
+        <TouchableOpacity
+          style={{ alignItems: 'center', marginBottom: 16 }}
+          onPress={() => viewMember({ ...other, id: other.member_id })}
+        >
           {other.avatar_url ? (
             <Image
               source={{ uri: other.avatar_url }}
-              style={{ width: 110, height: 110, borderRadius: 55, marginBottom: 8 }}
+              style={{ width: 72, height: 72, borderRadius: 36, marginBottom: 6 }}
               accessibilityLabel={`Photo de ${other.first_name || 'ce membre'}`}
             />
           ) : (
             <Text style={styles.muted}>Pas de photo de profil</Text>
           )}
-          {other.city ? <Text style={styles.eventInfo}>📍 {other.city}</Text> : null}
-          {other.bio ? <Text style={styles.eventInfo}>{other.bio}</Text> : null}
-        </View>
+          <Text style={styles.muted}>Voir le profil</Text>
+        </TouchableOpacity>
       ) : null}
 
       {chatLoading ? (
@@ -3279,22 +3300,22 @@ const longitude =
                 key={item.id}
 
                 style={{
-
-                  backgroundColor: '#F0ECFD',
-
-                  padding: 12,
-
-                  borderRadius: 12,
-
-                  marginBottom: 10,
-
+                  backgroundColor: item.sender_id === userId ? '#E4DCFF' : '#FFFFFF',
+                  borderWidth: 1,
+                  borderColor: '#D9D2F3',
+                  alignSelf: item.sender_id === userId ? 'flex-end' : 'flex-start',
+                  maxWidth: '85%',
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  borderRadius: 16,
+                  marginBottom: 8,
                 }}
 
               >
 
                 <Text style={styles.capacityText}>
 
-                  {item.sender_id === userId ? 'Moi' : other?.first_name || 'Participant'}
+                  {item.sender_id === userId ? 'Moi' : other?.first_name || senderNames[item.sender_id] || 'Participant'}
 
                 </Text>
 
@@ -3302,7 +3323,7 @@ const longitude =
 
                 <Text style={styles.muted}>
 
-                  {new Date(item.created_at).toLocaleString('fr-FR')}
+                  {new Date(item.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
 
                 </Text>
 
