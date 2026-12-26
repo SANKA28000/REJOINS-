@@ -60,8 +60,8 @@ function classify(k: Cascade, r: number, c: number, s: number, pixels: Uint8Arra
   return score - k.thresholds[k.trees - 1];
 }
 
-// Meilleur score obtenu par un groupe de détections qui se recouvrent.
-function bestScore(k: Cascade, pixels: Uint8Array, width: number, height: number) {
+// Vrai si un visage assez grand, entier et au centre de l'image est trouvé.
+function findFace(k: Cascade, pixels: Uint8Array, width: number, height: number) {
   const found: number[][] = [];
   const max = Math.min(width, height);
   for (let s = Math.round(max * 0.15); s <= max; s *= 1.05) {
@@ -77,11 +77,14 @@ function bestScore(k: Cascade, pixels: Uint8Array, width: number, height: number
   found.sort((a, b) => b[3] - a[3]);
 
   const used = new Array(found.length).fill(false);
-  let best = 0;
   for (let i = 0; i < found.length; i++) {
     if (used[i]) continue;
     const [r1, c1, s1] = found[i];
     let total = 0;
+    let count = 0;
+    let row = 0;
+    let col = 0;
+    let size = 0;
     for (let j = i; j < found.length; j++) {
       const [r2, c2, s2, q2] = found[j];
       const h = Math.max(0, Math.min(r1 + s1 / 2, r2 + s2 / 2) - Math.max(r1 - s1 / 2, r2 - s2 / 2));
@@ -89,11 +92,20 @@ function bestScore(k: Cascade, pixels: Uint8Array, width: number, height: number
       if ((h * w) / (s1 * s1 + s2 * s2 - h * w) > 0.2) {
         used[j] = true;
         total += q2;
+        row += r2;
+        col += c2;
+        size += s2;
+        count++;
       }
     }
-    best = Math.max(best, total);
+    if (total >= MIN_SCORE) {
+      const y = row / count / height;
+      const x = col / count / width;
+      // Sur une photo carrée : au moins un tiers de la largeur, ni coupé ni sur un bord.
+      if (size / count >= 0.33 * max && x > 0.3 && x < 0.7 && y > 0.25 && y < 0.68) return true;
+    }
   }
-  return best;
+  return false;
 }
 
 // Niveaux de gris, avec en option un contraste renforcé pour les photos sombres.
@@ -151,7 +163,7 @@ export async function hasFace(blob: Blob): Promise<boolean> {
       for (const equalize of [false, true]) {
         // Laisse l'écran se mettre à jour entre deux essais.
         await new Promise((done) => setTimeout(done, 0));
-        if (bestScore(cascade, grayPixels(data, equalize), width, height) >= MIN_SCORE) return true;
+        if (findFace(cascade, grayPixels(data, equalize), width, height)) return true;
       }
     }
     return false;

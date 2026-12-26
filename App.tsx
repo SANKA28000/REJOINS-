@@ -357,6 +357,7 @@ const [time, setTime] = useState('');
 const [showTimes, setShowTimes] = useState(false);
 const [timePeriod, setTimePeriod] = useState('Après-midi');
 const [photoMissing, setPhotoMissing] = useState(false);
+const faceRefusals = React.useRef(0);
 // Fiche d'un membre ouverte depuis une activité ou une discussion.
 const [viewedMember, setViewedMember] = useState<DirectMember | null>(null);
 const [viewedCanWrite, setViewedCanWrite] = useState(false);
@@ -1162,18 +1163,25 @@ async function openDirectChat(member: DirectMember) {
   }
 
   async function saveAvatar(blob: Blob) {
-    // Simple avertissement : la détection peut se tromper (photo sombre, tête penchée).
-    if (
-      !(await hasFace(blob)) &&
-      typeof window !== 'undefined' &&
-      !window.confirm(
-        'Aucun visage détecté. Les autres membres doivent pouvoir te reconnaître.\n\nOK : utiliser quand même.\nAnnuler : choisir une autre photo.'
-      )
-    ) {
-      const noFace = new Error('Photo non enregistrée. Mets-toi face à la lumière et réessaie.');
-      noFace.name = 'NoFace';
-      throw noFace;
+    // Sans visage bien cadré, la photo est refusée. La détection pouvant se tromper,
+    // on laisse passer après trois refus, pour ne bloquer personne dehors.
+    if (!(await hasFace(blob))) {
+      faceRefusals.current += 1;
+      const insist =
+        faceRefusals.current > 3 &&
+        typeof window !== 'undefined' &&
+        window.confirm(
+          'Toujours aucun visage détecté. Si ton visage est bien visible et au centre, touche OK pour garder cette photo.'
+        );
+      if (!insist) {
+        const noFace = new Error(
+          'Photo refusée : mets ta tête entière au milieu du cadre, face à la lumière, et réessaie.'
+        );
+        noFace.name = 'NoFace';
+        throw noFace;
+      }
     }
+    faceRefusals.current = 0;
 
     // Nom fixe : une seule photo par personne, sans sous-dossier.
     const filePath = `${userId}/avatar.jpg`;
