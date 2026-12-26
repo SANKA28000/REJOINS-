@@ -20,6 +20,7 @@ export default function PhotoScreen({ styles, required, message, onPhoto, onLibr
   const videoRef = useRef<any>(null);
   const streamRef = useRef<any>(null);
   const [cameraOn, setCameraOn] = useState(false);
+  const [facing, setFacing] = useState<'user' | 'environment'>('user'); // avant ou arrière
   const [shot, setShot] = useState<{ blob: Blob; url: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -39,16 +40,22 @@ export default function PhotoScreen({ styles, required, message, onPhoto, onLibr
     }
   }, [cameraOn]);
 
-  async function startCamera() {
+  async function startCamera(side: 'user' | 'environment' = facing) {
     setError('');
     setShot(null);
     try {
       stopCamera();
       streamRef.current = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } },
+        video: { facingMode: side, width: { ideal: 1280 }, height: { ideal: 1280 } },
         audio: false,
       });
+      setFacing(side);
       setCameraOn(true);
+      // La vidéo est déjà affichée quand on change de caméra.
+      if (videoRef.current) {
+        videoRef.current.srcObject = streamRef.current;
+        videoRef.current.play?.().catch(() => {});
+      }
     } catch {
       setError('Impossible d’ouvrir l’appareil photo. Autorise la caméra, ou choisis une photo ci-dessous.');
     }
@@ -106,7 +113,7 @@ export default function PhotoScreen({ styles, required, message, onPhoto, onLibr
           <View style={frame}>
             {shot
               ? createElement('img', { src: shot.url, alt: 'Ta photo', style: media })
-              : createElement('video', { ref: videoRef, autoPlay: true, playsInline: true, muted: true, style: { ...media, transform: 'scaleX(-1)' } })}
+              : createElement('video', { ref: videoRef, autoPlay: true, playsInline: true, muted: true, style: { ...media, transform: facing === 'user' ? 'scaleX(-1)' : 'none' } })}
             {!shot
               ? createElement('div', {
                   style: { position: 'absolute', left: '18%', top: '7%', width: '64%', height: '82%', borderRadius: '50%', border: '4px dashed #FFFFFF', boxShadow: '0 0 0 999px rgba(20,12,45,0.55)', pointerEvents: 'none' },
@@ -123,16 +130,21 @@ export default function PhotoScreen({ styles, required, message, onPhoto, onLibr
             <TouchableOpacity style={styles.primaryButton} onPress={usePhoto} disabled={saving}>
               <Text style={styles.primaryButtonText}>{saving ? 'Vérification de la photo…' : '✅ Utiliser cette photo'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryButton} onPress={startCamera} disabled={saving}>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => startCamera()} disabled={saving}>
               <Text style={styles.secondaryButtonText}>🔄 Reprendre</Text>
             </TouchableOpacity>
           </>
         ) : cameraOn ? (
-          <TouchableOpacity style={styles.primaryButton} onPress={takePhoto}>
-            <Text style={styles.primaryButtonText}>📸 Prendre la photo</Text>
-          </TouchableOpacity>
+          <>
+            <TouchableOpacity style={styles.primaryButton} onPress={takePhoto}>
+              <Text style={styles.primaryButtonText}>📸 Prendre la photo</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryButton} onPress={() => startCamera(facing === 'user' ? 'environment' : 'user')}>
+              <Text style={styles.secondaryButtonText}>🔄 Caméra {facing === 'user' ? 'arrière' : 'avant'}</Text>
+            </TouchableOpacity>
+          </>
         ) : canUseCamera() ? (
-          <TouchableOpacity style={styles.primaryButton} onPress={startCamera}>
+          <TouchableOpacity style={styles.primaryButton} onPress={() => startCamera()}>
             <Text style={styles.primaryButtonText}>📸 Me prendre en photo</Text>
           </TouchableOpacity>
         ) : null}
