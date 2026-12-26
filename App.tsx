@@ -2091,9 +2091,11 @@ if (
         Randonnée: ['randonnée', 'randonnee', 'marche', 'nature', 'sentier'],
       };
 
-      return (keywords[selectedCategory] || []).some((word) =>
-        text.includes(word)
-      );
+      // Le mot doit commencer par le mot-clé (« art » ne doit pas trouver « Chartres »).
+      return (keywords[selectedCategory] || []).some((word) => {
+        const ending = word === 'art' || word === 'bar' || word === 'dj' ? 's?(?![a-zà-ÿ])' : '';
+        return new RegExp(`(^|[^a-zà-ÿ])${word}${ending}`).test(text);
+      });
     })
     .map((event, index) => {
       const label =
