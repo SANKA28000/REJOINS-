@@ -273,6 +273,38 @@ const [nearbyEnabled, setNearbyEnabled] = useState(false);
     supabase.removeChannel(channel);
   };
 }, [chatConversationId]);
+
+  // Demande de discussion : en attente, acceptée ou refusée.
+  const [chatRequest, setChatRequest] = useState<{
+    id: string;
+    requested_by: string | null;
+    accepted_at: string | null;
+    declined_at: string | null;
+  } | null>(null);
+
+  async function loadChatRequest(conversationId: string) {
+    const { data } = await supabase
+      .from('conversations')
+      .select('id, requested_by, accepted_at, declined_at')
+      .eq('id', conversationId)
+      .maybeSingle();
+    setChatRequest(data);
+  }
+
+  useEffect(() => {
+    if (chatConversationId) loadChatRequest(chatConversationId);
+  }, [chatConversationId, chatMessages.length]);
+
+  async function answerChatRequest(accept: boolean) {
+    if (!chatConversationId) return;
+    setMessage('');
+    const { error } = await supabase.rpc('answer_message_request', {
+      p_conversation: chatConversationId,
+      p_accept: accept,
+    });
+    if (error) setMessage('Impossible de répondre à la demande. Réessaie.');
+    await loadChatRequest(chatConversationId);
+  }
   
   
   
@@ -627,6 +659,7 @@ async function sendChatMessage() {
 
   if (error || !insertedMessage) {
     setMessage('Impossible d’envoyer le message.');
+    await loadChatRequest(chatConversationId);
     return;
   }
 
@@ -3084,6 +3117,12 @@ const longitude =
 
   );
 
+  const request = chatRequest?.id === chatConversationId ? chatRequest : null;
+  const pending = !!request?.requested_by && !request.accepted_at;
+  const myRequest = pending && request?.requested_by === userId;
+  const toAnswer = pending && !myRequest;
+  const canWrite = !pending || (myRequest && chatMessages.length === 0);
+
   return (
 
     <SafeAreaView style={styles.container}>
@@ -3135,7 +3174,7 @@ const longitude =
 
             <Text style={styles.muted}>
 
-              Aucun message. Lance la conversation !
+              Aucun message pour le moment.
 
             </Text>
 
@@ -3181,6 +3220,34 @@ const longitude =
 
           )}
 
+          {myRequest ? (
+            <Text style={styles.eventInfo}>
+              {chatMessages.length === 0
+                ? '✉️ Écris ton premier message : c’est ta demande. La personne devra l’accepter pour discuter.'
+                : '⏳ Demande envoyée. Tu pourras écrire de nouveau quand elle sera acceptée.'}
+            </Text>
+          ) : null}
+
+          {toAnswer ? (
+            <View>
+              <Text style={styles.eventInfo}>
+                {request?.declined_at
+                  ? 'Tu as refusé cette demande. Tu peux encore changer d’avis.'
+                  : '✉️ Cette personne veut discuter avec toi. Acceptes-tu ?'}
+              </Text>
+              <TouchableOpacity style={styles.primaryButton} onPress={() => answerChatRequest(true)}>
+                <Text style={styles.primaryButtonText}>✅ Accepter</Text>
+              </TouchableOpacity>
+              {request?.declined_at ? null : (
+                <TouchableOpacity style={styles.secondaryButton} onPress={() => answerChatRequest(false)}>
+                  <Text style={styles.secondaryButtonText}>✖️ Refuser</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : null}
+
+          {canWrite ? (
+            <View>
           <TextInput
 
             style={styles.input}
@@ -3213,6 +3280,8 @@ const longitude =
             </Text>
 
           </TouchableOpacity>
+            </View>
+          ) : null}
           {message ? <Text style={styles.message}>{message}</Text> : null}
 
         </View>
