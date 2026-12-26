@@ -20,15 +20,15 @@ export default function PrivacyPolicy() {
   return (
     <View style={{ marginVertical: 16 }}>
       <TouchableOpacity onPress={() => setOpen(!open)}>
-        <Text style={{ color: '#C4B5FD', fontWeight: '700', textAlign: 'center' }}>
+        <Text style={{ color: '#5B3DD1', fontWeight: '700', textAlign: 'center' }}>
           {open ? 'Fermer la politique de confidentialité' : 'Politique de confidentialité'}
         </Text>
       </TouchableOpacity>
       {open
         ? SECTIONS.map(([title, body]) => (
             <View key={title} style={{ marginTop: 14 }}>
-              <Text style={{ color: '#FFFFFF', fontWeight: '700', marginBottom: 4 }}>{title}</Text>
-              <Text style={{ color: '#B8B7C9', lineHeight: 20 }}>{body}</Text>
+              <Text style={{ color: '#211A3D', fontWeight: '700', marginBottom: 4 }}>{title}</Text>
+              <Text style={{ color: '#5F5A78', lineHeight: 20 }}>{body}</Text>
             </View>
           ))
         : null}

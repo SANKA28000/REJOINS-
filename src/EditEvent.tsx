@@ -29,7 +29,7 @@ function PickerInput({ type, value, onChange }: { type: 'date' | 'time'; value: 
   if (Platform.OS !== 'web') {
     return (
       <TextInput
-        style={{ color: '#FFFFFF', backgroundColor: '#211F35', borderRadius: 13, padding: 15, marginBottom: 13 }}
+        style={{ color: '#211A3D', backgroundColor: '#FFFFFF', borderRadius: 13, padding: 15, marginBottom: 13 }}
         value={value}
         onChangeText={onChange}
       />
@@ -40,9 +40,9 @@ function PickerInput({ type, value, onChange }: { type: 'date' | 'time'; value: 
     value,
     onChange: (e: any) => onChange(e.target.value),
     style: {
-      backgroundColor: '#211F35', color: '#FFFFFF', border: '1px solid #393550',
+      backgroundColor: '#FFFFFF', color: '#211A3D', border: '1px solid #E2DEF2',
       borderRadius: 13, padding: 14, fontSize: 16, marginBottom: 13,
-      width: '100%', boxSizing: 'border-box', colorScheme: 'dark', minHeight: 50,
+      width: '100%', boxSizing: 'border-box', colorScheme: 'light', minHeight: 50,
     },
   });
 }

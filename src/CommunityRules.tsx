@@ -19,7 +19,7 @@ export function RulesList() {
       {RULES.map(([emoji, text]) => (
         <View key={emoji} style={{ flexDirection: 'row', marginTop: 12 }}>
           <Text style={{ fontSize: 18, width: 34 }}>{emoji}</Text>
-          <Text style={{ flex: 1, color: '#E5E3F0', fontSize: 15, lineHeight: 22 }}>{text}</Text>
+          <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>{text}</Text>
         </View>
       ))}
     </View>
@@ -59,7 +59,7 @@ export default function CommunityRules({ styles, onSignOut }: { styles: any; onS
           style={styles.accessibilityRow}
           onPress={() => setChecked(!checked)}
         >
-          <Text style={{ color: '#FFFFFF', fontSize: 15, lineHeight: 22, fontWeight: '700' }}>
+          <Text style={{ color: '#211A3D', fontSize: 15, lineHeight: 22, fontWeight: '700' }}>
             {checked ? '☑' : '☐'} J’ai 18 ans ou plus et j’accepte ces règles.
           </Text>
         </TouchableOpacity>
