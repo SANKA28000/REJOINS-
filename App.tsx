@@ -25,6 +25,7 @@ import DangerButton from './src/DangerButton';
 import useUnread from './src/useUnread';
 import EditEvent from './src/EditEvent';
 import PhotoScreen from './src/PhotoScreen';
+import ProfileGate, { GateProfile, isProfileComplete } from './src/ProfileGate';
 import CommunityRules, { RulesList } from './src/CommunityRules';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -336,6 +337,8 @@ const [time, setTime] = useState('');
 const [showTimes, setShowTimes] = useState(false);
 const [timePeriod, setTimePeriod] = useState('Après-midi');
 const [photoMissing, setPhotoMissing] = useState(false);
+// Profil à compléter avant d'utiliser l'application.
+const [missingProfile, setMissingProfile] = useState<GateProfile | null>(null);
 const [showPhotoScreen, setShowPhotoScreen] = useState(false);
 const [openedExternal, setOpenedExternal] = useState<string | null>(null);
 const [reportingId, setReportingId] = useState<string | null>(null);
@@ -526,15 +529,20 @@ const userId = session?.user?.id;
 useEffect(() => {
   setPhotoMissing(false);
   setShowPhotoScreen(false);
+  setMissingProfile(null);
   if (!userId) return;
   let active = true;
   supabase
     .from('profiles')
-    .select('avatar_url')
+    .select('avatar_url, first_name, city, bio')
     .eq('id', userId)
     .maybeSingle()
     .then(({ data, error }) => {
-      if (active && !error && !data?.avatar_url) setPhotoMissing(true);
+      if (!active || error) return;
+      if (!data?.avatar_url) setPhotoMissing(true);
+      if (!isProfileComplete(data)) {
+        setMissingProfile(data || { first_name: '', city: '', bio: '' });
+      }
     });
   return () => {
     active = false;
@@ -1053,6 +1061,11 @@ async function openDirectChat(member: DirectMember) {
   }
   async function saveProfile() {
   if (!userId) return;
+
+  if (!isProfileComplete({ first_name: profileFirstName, city: profileCity, bio: profileBio })) {
+    setMessage('Le prénom, la ville et la présentation sont obligatoires.');
+    return;
+  }
 
   setProfileLoading(true);
   setMessage('');
@@ -3105,6 +3118,18 @@ const longitude =
         onPhoto={saveAvatar}
         onLibrary={chooseProfilePhoto}
         onClose={() => setShowPhotoScreen(false)}
+        onSignOut={signOut}
+      />
+    );
+  }
+
+  if (missingProfile && userId) {
+    return (
+      <ProfileGate
+        styles={styles}
+        userId={userId}
+        profile={missingProfile}
+        onDone={() => { setMissingProfile(null); loadProfile(); }}
         onSignOut={signOut}
       />
     );
