@@ -24,6 +24,7 @@ import Reports from './src/Reports';
 import DangerButton from './src/DangerButton';
 import useUnread from './src/useUnread';
 import EditEvent from './src/EditEvent';
+import PhotoScreen from './src/PhotoScreen';
 import CommunityRules, { RulesList } from './src/CommunityRules';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -302,6 +303,8 @@ const [date, setDate] = useState(
 const [time, setTime] = useState('');
 const [showTimes, setShowTimes] = useState(false);
 const [timePeriod, setTimePeriod] = useState('Après-midi');
+const [photoMissing, setPhotoMissing] = useState(false);
+const [showPhotoScreen, setShowPhotoScreen] = useState(false);
 const [openedExternal, setOpenedExternal] = useState<string | null>(null);
 const [reportingId, setReportingId] = useState<string | null>(null);
 const [reportStatus, setReportStatus] = useState<Record<string, string>>({});
@@ -486,6 +489,25 @@ const selectCalendarDay = (day: number) => {
 };
 
 const userId = session?.user?.id;
+
+// La photo est obligatoire : on la demande dès la connexion.
+useEffect(() => {
+  setPhotoMissing(false);
+  setShowPhotoScreen(false);
+  if (!userId) return;
+  let active = true;
+  supabase
+    .from('profiles')
+    .select('avatar_url')
+    .eq('id', userId)
+    .maybeSingle()
+    .then(({ data, error }) => {
+      if (active && !error && !data?.avatar_url) setPhotoMissing(true);
+    });
+  return () => {
+    active = false;
+  };
+}, [userId]);
 const tabs: Tab[] = ['Accueil', 'Découvrir', 'Créer', 'Membres', 'Aide', 'Profil'];
 const FILTER_STYLES: Record<string, { emoji: string; color: string }> = {
   Toutes: { emoji: '✨', color: '#7657E8' },
@@ -1051,38 +1073,43 @@ async function openDirectChat(member: DirectMember) {
     try {
       const asset = result.assets[0];
       const response = await fetch(asset.uri);
-      const blob = await response.blob();
-      // Nom fixe : une seule photo par personne, sans sous-dossier.
-      const filePath = `${userId}/avatar.jpg`;
-
-      const { error } = await supabase.storage
-        .from('Avatars')
-        .upload(filePath, blob, {
-          contentType: blob.type || 'image/jpeg',
-          upsert: true,
-        });
-
-      if (error) throw error;
-
-      const { data } = supabase.storage
-        .from('Avatars')
-        .getPublicUrl(filePath);
-
-      // Le paramètre évite que l'ancienne photo reste affichée (cache).
-      const avatarUrl = `${data.publicUrl}?v=${Date.now()}`;
-      // La photo est enregistrée tout de suite dans le profil.
-      const { error: saveError } = await supabase
-        .from('profiles')
-        .update({ avatar_url: avatarUrl })
-        .eq('id', userId);
-      if (saveError) throw saveError;
-      setProfileAvatarUrl(avatarUrl);
-      setMessage('Photo ajoutée !');
+      await saveAvatar(await response.blob());
     } catch (error) {
       setMessage('Erreur photo : ' + String(error));
     }
 
     setProfileLoading(false);
+  }
+
+  async function saveAvatar(blob: Blob) {
+    // Nom fixe : une seule photo par personne, sans sous-dossier.
+    const filePath = `${userId}/avatar.jpg`;
+
+    const { error } = await supabase.storage
+      .from('Avatars')
+      .upload(filePath, blob, {
+        contentType: blob.type || 'image/jpeg',
+        upsert: true,
+      });
+
+    if (error) throw error;
+
+    const { data } = supabase.storage
+      .from('Avatars')
+      .getPublicUrl(filePath);
+
+    // Le paramètre évite que l'ancienne photo reste affichée (cache).
+    const avatarUrl = `${data.publicUrl}?v=${Date.now()}`;
+    // La photo est enregistrée tout de suite dans le profil.
+    const { error: saveError } = await supabase
+      .from('profiles')
+      .update({ avatar_url: avatarUrl })
+      .eq('id', userId);
+    if (saveError) throw saveError;
+    setProfileAvatarUrl(avatarUrl);
+    setPhotoMissing(false);
+    setShowPhotoScreen(false);
+    setMessage('Photo ajoutée !');
   }
 
   async function enablePushNotifications() {
@@ -1382,7 +1409,7 @@ if (
 </View>
 
           {isSignup ? (
-            <Text style={[styles.subtitle, { fontSize: 13 }]}>
+            <Text style={[styles.subtitle, { fontSize: 15 }]}>
               En créant un compte, tu confirmes avoir 18 ans ou plus. Lis la politique de confidentialité ci-dessous.
             </Text>
           ) : null}
@@ -1431,7 +1458,7 @@ function renderSection(title: string, text: string, color: string, items: any[])
     <View>
       <View style={{ borderTopWidth: 3, borderTopColor: color, borderRadius: 2, paddingTop: 14, marginTop: 14, marginBottom: 14 }}>
         <Text style={{ color: '#211A3D', fontSize: 20, fontWeight: '900' }}>{title}</Text>
-        <Text style={{ color: '#5F5A78', fontSize: 13, marginTop: 4 }}>{text}</Text>
+        <Text style={{ color: '#3D3857', fontSize: 15, marginTop: 4 }}>{text}</Text>
       </View>
       {items}
     </View>
@@ -1554,7 +1581,7 @@ function renderEvent(event: EventItem) {
     {
       fontWeight: '900',
       color: count >= maximum ? '#F87171' : '#5B3DD1',
-      fontSize: 14,
+      fontSize: 16,
     },
   ]}
 >
@@ -1673,7 +1700,7 @@ function renderEvent(event: EventItem) {
   <Text
     style={{
       color: full || joined ? '#211A3D' : '#FFFFFF',
-      fontSize: 15,
+      fontSize: 17,
       fontWeight: '900',
     }}
   >
@@ -1694,7 +1721,7 @@ function renderEvent(event: EventItem) {
 
         >
 
-          <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 15 }}>
+          <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 17 }}>
 
             💬 Discussion de l’activité
 
@@ -1815,7 +1842,7 @@ if (tab === 'Accueil') {
               style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10 }}
               onPress={() => setNotificationConversationId(item.conversationId)}
             >
-              <Text style={{ flex: 1, color: '#211A3D', fontSize: 15, fontWeight: '700' }}>{item.title}</Text>
+              <Text style={{ flex: 1, color: '#211A3D', fontSize: 17, fontWeight: '700' }}>{item.title}</Text>
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>{item.count}</Text>
               </View>
@@ -1851,7 +1878,7 @@ if (tab === 'Accueil') {
           </Text>
           <Text style={{
             color: '#FFFFFF',
-            fontSize: 16,
+            fontSize: 17,
             marginTop: 8,
             marginBottom: 12,
           }}>
@@ -2240,10 +2267,10 @@ const longitude =
           <Image source={{ uri: kind.photo }} style={{ width: '100%', height: 150 }} resizeMode="cover" />
           <View style={styles.eventBody}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13, backgroundColor: kindStyle.color, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, overflow: 'hidden' }}>
+              <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 15, backgroundColor: kindStyle.color, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, overflow: 'hidden' }}>
                 {kindStyle.emoji} {kind.name}
               </Text>
-              <Text style={{ color: '#77728F', fontSize: 11 }}>Photo d’illustration</Text>
+              <Text style={{ color: '#514C6B', fontSize: 13 }}>Photo d’illustration</Text>
             </View>
             <Text style={styles.eventTitle}>{label}</Text>
 
@@ -2351,7 +2378,7 @@ const longitude =
   
 <Text style={{
   color: '#211A3D',
-  fontSize: 16,
+  fontSize: 17,
   fontWeight: '600',
 }}>
   🗓️{' '}
@@ -2431,7 +2458,7 @@ const longitude =
           width: '14.28%',
           alignItems: 'center',
         }}>
-          <Text style={{ color: '#5F5A78', fontWeight: '600' }}>
+          <Text style={{ color: '#3D3857', fontWeight: '600' }}>
             {day}
           </Text>
         </View>
@@ -2468,7 +2495,7 @@ const longitude =
               <Text style={{
                 color: isSelected ? '#1A1033' : '#2F2950',
                 fontWeight: isSelected ? '700' : '500',
-                fontSize: 14,
+                fontSize: 16,
               }}>
                 {day || ''}
               </Text>
@@ -2484,7 +2511,7 @@ const longitude =
   style={styles.input}
   onPress={() => setShowTimes(!showTimes)}
 >
-  <Text style={{ color: time ? '#211A3D' : '#77728F' }}>
+  <Text style={{ color: time ? '#211A3D' : '#514C6B' }}>
     🕒 {time || 'Choisir une heure'}
   </Text>
 </TouchableOpacity>
@@ -2548,7 +2575,7 @@ const longitude =
 </View>
 ) : null}
   
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E2DEF2', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
             <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>📍 Où ?</Text>
             <AddressInput
               value={place}
@@ -2572,9 +2599,9 @@ const longitude =
             />
           </View>
 
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: numberMissing && !maxParticipants ? '#DC2626' : '#E2DEF2', padding: 14, marginBottom: 14 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: numberMissing && !maxParticipants ? '#DC2626' : '#BEB6E0', padding: 14, marginBottom: 14 }}>
             <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 4 }}>👥 Combien de participants ?</Text>
-            <Text style={{ color: '#5F5A78', fontSize: 13, marginBottom: 12 }}>C’est toi qui choisis le maximum.</Text>
+            <Text style={{ color: '#3D3857', fontSize: 15, marginBottom: 12 }}>C’est toi qui choisis le maximum.</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
               <TouchableOpacity
                 onPress={() => setMaxParticipants(maxParticipants && Number(maxParticipants) > 1 ? String(Number(maxParticipants) - 1) : '')}
@@ -2618,10 +2645,10 @@ const longitude =
             accessibilityRole="checkbox"
             accessibilityState={{ checked: accessible }}
           >
-            <Text style={{ color: '#211A3D', fontSize: 15, fontWeight: '600', flex: 1 }}>
+            <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '600', flex: 1 }}>
               ♿ Accessible en fauteuil roulant
             </Text>
-            <View style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 2, borderColor: accessible ? '#2563EB' : '#77728F', backgroundColor: accessible ? '#2563EB' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 28, height: 28, borderRadius: 8, borderWidth: 2, borderColor: accessible ? '#2563EB' : '#514C6B', backgroundColor: accessible ? '#2563EB' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>{accessible ? '✓' : ''}</Text>
             </View>
           </TouchableOpacity>
@@ -2655,7 +2682,7 @@ const longitude =
   }}>
     <Text style={{
       color: '#5B3DD1',
-      fontSize: 13,
+      fontSize: 15,
       fontWeight: '700',
       marginBottom: 12,
     }}>
@@ -2750,7 +2777,7 @@ const longitude =
                   {[member.first_name, member.last_name].filter(Boolean).join(' ') || 'Membre REJOINS'}
                   {member.is_verified ? ' ✓' : ''}
                 </Text>
-                <Text style={{ color: '#5F5A78', fontSize: 14 }}>
+                <Text style={{ color: '#3D3857', fontSize: 16 }}>
                   📍 {member.city || 'Ville non renseignée'}
                 </Text>
               </View>
@@ -2761,12 +2788,12 @@ const longitude =
             ) : null}
 
             <View style={{ backgroundColor: '#7657E8', borderRadius: 999, paddingVertical: 12, alignItems: 'center', marginTop: 8 }}>
-              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 15 }}>
+              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 17 }}>
                 💬 Envoyer un message
               </Text>
             </View>
           </TouchableOpacity>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#E2DEF2', marginTop: 14 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#BEB6E0', marginTop: 14 }}>
           {reportingId === member.member_id ? (
             <View style={{ width: '100%', marginTop: 12 }}>
               <Text style={styles.eventInfo}>Pourquoi signales-tu ce membre ?</Text>
@@ -2813,56 +2840,56 @@ const longitude =
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#EA580C', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
                 <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>1</Text>
               </View>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>Découvre les activités près de chez toi.</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Découvre les activités près de chez toi.</Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#16A34A', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
                 <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>2</Text>
               </View>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>Rejoins une activité qui te plaît.</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Rejoins une activité qui te plaît.</Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#2563EB', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
                 <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>3</Text>
               </View>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>Crée tes propres activités.</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Crée tes propres activités.</Text>
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
                 <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>4</Text>
               </View>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>Consulte ton profil pour gérer ton compte.</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Consulte ton profil pour gérer ton compte.</Text>
             </View>
           </View>
           <View style={[styles.eventCard, { padding: 16 }]}>
             <Text style={styles.eventTitle}>Rencontrer en sécurité</Text>
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Text style={{ fontSize: 18, width: 34 }}>📍</Text>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>Pour une première rencontre, choisis un lieu public et fréquenté.</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Pour une première rencontre, choisis un lieu public et fréquenté.</Text>
             </View>
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Text style={{ fontSize: 18, width: 34 }}>👨‍👩‍👧</Text>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>Préviens un proche : où tu vas, avec qui et à quelle heure tu rentres.</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Préviens un proche : où tu vas, avec qui et à quelle heure tu rentres.</Text>
             </View>
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Text style={{ fontSize: 18, width: 34 }}>🚗</Text>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>Prévois ton propre moyen pour venir et repartir.</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Prévois ton propre moyen pour venir et repartir.</Text>
             </View>
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Text style={{ fontSize: 18, width: 34 }}>🔒</Text>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>Ne donne pas ton adresse, tes coordonnées bancaires ou tes mots de passe.</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Ne donne pas ton adresse, tes coordonnées bancaires ou tes mots de passe.</Text>
             </View>
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Text style={{ fontSize: 18, width: 34 }}>💶</Text>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>N’envoie jamais d’argent à une personne rencontrée sur l’application.</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>N’envoie jamais d’argent à une personne rencontrée sur l’application.</Text>
             </View>
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Text style={{ fontSize: 18, width: 34 }}>🚶</Text>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 22 }}>Si tu te sens mal à l’aise, tu peux partir à tout moment.</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Si tu te sens mal à l’aise, tu peux partir à tout moment.</Text>
             </View>
           </View>
           <View style={{ backgroundColor: '#7F1D1D', borderRadius: 18, padding: 16, marginBottom: 18 }}>
-            <Text style={{ color: '#FFFFFF', fontSize: 15, lineHeight: 23, fontWeight: '700' }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 17, lineHeight: 23, fontWeight: '700' }}>
               🚨 En cas de danger, appelle le 17 ou le 112 (114 par SMS pour les personnes sourdes ou malentendantes).
             </Text>
           </View>
@@ -2897,16 +2924,19 @@ const longitude =
           </Text>
           <TouchableOpacity
             style={{ backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 20, marginTop: 14 }}
-            onPress={chooseProfilePhoto}
+            onPress={() => {
+              setMessage('');
+              setShowPhotoScreen(true);
+            }}
           >
-            <Text style={{ color: '#4C28A0', fontWeight: '900' }}>📷 Choisir ma photo</Text>
+            <Text style={{ color: '#4C28A0', fontWeight: '900' }}>📷 Changer ma photo</Text>
           </TouchableOpacity>
-          <Text style={{ color: '#D6CCFA', fontSize: 12, marginTop: 12, textAlign: 'center' }}>
+          <Text style={{ color: '#D6CCFA', fontSize: 14, marginTop: 12, textAlign: 'center' }}>
             Connecté avec : {session.user.email}
           </Text>
         </View>
 
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E2DEF2', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
+        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
         <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>👤 Qui es-tu ?</Text>
         <Text style={styles.fieldLabel}>Prénom</Text>
         <TextInput
@@ -2934,7 +2964,7 @@ const longitude =
 
         </View>
 
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E2DEF2', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
+        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
         <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>✨ À propos de toi</Text>
         <Text style={styles.fieldLabel}>Présentation</Text>
         <TextInput
@@ -3030,6 +3060,20 @@ const longitude =
 
   if (!session.user.user_metadata?.community_rules_at) {
     return <CommunityRules styles={styles} onSignOut={signOut} />;
+  }
+
+  if (photoMissing || showPhotoScreen) {
+    return (
+      <PhotoScreen
+        styles={styles}
+        required={photoMissing}
+        message={message}
+        onPhoto={saveAvatar}
+        onLibrary={chooseProfilePhoto}
+        onClose={() => setShowPhotoScreen(false)}
+        onSignOut={signOut}
+      />
+    );
   }
 
   if (selectedChat) {
@@ -3348,7 +3392,7 @@ const styles = StyleSheet.create({
   authChip: {
     color: '#FFFFFF',
     fontWeight: '700',
-    fontSize: 13,
+    fontSize: 15,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 16,
@@ -3378,14 +3422,14 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   subtitle: {
-    fontSize: 15,
-    color: '#5F5A78',
+    fontSize: 17,
+    color: '#3D3857',
     lineHeight: 23,
     marginBottom: 22,
   },
   muted: {
-    color: '#5F5A78',
-    fontSize: 15,
+    color: '#3D3857',
+    fontSize: 17,
     marginTop: 12,
     marginBottom: 12,
   },
@@ -3397,7 +3441,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2DEF2',
+    borderBottomColor: '#BEB6E0',
   },
   headerTitles: {
     flex: 1,
@@ -3410,7 +3454,8 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
   headerSubtitle: {
-    color: '#5F5A78',
+    fontSize: 15,
+    color: '#3D3857',
     marginTop: 4,
   },
   content: {
@@ -3423,10 +3468,10 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2DEF2',
+    borderColor: '#BEB6E0',
     borderRadius: 13,
     padding: 15,
-    fontSize: 15,
+    fontSize: 17,
     marginBottom: 13,
     color: '#211A3D',
   },
@@ -3445,7 +3490,7 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     color: '#FFFFFF',
     fontWeight: '800',
-    fontSize: 15,
+    fontSize: 17,
   },
   secondaryButton: {
     backgroundColor: '#F0ECFD',
@@ -3455,19 +3500,19 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#CFC6F5',
+    borderColor: '#A697E6',
   },
   secondaryButtonText: {
     color: '#5B3DD1',
     fontWeight: '700',
-    fontSize: 15,
+    fontSize: 17,
   },
   disabledButton: {
     backgroundColor: '#D9D7E3',
     borderColor: '#D9D7E3',
   },
   disabledButtonText: {
-    color: '#77728F',
+    color: '#514C6B',
   },
   link: {
     textAlign: 'center',
@@ -3476,6 +3521,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   message: {
+    fontSize: 16,
     color: '#3B2A8C',
     backgroundColor: '#F0ECFD',
     padding: 12,
@@ -3494,7 +3540,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     marginBottom: 18,
     borderWidth: 1,
-    borderColor: '#E2DEF2',
+    borderColor: '#BEB6E0',
     overflow: 'hidden',
   },
   eventPhoto: {
@@ -3511,7 +3557,7 @@ const styles = StyleSheet.create({
   },
   photoCategory: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '800',
   },
   eventBody: {
@@ -3524,13 +3570,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   eventDescription: {
-    color: '#5F5A78',
+    fontSize: 16,
+    color: '#3D3857',
     lineHeight: 21,
     marginBottom: 10,
   },
   eventInfo: {
-    color: '#5F5A78',
-    fontSize: 14,
+    color: '#3D3857',
+    fontSize: 16,
     marginTop: 7,
   },
   capacityRow: {
@@ -3542,12 +3589,12 @@ const styles = StyleSheet.create({
   },
   capacityText: {
     color: '#5B3DD1',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '800',
   },
   progressBackground: {
     height: 7,
-    backgroundColor: '#E2DEF2',
+    backgroundColor: '#BEB6E0',
     borderRadius: 10,
     overflow: 'hidden',
     marginBottom: 10,
@@ -3558,6 +3605,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   fieldLabel: {
+    fontSize: 16,
     color: '#211A3D',
     fontWeight: '700',
     marginBottom: 10,
@@ -3569,7 +3617,7 @@ const styles = StyleSheet.create({
   },
   categoryButton: {
     borderWidth: 1,
-    borderColor: '#CFC6F5',
+    borderColor: '#A697E6',
     borderRadius: 20,
     paddingVertical: 9,
     paddingHorizontal: 13,
@@ -3582,9 +3630,11 @@ const styles = StyleSheet.create({
     borderColor: '#7657E8',
   },
   categoryButtonText: {
+    fontSize: 16,
     color: '#2F2950',
   },
   categorySelectedText: {
+    fontSize: 16,
     color: '#FFFFFF',
     fontWeight: '700',
   },
@@ -3592,8 +3642,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   helpText: {
-    fontSize: 15,
-    color: '#5F5A78',
+    fontSize: 17,
+    color: '#3D3857',
     lineHeight: 24,
     marginBottom: 13,
   },
@@ -3602,7 +3652,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E2DEF2',
+    borderColor: '#BEB6E0',
     borderRadius: 26,
     marginHorizontal: 10,
     marginBottom: 10,
@@ -3629,7 +3679,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '900',
   },
   navIcon: {
@@ -3654,8 +3704,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   navText: {
-    fontSize: 11,
-    color: '#77728F',
+    fontSize: 12,
+    color: '#514C6B',
     fontWeight: '600',
   },
   navTextActive: {

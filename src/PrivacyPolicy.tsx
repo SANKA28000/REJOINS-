@@ -28,7 +28,7 @@ export default function PrivacyPolicy() {
         ? SECTIONS.map(([title, body]) => (
             <View key={title} style={{ marginTop: 14 }}>
               <Text style={{ color: '#211A3D', fontWeight: '700', marginBottom: 4 }}>{title}</Text>
-              <Text style={{ color: '#5F5A78', lineHeight: 20 }}>{body}</Text>
+              <Text style={{ color: '#3D3857', lineHeight: 20 }}>{body}</Text>
             </View>
           ))
         : null}

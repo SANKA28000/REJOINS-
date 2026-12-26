@@ -40,8 +40,8 @@ function PickerInput({ type, value, onChange }: { type: 'date' | 'time'; value: 
     value,
     onChange: (e: any) => onChange(e.target.value),
     style: {
-      backgroundColor: '#FFFFFF', color: '#211A3D', border: '1px solid #E2DEF2',
-      borderRadius: 13, padding: 14, fontSize: 16, marginBottom: 13,
+      backgroundColor: '#FFFFFF', color: '#211A3D', border: '1px solid #BEB6E0',
+      borderRadius: 13, padding: 14, fontSize: 17, marginBottom: 13,
       width: '100%', boxSizing: 'border-box', colorScheme: 'light', minHeight: 50,
     },
   });

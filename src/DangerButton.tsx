@@ -23,7 +23,7 @@ export default function DangerButton({ compact = false }: { compact?: boolean })
           paddingHorizontal: 16,
         }}
       >
-        <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 15 }}>
+        <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 17 }}>
           🚨 17
         </Text>
       </TouchableOpacity>
@@ -43,7 +43,7 @@ export default function DangerButton({ compact = false }: { compact?: boolean })
         marginBottom: 4,
       }}
     >
-      <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 15 }}>
+      <Text style={{ color: '#FFFFFF', fontWeight: '900', fontSize: 17 }}>
         🚨 DANGER · APPELER LE 17
       </Text>
     </TouchableOpacity>
