@@ -22,6 +22,7 @@ import RouteButtons from './src/RouteButtons';
 import AddressInput from './src/AddressInput';
 import Reports from './src/Reports';
 import DangerButton from './src/DangerButton';
+import useUnread from './src/useUnread';
 import EditEvent from './src/EditEvent';
 import CommunityRules, { RulesList } from './src/CommunityRules';
 function urlBase64ToUint8Array(base64String: string) {
@@ -610,6 +611,8 @@ useEffect(() => {
   setNotificationConversationId(null);
   window.history.replaceState(null, '', window.location.pathname);
 }, [userId, notificationConversationId]);
+
+const unread = useUnread(userId, chatConversationId, blockedIds);
 
 async function openConversationFromNotification(conversationId: string) {
   const { data: conversation, error } = await supabase
@@ -1685,6 +1688,24 @@ if (tab === 'Accueil') {
 
   return (
     <View>
+      {unread.length > 0 ? (
+        <View style={[styles.eventCard, { padding: 16, borderColor: '#EF4444', borderWidth: 2 }]}>
+          <Text style={styles.eventTitle}>💬 Nouveaux messages</Text>
+          {unread.map((item) => (
+            <TouchableOpacity
+              key={item.conversationId}
+              style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10 }}
+              onPress={() => setNotificationConversationId(item.conversationId)}
+            >
+              <Text style={{ flex: 1, color: '#FFFFFF', fontSize: 15, fontWeight: '700' }}>{item.title}</Text>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{item.count}</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+
       <View
         style={{
           borderRadius: 22,
@@ -2991,6 +3012,14 @@ return (
 
           )}
 
+          {item === 'Accueil' && unread.length > 0 ? (
+            <View style={[styles.badge, { position: 'absolute', top: 0, right: 6 }]}>
+              <Text style={styles.badgeText}>
+                {unread.reduce((total, entry) => total + entry.count, 0)}
+              </Text>
+            </View>
+          ) : null}
+
           <Text
 
             numberOfLines={1}
@@ -3307,6 +3336,20 @@ const styles = StyleSheet.create({
   },
   navItemActive: {
     backgroundColor: '#302A52',
+  },
+  badge: {
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    backgroundColor: '#EF4444',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '900',
   },
   navIcon: {
     fontSize: 20,
