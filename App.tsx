@@ -337,6 +337,12 @@ const [nearbyEnabled, setNearbyEnabled] = useState(false);
 const [participantProfiles, setParticipantProfiles] = useState<Record<string, any[]>>({});
 const [busy, setBusy] = useState(false);
 const [message, setMessage] = useState('');
+  // Les petits messages d'information disparaissent tout seuls.
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(''), 6000);
+    return () => clearTimeout(timer);
+  }, [message]);
 
 const [email, setEmail] = useState('');
 const [password, setPassword] = useState('');
@@ -2704,17 +2710,21 @@ const longitude =
   </Text>
 </TouchableOpacity>
 
-{time ? (
+{time && endTime ? (
+  <TouchableOpacity style={styles.input} onPress={() => setEndTime('')}>
+    <Text style={{ color: '#211A3D' }}>🏁 Fin : {endTime}</Text>
+  </TouchableOpacity>
+) : time ? (
   <View style={{ marginBottom: 10 }}>
-    <Text style={[styles.fieldLabel, { marginBottom: 6 }]}>🏁 {endTime ? `Fin : ${endTime}` : 'Choisis l’heure de fin'}</Text>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+    <Text style={[styles.fieldLabel, { marginBottom: 8 }]}>🏁 Choisis l’heure de fin</Text>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
       {endChoices(time).map((value) => (
         <TouchableOpacity key={value} onPress={() => setEndTime(value)}
-          style={{ paddingVertical: 12, paddingHorizontal: 16, borderRadius: 999, borderWidth: 2, borderColor: '#7657E8', backgroundColor: endTime === value ? '#7657E8' : '#FFFFFF' }}>
-          <Text style={{ color: endTime === value ? '#FFFFFF' : '#211A3D', fontWeight: '700', fontSize: 16 }}>{value}</Text>
+          style={{ width: '23%', marginBottom: 8, paddingVertical: 12, borderRadius: 12, borderWidth: 2, borderColor: '#7657E8', backgroundColor: '#FFFFFF', alignItems: 'center' }}>
+          <Text style={{ color: '#211A3D', fontWeight: '700', fontSize: 16 }}>{value}</Text>
         </TouchableOpacity>
       ))}
-    </ScrollView>
+    </View>
   </View>
 ) : null}
 
