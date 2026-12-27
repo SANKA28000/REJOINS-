@@ -3202,9 +3202,13 @@ const longitude =
     return (
       <SafeAreaView style={styles.container}>
         <ScrollView contentContainerStyle={styles.contentInner}>
-          <DangerButton />
-          <TouchableOpacity style={styles.secondaryButton} onPress={() => setViewedMember(null)}>
-            <Text style={styles.secondaryButtonText}>← Retour</Text>
+          <DangerButton slim />
+          <TouchableOpacity
+            accessibilityLabel="Retour"
+            onPress={() => setViewedMember(null)}
+            style={{ alignSelf: 'flex-start', paddingVertical: 10, paddingRight: 24 }}
+          >
+            <Text style={[styles.secondaryButtonText, { fontSize: 28 }]}>←</Text>
           </TouchableOpacity>
           <View style={[styles.eventCard, { padding: 20, alignItems: 'center' }]}>
             {viewedMember.avatar_url ? (
@@ -3212,7 +3216,7 @@ const longitude =
             ) : (
               <Text style={styles.muted}>Pas de photo de profil</Text>
             )}
-            <Text style={styles.heading}>{fullName}</Text>
+            <Text style={[styles.heading, { marginTop: 14, textAlign: 'center' }]}>{fullName}</Text>
             {viewedMember.city ? <Text style={styles.eventInfo}>📍 {viewedMember.city}</Text> : null}
             {viewedMember.bio ? <Text style={[styles.eventInfo, { textAlign: 'center' }]}>{viewedMember.bio}</Text> : null}
             {viewedMember.interests ? <Text style={[styles.eventInfo, { textAlign: 'center' }]}>⭐ {viewedMember.interests}</Text> : null}
@@ -3389,18 +3393,17 @@ const longitude =
 
               >
 
-                <Text style={styles.capacityText}>
+                {/* En privé, le côté de la bulle suffit ; dans un groupe, on affiche le prénom. */}
+                {!selectedChat.startsWith('direct:') && item.sender_id !== userId ? (
+                  <Text style={{ color: '#5B3DD1', fontWeight: '800', fontSize: 15, marginBottom: 2 }}>
+                    {senderNames[item.sender_id] || 'Participant'}
+                  </Text>
+                ) : null}
 
-                  {item.sender_id === userId ? 'Moi' : other?.first_name || senderNames[item.sender_id] || 'Participant'}
+                <Text style={{ color: '#211A3D', fontSize: 17, lineHeight: 23 }}>{item.body}</Text>
 
-                </Text>
-
-                <Text style={styles.eventInfo}>{item.body}</Text>
-
-                <Text style={styles.muted}>
-
+                <Text style={{ color: '#514C6B', fontSize: 13, marginTop: 2, alignSelf: 'flex-end' }}>
                   {new Date(item.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-
                 </Text>
 
               </View>
