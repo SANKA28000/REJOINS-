@@ -2713,33 +2713,20 @@ const longitude =
 )}
 
 <TouchableOpacity
-  style={styles.input}
+  style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}
   onPress={() => setShowTimes(!showTimes)}
 >
   <Text style={{ color: time ? '#211A3D' : '#514C6B' }}>
     🕒 {time ? `Début : ${time}` : 'Choisir l’heure de début'}
   </Text>
+  {time ? (
+    <Text
+      accessibilityLabel="Effacer l’heure de début"
+      onPress={(e) => { e.stopPropagation(); setTime(''); setEndTime(''); setShowTimes(false); }}
+      style={{ color: '#B91C1C', fontWeight: '800', paddingHorizontal: 8 }}
+    >✕ Effacer</Text>
+  ) : null}
 </TouchableOpacity>
-
-{time && endTime ? (
-  <TouchableOpacity style={styles.input} onPress={() => setEndTime('')}>
-    <Text style={{ color: '#211A3D' }}>🏁 Fin : {endTime}</Text>
-  </TouchableOpacity>
-) : time ? (
-  <View style={{ marginBottom: 10 }}>
-    <Text style={[styles.fieldLabel, { marginBottom: 8 }]}>🏁 Choisis l’heure de fin</Text>
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-      {endChoices(time).map((value) => (
-        <TouchableOpacity key={value} onPress={() => setEndTime(value)}
-          style={{ width: '23%', marginBottom: 8, paddingVertical: 12, borderRadius: 12, borderWidth: 2, borderColor: '#7657E8', backgroundColor: '#FFFFFF', alignItems: 'center' }}>
-          <Text style={{ color: '#211A3D', fontWeight: '700', fontSize: 16 }}>{value}</Text>
-        </TouchableOpacity>
-      ))}
-    </View>
-  </View>
-) : null}
-
-
 
 {showTimes ? (
 <View style={{ marginTop: 4, marginBottom: 6 }}>
@@ -2779,6 +2766,7 @@ const longitude =
           key={hourLabel}
           onPress={() => {
             setTime(hourLabel);
+            setEndTime('');
             setShowTimes(false);
           }}
           style={{
@@ -2796,6 +2784,25 @@ const longitude =
     })}
   </View>
 </View>
+) : null}
+
+{showTimes ? null : time && endTime ? (
+  <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setEndTime('')}>
+    <Text style={{ color: '#211A3D' }}>🏁 Fin : {endTime}</Text>
+    <Text style={{ color: '#B91C1C', fontWeight: '800', paddingHorizontal: 8 }}>✕ Effacer</Text>
+  </TouchableOpacity>
+) : time ? (
+  <View style={{ marginBottom: 10 }}>
+    <Text style={[styles.fieldLabel, { marginBottom: 8 }]}>🏁 Choisis l’heure de fin</Text>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+      {endChoices(time).map((value) => (
+        <TouchableOpacity key={value} onPress={() => setEndTime(value)}
+          style={{ width: '23%', marginBottom: 8, paddingVertical: 12, borderRadius: 12, borderWidth: 2, borderColor: '#7657E8', backgroundColor: '#FFFFFF', alignItems: 'center' }}>
+          <Text style={{ color: '#211A3D', fontWeight: '700', fontSize: 16 }}>{value}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  </View>
 ) : null}
   
           <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
