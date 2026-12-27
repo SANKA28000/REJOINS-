@@ -25,6 +25,7 @@ import DangerButton from './src/DangerButton';
 import useUnread from './src/useUnread';
 import EditEvent from './src/EditEvent';
 import PhotoScreen from './src/PhotoScreen';
+import Organizer from './src/Organizer';
 import ActivitySafety from './src/ActivitySafety';
 import { ExtraFields, ExtraLine } from './src/ExtraInfo';
 import { ModerationQueue, PendingScreen } from './src/Approval';
@@ -1805,9 +1806,14 @@ function renderEvent(event: EventItem) {
 
         </View>
 
+        {(() => {
+          const organizer = (participantProfiles[event.id] || []).find((person: any) => person.id === event.creator_id);
+          return <Organizer person={organizer} isMe={event.creator_id === userId} onPress={() => viewMember(organizer)} />;
+        })()}
+
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 4 }}>
 
-          {(participantProfiles[event.id] || []).map((participant: any) => {
+          {(participantProfiles[event.id] || []).filter((person: any) => person.id !== event.creator_id).map((participant: any) => {
   const name =
     [participant.first_name, participant.last_name]
       .filter(Boolean)
@@ -1872,13 +1878,7 @@ function renderEvent(event: EventItem) {
 })}
         </View>
         
-        {event.creator_id === userId ? (
-  <View style={{ alignSelf: 'center', backgroundColor: '#14532D', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16, marginBottom: 4 }}>
-    <Text style={{ color: '#BBF7D0', fontWeight: '800' }}>
-      ✓ Tu organises cette activité
-    </Text>
-  </View>
-) : (
+        {event.creator_id === userId ? null : (
 <TouchableOpacity
   style={[
     {
