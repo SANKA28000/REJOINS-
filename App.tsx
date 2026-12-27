@@ -3293,6 +3293,10 @@ const longitude =
 
         <View>
 
+          <Text style={[styles.muted, { textAlign: 'center', marginBottom: 8 }]}>
+            🕒 Les messages s’effacent au bout de 30 jours.
+          </Text>
+
           {chatMessages.length === 0 ? (
 
             <Text style={styles.muted}>
