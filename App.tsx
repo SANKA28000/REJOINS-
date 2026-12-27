@@ -1643,7 +1643,7 @@ function renderEvent(event: EventItem) {
     ? PHOTO_BY_CATEGORY.Repas
     : /randonnée|randonnee|marche|marche à pied|course|jogging/.test(eventText)
     ? PHOTO_BY_CATEGORY.Randonnée
-    : /football|foot|match/.test(eventText)
+    : /football|foot|soccer|futsal|five|match/.test(eventText)
     ? PHOTO_BY_CATEGORY.Football
     : /musique|concert|danse|soirée musicale|chant|karaoké/.test(eventText)
     ? PHOTO_BY_CATEGORY.Musique
