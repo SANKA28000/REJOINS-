@@ -124,7 +124,9 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
     }
 
     if (saveError || !data?.length) {
-      setError('Impossible d’enregistrer. Réessaie.');
+      setError(saveError?.message.includes('ACTIVITE_INTERDITE')
+        ? 'Activité refusée : elle contient un sujet interdit sur REJOINS (mineurs, sexe, drogue, armes…).'
+        : 'Impossible d’enregistrer. Réessaie.');
       setSaving(false);
       return;
     }

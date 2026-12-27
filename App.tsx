@@ -25,6 +25,7 @@ import DangerButton from './src/DangerButton';
 import useUnread from './src/useUnread';
 import EditEvent from './src/EditEvent';
 import PhotoScreen from './src/PhotoScreen';
+import ActivitySafety from './src/ActivitySafety';
 import { ExtraFields, ExtraLine } from './src/ExtraInfo';
 import { ModerationQueue, PendingScreen } from './src/Approval';
 import ProfileGate, { GateProfile, isProfileComplete } from './src/ProfileGate';
@@ -1485,7 +1486,13 @@ if (
 
     if (error) {
   console.log('ERREUR CRÉATION ACTIVITÉ :', error);
-  setMessage(error.message);
+  if (error.message.includes('ACTIVITE_INTERDITE')) {
+    const refus = 'Activité refusée : elle contient un sujet interdit sur REJOINS (mineurs, sexe, drogue, armes…).';
+    setMessage(refus);
+    if (typeof window !== 'undefined' && window.alert) window.alert(refus);
+  } else {
+    setMessage(error.message);
+  }
   return;
 }
 
@@ -1922,6 +1929,10 @@ function renderEvent(event: EventItem) {
           </Text>
 
         </TouchableOpacity>
+
+        {userId && event.creator_id !== userId ? (
+          <ActivitySafety styles={styles} userId={userId} event={event} onRemoved={loadEvents} />
+        ) : null}
 
         {event.creator_id === userId && cancelEventId !== event.id && (
           <View>
