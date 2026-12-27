@@ -1471,6 +1471,8 @@ if (
       endDate.setHours(endHour, endMinute, 0, 0);
       if (endDate <= startDate) endDate.setDate(endDate.getDate() + 1);
       await supabase.from('events').update({ ends_at: endDate.toISOString() }).eq('id', created.id);
+      // Prévient les membres habitués à ce type d'activité (sans bloquer la publication).
+      supabase.functions.invoke('notify-activity', { body: { event_id: created.id } }).catch(() => {});
     }
 
     setBusy(false);
