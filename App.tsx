@@ -25,6 +25,7 @@ import DangerButton from './src/DangerButton';
 import useUnread from './src/useUnread';
 import EditEvent from './src/EditEvent';
 import PhotoScreen from './src/PhotoScreen';
+import { ExtraFields, ExtraLine } from './src/ExtraInfo';
 import { ModerationQueue, PendingScreen } from './src/Approval';
 import ProfileGate, { GateProfile, isProfileComplete } from './src/ProfileGate';
 import { hasFace } from './src/faceCheck';
@@ -101,6 +102,7 @@ type EventItem = {
   category: string;
   description: string | null;
   starts_at: string;
+  ends_at?: string | null;
   place_name: string | null;
   wheelchair_accessible: boolean;
   max_participants: number | null;
@@ -224,7 +226,9 @@ function AppContent() {
   const [events, setEvents] = useState<EventItem[]>([]);
   // Les activités restent visibles jusqu'à 3 h après leur début.
   const upcomingEvents = events.filter(
-    (event) => new Date(event.starts_at).getTime() > Date.now() - 3 * 60 * 60 * 1000
+    (event) => event.ends_at
+      ? new Date(event.ends_at).getTime() > Date.now()
+      : new Date(event.starts_at).getTime() > Date.now() - 3 * 60 * 60 * 1000
   );
   const [externalEvents, setExternalEvents] = useState<any[]>([]);
   const [memberships, setMemberships] = useState<string[]>([]);
@@ -548,6 +552,16 @@ const selectCalendarDay = (day: number) => {
 };
 
 const userId = session?.user?.id;
+  // Catégories où la personne participe (ou organise) déjà : on lui signale les places libres.
+  const myCategories = new Set(
+    events.filter((e: any) => e.creator_id === userId || memberships.includes(e.id)).map((e) => e.category)
+  );
+  const freeSuggestions = upcomingEvents
+    .filter((e: any) => myCategories.has(e.category) && e.creator_id !== userId && !memberships.includes(e.id)
+      && new Date(e.starts_at).getTime() > Date.now())
+    .map((event) => ({ event, left: (event.max_participants || 16) - (participantCounts[event.id] || 0) }))
+    .filter((item) => item.left > 0)
+    .slice(0, 3);
 
 // Nouveau membre pas encore validé par un modérateur.
 const [approval, setApproval] = useState<{ userId: string; refused: boolean } | null>(null);
@@ -591,6 +605,15 @@ useEffect(() => {
     active = false;
   };
 }, [userId]);
+const [endTime, setEndTime] = useState('');
+// Heures de fin proposées : toutes les 30 minutes, jusqu'à 8 h après le début.
+const endChoices = (start: string) => {
+  const [h, m] = start.split(':').map(Number);
+  return Array.from({ length: 16 }, (_, i) => {
+    const total = (h * 60 + m + (i + 1) * 30) % 1440;
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  });
+};
 const tabs: Tab[] = ['Accueil', 'Découvrir', 'Créer', 'Membres', 'Aide', 'Profil'];
 const FILTER_STYLES: Record<string, { emoji: string; color: string }> = {
   Toutes: { emoji: '✨', color: '#7657E8' },
@@ -1347,8 +1370,8 @@ async function openDirectChat(member: DirectMember) {
     if (!userId) return;
     if (!(await hasProfilePhoto())) return;
 
-    if (!title.trim() || !date.trim() || !time.trim()) {
-      setMessage('Ajoute un titre, une date et une heure.');
+    if (!title.trim() || !date.trim() || !time.trim() || !endTime) {
+      setMessage('Ajoute un titre, une date, une heure de début et une heure de fin.');
       return;
     }
 
@@ -1404,7 +1427,7 @@ if (
       location = await geocodePlace(town, 'index=address&type=municipality');
     }
 
-    const { error } = await supabase.from('events').insert({
+    const { data: created, error } = await supabase.from('events').insert({
       latitude: location?.latitude ?? null,
       longitude: location?.longitude ?? null,
       creator_id: userId,
@@ -1415,7 +1438,16 @@ if (
       place_name: (sameTown(place.trim()) ? [town] : [place.trim(), town]).filter(Boolean).join(', '),
       wheelchair_accessible: accessible,
       max_participants: maximum,
-    });
+    }).select('id').single();
+
+    if (created) {
+      // Une fin « avant » le début veut dire le lendemain (activité de nuit).
+      const [endHour, endMinute] = endTime.split(':').map(Number);
+      const endDate = new Date(startDate);
+      endDate.setHours(endHour, endMinute, 0, 0);
+      if (endDate <= startDate) endDate.setDate(endDate.getDate() + 1);
+      await supabase.from('events').update({ ends_at: endDate.toISOString() }).eq('id', created.id);
+    }
 
     setBusy(false);
 
@@ -1429,6 +1461,7 @@ if (
     setDescription('');
     setDate('');
     setTime('');
+    setEndTime('');
     setPlace('');
     setPlaceCity('');
     setAccessible(false);
@@ -1676,6 +1709,7 @@ function renderEvent(event: EventItem) {
     hour: '2-digit',
     minute: '2-digit',
   })}
+  {event.ends_at ? ` – ${new Date(event.ends_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}
 </Text>
 
         {event.place_name ? (
@@ -2167,7 +2201,7 @@ if (tab === 'Accueil') {
   style={{ marginTop: 6, marginBottom: 16 }}
   contentContainerStyle={{ gap: 8 }}
 >
-  {['Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée', 'Autour de moi'].map((category) => (
+  {['Autour de moi', 'Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée'].map((category) => (
     <TouchableOpacity
       key={category}
       onPress={() => {
@@ -2434,7 +2468,7 @@ const longitude =
               styles={styles}
             />
 
-            <Text style={styles.capacityText}>
+            <Text style={[styles.capacityText, { marginTop: 14, textAlign: 'center' }]}>
               Activité proposée par DATAtourisme
             </Text>
           </View>
@@ -2640,9 +2674,23 @@ const longitude =
   onPress={() => setShowTimes(!showTimes)}
 >
   <Text style={{ color: time ? '#211A3D' : '#514C6B' }}>
-    🕒 {time || 'Choisir une heure'}
+    🕒 {time ? `Début : ${time}` : 'Choisir l’heure de début'}
   </Text>
 </TouchableOpacity>
+
+{time ? (
+  <View style={{ marginBottom: 10 }}>
+    <Text style={[styles.fieldLabel, { marginBottom: 6 }]}>🏁 {endTime ? `Fin : ${endTime}` : 'Choisis l’heure de fin'}</Text>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      {endChoices(time).map((value) => (
+        <TouchableOpacity key={value} onPress={() => setEndTime(value)}
+          style={{ paddingVertical: 12, paddingHorizontal: 16, borderRadius: 999, borderWidth: 2, borderColor: '#7657E8', backgroundColor: endTime === value ? '#7657E8' : '#FFFFFF' }}>
+          <Text style={{ color: endTime === value ? '#FFFFFF' : '#211A3D', fontWeight: '700', fontSize: 16 }}>{value}</Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  </View>
+) : null}
 
 
 
@@ -2835,7 +2883,7 @@ const longitude =
     </Text>
 
     <Text style={{ color: '#2F2950', marginBottom: 8 }}>
-      Heure : {time || 'Non renseignée'}
+      Heure : {time ? `${time}${endTime ? ` – ${endTime}` : ''}` : 'Non renseignée'}
     </Text>
 
     <Text style={{ color: '#2F2950', marginBottom: 8 }}>
@@ -3122,6 +3170,8 @@ const longitude =
           </Text>
         </TouchableOpacity>
 
+        {userId ? <ExtraFields styles={styles} userId={userId} /> : null}
+
         <Text style={[styles.sectionTitle, { marginTop: 24 }]}>⚙️ Réglages</Text>
 
         <TouchableOpacity
@@ -3248,6 +3298,7 @@ const longitude =
               <Text style={styles.muted}>Pas de photo de profil</Text>
             )}
             <Text style={[styles.heading, { marginTop: 14, textAlign: 'center' }]}>{fullName}</Text>
+            <ExtraLine styles={styles} memberId={viewedMember.member_id} />
             {viewedMember.city ? <Text style={styles.eventInfo}>📍 {viewedMember.city}</Text> : null}
             {viewedMember.bio ? <Text style={[styles.eventInfo, { textAlign: 'center' }]}>{viewedMember.bio}</Text> : null}
             {viewedMember.interests ? <Text style={[styles.eventInfo, { textAlign: 'center' }]}>⭐ {viewedMember.interests}</Text> : null}
@@ -3491,6 +3542,24 @@ return (
       {message ? <Text style={styles.message}>{message}</Text> : null}
 
       {userId && tab === 'Accueil' ? <ModerationQueue styles={styles} /> : null}
+      {userId && tab === 'Accueil' && freeSuggestions.length > 0 ? (
+        <View style={[styles.eventCard, { padding: 16 }]}>
+          <Text style={[styles.heading, { fontSize: 20 }]}>🙋 Il reste de la place</Text>
+          <Text style={styles.eventInfo}>Dans tes activités habituelles :</Text>
+          {freeSuggestions.map(({ event, left }) => (
+            <View key={event.id} style={{ marginTop: 14 }}>
+              <Text style={[styles.eventInfo, { fontWeight: '800', color: '#211A3D' }]}>{event.title}</Text>
+              <Text style={styles.eventInfo}>
+                {new Date(event.starts_at).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
+                {' · '}{left} place{left > 1 ? 's' : ''}
+              </Text>
+              <TouchableOpacity style={styles.primaryButton} onPress={() => { setSearchQuery(event.title); setSelectedCategory('Toutes'); setNearbyEnabled(false); setTab('Découvrir'); }}>
+                <Text style={styles.primaryButtonText}>Voir et participer</Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+        </View>
+      ) : null}
       {renderContent()}
 
     </ScrollView>

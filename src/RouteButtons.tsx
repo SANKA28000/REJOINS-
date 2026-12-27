@@ -65,8 +65,9 @@ export default function RouteButtons({ address, latitude, longitude, styles }: P
                 Linking.openURL(app.url);
               }
             }}
+            style={{ borderWidth: 2, borderColor: '#A697E6', borderRadius: 14, paddingVertical: 16, marginBottom: 12, alignItems: 'center', backgroundColor: '#FFFFFF' }}
           >
-            <Text style={styles.link}>{app.name}</Text>
+            <Text style={{ color: '#5B3DD1', fontSize: 19, fontWeight: '800' }}>{app.name}</Text>
           </TouchableOpacity>
         ))}
     </View>

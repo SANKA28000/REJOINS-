@@ -11,6 +11,7 @@ type Props = {
     title: string;
     description: string | null;
     starts_at: string;
+  ends_at?: string | null;
     place_name: string | null;
     max_participants: number | null;
   };
@@ -59,6 +60,10 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
   const [description, setDescription] = useState(event.description || '');
   const [date, setDate] = useState(oldDate);
   const [time, setTime] = useState(oldTime);
+  const oldEnd = event.ends_at
+    ? new Date(event.ends_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    : '';
+  const [endTime, setEndTime] = useState(oldEnd);
   const [place, setPlace] = useState(oldPlace);
   const [town, setTown] = useState(oldTown);
   const [max, setMax] = useState(String(event.max_participants || 16));
@@ -111,6 +116,13 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
       .eq('id', event.id)
       .select('id');
 
+    // Heure de fin enregistrée à part ; une fin « avant » le début veut dire le lendemain.
+    if (!saveError && data?.length && endTime) {
+      const end = new Date(`${date}T${endTime}`);
+      if (end <= startDate) end.setDate(end.getDate() + 1);
+      await supabase.from('events').update({ ends_at: end.toISOString() }).eq('id', event.id);
+    }
+
     if (saveError || !data?.length) {
       setError('Impossible d’enregistrer. Réessaie.');
       setSaving(false);
@@ -135,6 +147,8 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
       <PickerInput type="date" value={date} onChange={setDate} />
       <Text style={styles.fieldLabel}>🕒 Heure</Text>
       <PickerInput type="time" value={time} onChange={setTime} />
+      <Text style={styles.fieldLabel}>🏁 Heure de fin</Text>
+      <PickerInput type="time" value={endTime} onChange={setEndTime} />
       <Text style={styles.fieldLabel}>📍 Lieu de rendez-vous</Text>
       <AddressInput
         value={place}
