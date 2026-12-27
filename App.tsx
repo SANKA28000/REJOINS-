@@ -3530,12 +3530,10 @@ const longitude =
 
               >
 
-                {/* En privé, le côté de la bulle suffit ; dans un groupe, on affiche le prénom. */}
-                {!selectedChat.startsWith('direct:') && item.sender_id !== userId ? (
-                  <Text style={{ color: '#5B3DD1', fontWeight: '800', fontSize: 15, marginBottom: 2 }}>
-                    {senderNames[item.sender_id] || 'Participant'}
-                  </Text>
-                ) : null}
+                {/* Chaque message indique qui parle. */}
+                <Text style={{ color: item.sender_id === userId ? '#211A3D' : '#5B3DD1', fontWeight: '800', fontSize: 15, marginBottom: 2 }}>
+                  {item.sender_id === userId ? 'Toi' : senderNames[item.sender_id] || other?.first_name || 'Participant'}
+                </Text>
 
                 <Text style={{ color: '#211A3D', fontSize: 17, lineHeight: 23 }}>{item.body}</Text>
 
