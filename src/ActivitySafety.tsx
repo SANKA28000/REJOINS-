@@ -34,8 +34,8 @@ export default function ActivitySafety({ styles, userId, event, onRemoved }: Pro
   }
 
   async function remove() {
-    const { data, error } = await supabase.from('events').delete().eq('id', event.id).select('id');
-    if (error || !data?.length) {
+    const { error } = await supabase.rpc('moderator_delete_event', { p_event_id: event.id });
+    if (error) {
       setNote('Impossible de supprimer cette activité.');
       return;
     }
