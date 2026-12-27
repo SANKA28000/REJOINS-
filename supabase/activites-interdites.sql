@@ -10,6 +10,7 @@ begin
      or texte ~ '\m(drogue|cannabis|cocaine|ecstasy|mdma|armes? a feu|combats? de (chiens|coqs))'
      or texte ~ '\m(mineure?s?|collegien|lyceen|ados?|adolescente?s?)\M'
      or texte ~ '\m(enfants?|filles?|garcons?) de (moins de )?(1[0-7]|[1-9]) ans\M'
+     or texte ~ '\m(argent (facile|rapide)|(faire|fais|gagne|gagner|gagnez) (de l.|beaucoup d.|plein d.|d.)argent|investissements?|investir (de l.argent|dans la crypto)|crypto|bitcoin|trading|revenus? (passifs?|complementaires?)|prets? d.argent)'
   then
     raise exception 'ACTIVITE_INTERDITE';
   end if;
