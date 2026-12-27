@@ -3314,56 +3314,6 @@ const longitude =
             🕒 Les messages s’effacent au bout de 30 jours.
           </Text>
 
-          {chatMessages.length === 0 ? (
-
-            <Text style={styles.muted}>
-
-              Aucun message pour le moment.
-
-            </Text>
-
-          ) : (
-
-            chatMessages.map((item) => (
-
-              <View
-
-                key={item.id}
-
-                style={{
-                  backgroundColor: item.sender_id === userId ? '#E4DCFF' : '#FFFFFF',
-                  borderWidth: 1,
-                  borderColor: '#D9D2F3',
-                  alignSelf: item.sender_id === userId ? 'flex-end' : 'flex-start',
-                  maxWidth: '85%',
-                  paddingVertical: 8,
-                  paddingHorizontal: 12,
-                  borderRadius: 16,
-                  marginBottom: 8,
-                }}
-
-              >
-
-                <Text style={styles.capacityText}>
-
-                  {item.sender_id === userId ? 'Moi' : other?.first_name || senderNames[item.sender_id] || 'Participant'}
-
-                </Text>
-
-                <Text style={styles.eventInfo}>{item.body}</Text>
-
-                <Text style={styles.muted}>
-
-                  {new Date(item.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-
-                </Text>
-
-              </View>
-
-            ))
-
-          )}
-
           {myRequest ? (
             <Text style={styles.eventInfo}>
               {chatMessages.length === 0
@@ -3427,6 +3377,57 @@ const longitude =
             </View>
           ) : null}
           {message ? <Text style={styles.message}>{message}</Text> : null}
+
+          {chatMessages.length === 0 ? (
+
+            <Text style={styles.muted}>
+
+              Aucun message pour le moment.
+
+            </Text>
+
+          ) : (
+
+            [...chatMessages].reverse().map((item) => (
+
+              <View
+
+                key={item.id}
+
+                style={{
+                  backgroundColor: item.sender_id === userId ? '#E4DCFF' : '#FFFFFF',
+                  borderWidth: 1,
+                  borderColor: '#D9D2F3',
+                  alignSelf: item.sender_id === userId ? 'flex-end' : 'flex-start',
+                  maxWidth: '85%',
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  borderRadius: 16,
+                  marginBottom: 8,
+                }}
+
+              >
+
+                <Text style={styles.capacityText}>
+
+                  {item.sender_id === userId ? 'Moi' : other?.first_name || senderNames[item.sender_id] || 'Participant'}
+
+                </Text>
+
+                <Text style={styles.eventInfo}>{item.body}</Text>
+
+                <Text style={styles.muted}>
+
+                  {new Date(item.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+
+                </Text>
+
+              </View>
+
+            ))
+
+          )}
+
 
         </View>
 
