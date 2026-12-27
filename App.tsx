@@ -25,6 +25,7 @@ import DangerButton from './src/DangerButton';
 import useUnread from './src/useUnread';
 import EditEvent from './src/EditEvent';
 import PhotoScreen from './src/PhotoScreen';
+import { ModerationQueue, PendingScreen } from './src/Approval';
 import ProfileGate, { GateProfile, isProfileComplete } from './src/ProfileGate';
 import { hasFace } from './src/faceCheck';
 import CommunityRules, { RulesList } from './src/CommunityRules';
@@ -360,6 +361,24 @@ const [photoMissing, setPhotoMissing] = useState(false);
 // Fiche d'un membre ouverte depuis une activité ou une discussion.
 const [viewedMember, setViewedMember] = useState<DirectMember | null>(null);
 const [viewedCanWrite, setViewedCanWrite] = useState(false);
+// Nouveau membre pas encore validé par un modérateur.
+const [approval, setApproval] = useState<{ userId: string; refused: boolean } | null>(null);
+
+// Requête séparée : en cas d'erreur, personne n'est bloqué.
+async function checkApproval() {
+  if (!userId) return;
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('approved, refused_at')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error || !data) return;
+  setApproval(data.approved ? null : { userId, refused: !!data.refused_at });
+}
+
+useEffect(() => {
+  checkApproval();
+}, [userId]);
 // Profil à compléter avant d'utiliser l'application.
 const [missingProfile, setMissingProfile] = useState<GateProfile | null>(null);
 const [showPhotoScreen, setShowPhotoScreen] = useState(false);
@@ -3197,6 +3216,17 @@ const longitude =
     );
   }
 
+  if (approval && approval.userId === userId) {
+    return (
+      <PendingScreen
+        styles={styles}
+        refused={approval.refused}
+        onCheck={checkApproval}
+        onSignOut={signOut}
+      />
+    );
+  }
+
   if (viewedMember) {
     const fullName = [viewedMember.first_name, viewedMember.last_name].filter(Boolean).join(' ') || 'Membre REJOINS';
     return (
@@ -3459,6 +3489,7 @@ return (
 
       {message ? <Text style={styles.message}>{message}</Text> : null}
 
+      {userId && tab === 'Accueil' ? <ModerationQueue styles={styles} /> : null}
       {renderContent()}
 
     </ScrollView>
