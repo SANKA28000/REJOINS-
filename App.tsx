@@ -3326,7 +3326,7 @@ const longitude =
         <View>
 
           <Text style={[styles.muted, { textAlign: 'center', marginBottom: 8 }]}>
-            🕒 Les messages s’effacent au bout de 30 jours.
+            🕒 Les messages s’effacent au bout de 30 jours.{'\n'}📵 Ne partage pas cette discussion sans accord.
           </Text>
 
           {myRequest ? (
