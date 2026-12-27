@@ -361,24 +361,6 @@ const [photoMissing, setPhotoMissing] = useState(false);
 // Fiche d'un membre ouverte depuis une activité ou une discussion.
 const [viewedMember, setViewedMember] = useState<DirectMember | null>(null);
 const [viewedCanWrite, setViewedCanWrite] = useState(false);
-// Nouveau membre pas encore validé par un modérateur.
-const [approval, setApproval] = useState<{ userId: string; refused: boolean } | null>(null);
-
-// Requête séparée : en cas d'erreur, personne n'est bloqué.
-async function checkApproval() {
-  if (!userId) return;
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('approved, refused_at')
-    .eq('id', userId)
-    .maybeSingle();
-  if (error || !data) return;
-  setApproval(data.approved ? null : { userId, refused: !!data.refused_at });
-}
-
-useEffect(() => {
-  checkApproval();
-}, [userId]);
 // Profil à compléter avant d'utiliser l'application.
 const [missingProfile, setMissingProfile] = useState<GateProfile | null>(null);
 const [showPhotoScreen, setShowPhotoScreen] = useState(false);
@@ -566,6 +548,25 @@ const selectCalendarDay = (day: number) => {
 };
 
 const userId = session?.user?.id;
+
+// Nouveau membre pas encore validé par un modérateur.
+const [approval, setApproval] = useState<{ userId: string; refused: boolean } | null>(null);
+
+// Requête séparée : en cas d'erreur, personne n'est bloqué.
+async function checkApproval() {
+  if (!userId) return;
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('approved, refused_at')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error || !data) return;
+  setApproval(data.approved ? null : { userId, refused: !!data.refused_at });
+}
+
+useEffect(() => {
+  checkApproval();
+}, [userId]);
 
 // La photo est obligatoire : on la demande dès la connexion.
 useEffect(() => {
