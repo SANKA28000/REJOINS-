@@ -671,7 +671,23 @@ async function announceEventChange(eventId: string, body: string) {
   return true;
 }
 
+// Un seul envoi à la fois : un deuxième appui sur le bouton est ignoré.
+const sendingRef = React.useRef(false);
+const [sending, setSending] = useState(false);
+
 async function sendChatMessage() {
+  if (sendingRef.current) return;
+  sendingRef.current = true;
+  setSending(true);
+  try {
+    await deliverChatMessage();
+  } finally {
+    sendingRef.current = false;
+    setSending(false);
+  }
+}
+
+async function deliverChatMessage() {
   if (!userId || !chatConversationId || !chatDraft.trim()) return;
   if (!(await hasProfilePhoto())) return;
 
@@ -694,6 +710,9 @@ async function sendChatMessage() {
     return;
   }
 
+  // La case se vide dès que le message est enregistré, sans attendre la notification.
+  setChatDraft('');
+
   const { error: pushError } = await supabase.functions.invoke(
     'send-push',
     {
@@ -706,8 +725,6 @@ async function sendChatMessage() {
   if (pushError) {
     console.error('Erreur notification REJOINS :', pushError);
   }
-
-  setChatDraft('');
 
   if (selectedDirectMember && chatConversationId) {
     const { data } = await supabase
@@ -3396,13 +3413,13 @@ const longitude =
 
             onPress={sendChatMessage}
 
-            disabled={!chatDraft.trim() || chatLoading}
+            disabled={!chatDraft.trim() || chatLoading || sending}
 
           >
 
             <Text style={styles.primaryButtonText}>
 
-              Envoyer le message
+              {sending ? 'Envoi…' : 'Envoyer le message'}
 
             </Text>
 
