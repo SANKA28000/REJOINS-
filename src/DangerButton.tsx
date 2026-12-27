@@ -11,7 +11,7 @@ function open(url: string) {
   }
 }
 
-function Button({ url, label, hint, color, small }: { url: string; label: string; hint: string; color: string; small?: boolean }) {
+function Button({ url, label, hint, color, small, slim }: { url: string; label: string; hint: string; color: string; small?: boolean; slim?: boolean }) {
   return (
     <TouchableOpacity
       onPress={() => open(url)}
@@ -19,7 +19,7 @@ function Button({ url, label, hint, color, small }: { url: string; label: string
       style={{
         backgroundColor: color,
         borderRadius: small ? 999 : 14,
-        paddingVertical: small ? 10 : 12,
+        paddingVertical: small ? 10 : slim ? 9 : 12,
         paddingHorizontal: small ? 11 : 8,
         marginLeft: small ? 6 : 0,
         flex: small ? undefined : 1,
@@ -32,12 +32,23 @@ function Button({ url, label, hint, color, small }: { url: string; label: string
   );
 }
 
-export default function DangerButton({ compact = false }: { compact?: boolean }) {
+export default function DangerButton({ compact = false, slim = false }: { compact?: boolean; slim?: boolean }) {
   if (compact) {
     return (
       <View style={{ flexDirection: 'row' }}>
         <Button small url="tel:17" label="🚨 17" hint="Appeler la police au 17" color="#DC2626" />
         <Button small url="tel:15" label="🚑 15" hint="Appeler le SAMU au 15" color="#1D4ED8" />
+      </View>
+    );
+  }
+
+  // Version basse, sur une ligne, pour laisser la place aux messages.
+  if (slim) {
+    return (
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Button slim url="tel:17" label="🚨 17" hint="Danger : appeler la police au 17" color="#DC2626" />
+        <Button slim url="tel:15" label="🚑 15" hint="Urgence médicale : appeler le SAMU au 15" color="#1D4ED8" />
+        <Button slim url="sms:114" label="💬 114 SMS" hint="Sourds et malentendants : écrire au 114 par SMS" color="#6D28D9" />
       </View>
     );
   }

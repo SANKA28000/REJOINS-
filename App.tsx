@@ -3251,56 +3251,37 @@ const longitude =
     <ScrollView contentContainerStyle={styles.contentInner} keyboardShouldPersistTaps="handled">
     <View>
 
-      <DangerButton />
+      <DangerButton slim />
 
-      <TouchableOpacity
-
-        style={styles.secondaryButton}
-
-        onPress={() => {
-
-          setMessage('');
-          setSelectedChat(null);
-
-          setChatConversationId(null);
-
-          setChatMessages([]);
-
-        }}
-
-      >
-
-        <Text style={styles.secondaryButtonText}>
-
-          ← Retour
-
-        </Text>
-
-      </TouchableOpacity>
-
-      <Text style={styles.heading}>
-
-        💬 {selectedChatTitle.trim() || currentEvent?.title || 'Discussion'}
-
-      </Text>
-
-      {other ? (
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6, marginBottom: 8 }}>
         <TouchableOpacity
-          style={{ alignItems: 'center', marginBottom: 16 }}
-          onPress={() => viewMember({ ...other, id: other.member_id })}
+          accessibilityLabel="Retour"
+          onPress={() => {
+            setMessage('');
+            setSelectedChat(null);
+            setChatConversationId(null);
+            setChatMessages([]);
+          }}
+          style={{ paddingVertical: 10, paddingRight: 14 }}
         >
-          {other.avatar_url ? (
-            <Image
-              source={{ uri: other.avatar_url }}
-              style={{ width: 72, height: 72, borderRadius: 36, marginBottom: 6 }}
-              accessibilityLabel={`Photo de ${other.first_name || 'ce membre'}`}
-            />
-          ) : (
-            <Text style={styles.muted}>Pas de photo de profil</Text>
-          )}
-          <Text style={styles.muted}>Voir le profil</Text>
+          <Text style={[styles.secondaryButtonText, { fontSize: 28 }]}>←</Text>
         </TouchableOpacity>
-      ) : null}
+
+        <TouchableOpacity
+          disabled={!other}
+          accessibilityLabel={other ? 'Voir le profil' : undefined}
+          onPress={() => other && viewMember({ ...other, id: other.member_id })}
+          style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}
+        >
+          {other?.avatar_url ? (
+            <Image source={{ uri: other.avatar_url }} style={{ width: 48, height: 48, borderRadius: 24, marginRight: 10 }} />
+          ) : null}
+          <Text style={[styles.heading, { marginBottom: 0, flexShrink: 1 }]} numberOfLines={2}>
+            {selectedChatTitle.trim() || currentEvent?.title || 'Discussion'}
+          </Text>
+          {other ? <Text style={[styles.muted, { marginLeft: 8 }]}>›</Text> : null}
+        </TouchableOpacity>
+      </View>
 
       {chatLoading ? (
 
