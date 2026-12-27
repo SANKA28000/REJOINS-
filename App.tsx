@@ -348,6 +348,8 @@ const [profileLastName, setProfileLastName] = useState('');
 const [profileCity, setProfileCity] = useState('');
 const [profileBio, setProfileBio] = useState('');
 const [profileInterests, setProfileInterests] = useState('');
+const [profileBirthYear, setProfileBirthYear] = useState('');
+const [profileGender, setProfileGender] = useState('');
 const [profileAvatarUrl, setProfileAvatarUrl] = useState('');
 const [editingProfile, setEditingProfile] = useState(false);
 const [profileLoading, setProfileLoading] = useState(false);
@@ -963,6 +965,13 @@ async function openDirectChat(member: DirectMember) {
     setProfileInterests(data.interests || '');
     setProfileAvatarUrl(data.avatar_url || '');
   }
+  const { data: extra } = await supabase
+    .from('profiles')
+    .select('birth_year, gender')
+    .eq('id', userId)
+    .maybeSingle();
+  setProfileBirthYear(extra?.birth_year ? String(extra.birth_year) : '');
+  setProfileGender(extra?.gender || '');
    await loadExternalEvents(data?.city || '');
   }
   async function loadEvents() {
@@ -1161,6 +1170,12 @@ async function openDirectChat(member: DirectMember) {
     return;
   }
 
+  const birthYear = profileBirthYear.trim() ? Number(profileBirthYear) : null;
+  if (birthYear !== null && (!Number.isInteger(birthYear) || birthYear < 1900 || new Date().getFullYear() - birthYear < 18)) {
+    setMessage('Vérifie l’année de naissance : il faut avoir au moins 18 ans.');
+    return;
+  }
+
   setProfileLoading(true);
   setMessage('');
 
@@ -1180,6 +1195,15 @@ async function openDirectChat(member: DirectMember) {
 
   if (error) {
     setMessage('Impossible d’enregistrer le profil.');
+    return;
+  }
+
+  const { error: extraError } = await supabase
+    .from('profiles')
+    .update({ birth_year: birthYear, gender: profileGender || null })
+    .eq('id', userId);
+  if (extraError) {
+    setMessage('Profil enregistré, mais pas l’âge ni le sexe. Réessaie.');
     return;
   }
 
@@ -3139,6 +3163,7 @@ const longitude =
           onChangeText={setProfileCity}
         />
 
+        <ExtraFields styles={styles} year={profileBirthYear} setYear={setProfileBirthYear} gender={profileGender} setGender={setProfileGender} />
         </View>
 
         <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
@@ -3154,10 +3179,11 @@ const longitude =
 
         <Text style={styles.fieldLabel}>Centres d’intérêt</Text>
         <TextInput
-          style={styles.input}
-          placeholder="Mes centres d'intérêt"
+          style={[styles.input, styles.multiline]}
+          placeholder="Ex. foot, cinéma, randonnée"
           value={profileInterests}
           onChangeText={setProfileInterests}
+          multiline
         />
         </View>
 
@@ -3169,8 +3195,7 @@ const longitude =
             Enregistrer mon profil
           </Text>
         </TouchableOpacity>
-
-        {userId ? <ExtraFields styles={styles} userId={userId} /> : null}
+        {message ? <Text style={styles.message}>{message}</Text> : null}
 
         <Text style={[styles.sectionTitle, { marginTop: 24 }]}>⚙️ Réglages</Text>
 
