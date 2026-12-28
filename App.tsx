@@ -1691,6 +1691,27 @@ function scrollToOutings() {
   }, 300));
 }
 
+// Ferme la discussion et revient à l'accueil, ou à la fiche de l'activité.
+function leaveChat(activityId?: string) {
+  setMessage('');
+  setSelectedChat(null);
+  setChatConversationId(null);
+  setChatMessages([]);
+  if (!activityId) {
+    setTab('Accueil');
+    return;
+  }
+  setSearchQuery('');
+  setSelectedCategory('Toutes');
+  setNearbyEnabled(false);
+  setTab('Découvrir');
+  // Attend que la page soit affichée avant de descendre jusqu'à l'activité.
+  setTimeout(() => {
+    const web: any = globalThis;
+    web.document?.getElementById(`activite-${activityId}`)?.scrollIntoView({ block: 'start' });
+  }, 400);
+}
+
 function renderSection(title: string, text: string, color: string, items: any[], anchor?: string) {
   if (!items.length) return null;
   return (
@@ -1733,7 +1754,7 @@ function renderEvent(event: EventItem) {
 
   return (
 
-    <View key={event.id} style={styles.eventCard}>
+    <View key={event.id} nativeID={`activite-${event.id}`} style={styles.eventCard}>
 
       <ImageBackground
 
@@ -3494,6 +3515,19 @@ const longitude =
           {other ? <Text style={[styles.muted, { marginLeft: 8 }]}>›</Text> : null}
         </TouchableOpacity>
       </View>
+
+      {selectedChat.startsWith('direct:') ? null : (
+        <View style={{ flexDirection: 'row', marginBottom: 10 }}>
+          <TouchableOpacity style={[styles.secondaryButton, { flex: 1, marginRight: 8 }]} onPress={() => leaveChat()}>
+            <Text style={styles.secondaryButtonText}>🏠 Accueil</Text>
+          </TouchableOpacity>
+          {upcomingEvents.some((event) => event.id === selectedChat) ? (
+            <TouchableOpacity style={[styles.secondaryButton, { flex: 1 }]} onPress={() => leaveChat(selectedChat)}>
+              <Text style={styles.secondaryButtonText}>📅 Voir l’activité</Text>
+            </TouchableOpacity>
+          ) : null}
+        </View>
+      )}
 
       {chatLoading ? (
 
