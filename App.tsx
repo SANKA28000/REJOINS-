@@ -2288,11 +2288,18 @@ if (tab === 'Accueil') {
     if (tab === 'Découvrir') {
       return (
         <View>
-          <Text style={styles.heading}>Découvrir</Text>
-          <Text style={styles.subtitle}>
-            Trouve une activité et rejoins les participants.
-          </Text>
-          
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={[styles.heading, { marginBottom: 0 }]}>Découvrir</Text>
+            <TouchableOpacity
+              style={{ paddingVertical: 8, paddingHorizontal: 4 }}
+              onPress={() => {
+                loadEvents();
+                loadExternalEvents(area ?? profileCity);
+              }}
+            >
+              <Text style={{ color: '#5B3DD1', fontWeight: '800' }}>🔄 Actualiser</Text>
+            </TouchableOpacity>
+          </View>
 
 <View
   style={{
@@ -2302,20 +2309,21 @@ if (tab === 'Accueil') {
     borderRadius: 14,
     borderWidth: 1,
     borderColor: '#7657E8',
-    marginTop: 12,
-    marginBottom: 12,
+    marginTop: 8,
+    marginBottom: 8,
     paddingRight: 12,
   }}
 >
   <TextInput
-    placeholder="🔍 Activité ou ville..."
+    placeholder="🔍 Une activité ou une ville…"
     placeholderTextColor="#9CA3AF"
     value={searchQuery}
     onChangeText={setSearchQuery}
     style={{
       flex: 1,
       color: '#211A3D',
-      padding: 14,
+      padding: 12,
+      fontSize: 17,
     }}
   />
 
@@ -2329,21 +2337,12 @@ if (tab === 'Accueil') {
 </View>
 
 
-          <TouchableOpacity
-            style={{ alignSelf: 'flex-end', paddingVertical: 6, paddingHorizontal: 4 }}
-            onPress={() => {
-              loadEvents();
-              loadExternalEvents(area ?? profileCity);
-            }}
-          >
-            <Text style={{ color: '#5B3DD1', fontWeight: '800' }}>🔄 Actualiser</Text>
-          </TouchableOpacity>
-
-          
 <CityPicker
   styles={styles}
   area={area}
   homeCity={profileCity}
+  query={searchQuery}
+  clearQuery={() => setSearchQuery('')}
   onChoose={async (next, query) => {
     setArea(next);
     setExternalEvents([]);
@@ -2357,7 +2356,7 @@ if (tab === 'Accueil') {
 <ScrollView
   horizontal
   showsHorizontalScrollIndicator={false}
-  style={{ marginTop: 6, marginBottom: 16 }}
+  style={{ marginTop: 6, marginBottom: 4 }}
   contentContainerStyle={{ gap: 8 }}
 >
   {['Autour de moi', 'Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée'].map((category) => (
