@@ -106,7 +106,7 @@ export default function PhotoScreen({ styles, required, message, onPhoto, onLibr
       <ScrollView contentContainerStyle={styles.contentInner}>
         <Text style={styles.heading}>{required ? 'Ajoute ta photo' : 'Ma photo'}</Text>
         <Text style={styles.subtitle}>
-          Comme pour une photo d’identité : mets ta tête dans le cadre, de face, avec une bonne lumière. Une seule personne, sans lunettes de soleil.
+          Comme pour une photo d’identité : mets ta tête dans le cadre, de face, avec une bonne lumière. Une seule personne, sans lunettes de soleil. L’arrière-plan sera flouté automatiquement.
         </Text>
 
         {cameraOn || shot ? (

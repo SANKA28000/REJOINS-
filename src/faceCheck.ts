@@ -60,8 +60,11 @@ function classify(k: Cascade, r: number, c: number, s: number, pixels: Uint8Arra
   return score - k.thresholds[k.trees - 1];
 }
 
-// Vrai si un visage assez grand, entier et au centre de l'image est trouvé.
-function findFace(k: Cascade, pixels: Uint8Array, width: number, height: number) {
+// Position du visage, en proportion de la photo (size : par rapport au petit côté).
+export type Face = { x: number; y: number; size: number };
+
+// Renvoie le visage si un visage assez grand, entier et au centre de l'image est trouvé.
+function findFace(k: Cascade, pixels: Uint8Array, width: number, height: number): Face | null {
   const found: number[][] = [];
   const max = Math.min(width, height);
   for (let s = Math.round(max * 0.15); s <= max; s *= 1.05) {
@@ -102,10 +105,10 @@ function findFace(k: Cascade, pixels: Uint8Array, width: number, height: number)
       const y = row / count / height;
       const x = col / count / width;
       // Sur une photo carrée : au moins un tiers de la largeur, ni coupé ni sur un bord.
-      if (size / count >= 0.33 * max && x > 0.3 && x < 0.7 && y > 0.25 && y < 0.68) return true;
+      if (size / count >= 0.33 * max && x > 0.3 && x < 0.7 && y > 0.25 && y < 0.68) return { x, y, size: size / count / max };
     }
   }
-  return false;
+  return null;
 }
 
 // Niveaux de gris, avec en option un contraste renforcé pour les photos sombres.
@@ -135,10 +138,10 @@ function loadImage(blob: Blob): Promise<HTMLImageElement> {
   });
 }
 
-// Renvoie false seulement si l'analyse a réussi et n'a trouvé aucun visage.
-// Si elle ne peut pas se faire (réseau, vieux téléphone), pas d'avertissement.
-export async function hasFace(blob: Blob): Promise<boolean> {
-  if (typeof document === 'undefined') return true;
+// null : aucun visage. 'unknown' : l'analyse n'a pas pu se faire (réseau, vieux
+// téléphone), la photo est alors acceptée telle quelle.
+export async function locateFace(blob: Blob): Promise<Face | null | 'unknown'> {
+  if (typeof document === 'undefined') return 'unknown';
   try {
     cascadePromise = cascadePromise || loadCascade();
     const cascade = await cascadePromise;
@@ -150,7 +153,7 @@ export async function hasFace(blob: Blob): Promise<boolean> {
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext('2d');
-    if (!context || !width || !height) return true;
+    if (!context || !width || !height) return 'unknown';
 
     for (const angle of ANGLES) {
       context.setTransform(1, 0, 0, 1, 0, 0);
@@ -163,12 +166,23 @@ export async function hasFace(blob: Blob): Promise<boolean> {
       for (const equalize of [false, true]) {
         // Laisse l'écran se mettre à jour entre deux essais.
         await new Promise((done) => setTimeout(done, 0));
-        if (findFace(cascade, grayPixels(data, equalize), width, height)) return true;
+        const face = findFace(cascade, grayPixels(data, equalize), width, height);
+        if (face) {
+          // Le visage a été trouvé sur l'image tournée : on revient à la photo d'origine.
+          const turn = (-angle * Math.PI) / 180;
+          const dx = (face.x - 0.5) * width;
+          const dy = (face.y - 0.5) * height;
+          return {
+            x: 0.5 + (dx * Math.cos(turn) - dy * Math.sin(turn)) / width,
+            y: 0.5 + (dx * Math.sin(turn) + dy * Math.cos(turn)) / height,
+            size: face.size,
+          };
+        }
       }
     }
-    return false;
+    return null;
   } catch {
     cascadePromise = null;
-    return true;
+    return 'unknown';
   }
 }

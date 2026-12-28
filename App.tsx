@@ -38,7 +38,8 @@ import ActivitySafety from './src/ActivitySafety';
 import { ExtraFields, ExtraLine } from './src/ExtraInfo';
 import { ModerationQueue, PendingScreen } from './src/Approval';
 import ProfileGate, { GateProfile, isProfileComplete } from './src/ProfileGate';
-import { hasFace } from './src/faceCheck';
+import { locateFace } from './src/faceCheck';
+import { blurBackground } from './src/blurBackground';
 import CommunityRules, { RulesList } from './src/CommunityRules';
 import { KEYBOARD } from './src/keyboard';
 function urlBase64ToUint8Array(base64String: string) {
@@ -1304,7 +1305,8 @@ async function openDirectChat(member: DirectMember) {
 
   async function saveAvatar(blob: Blob) {
     // Sans visage bien cadré, la photo est refusée : il faut recommencer.
-    if (!(await hasFace(blob))) {
+    const face = await locateFace(blob);
+    if (!face) {
       const noFace = new Error(
         'Photo refusée : mets ta tête entière au milieu du cadre, assez près, face à la lumière, et réessaie.'
       );
@@ -1312,13 +1314,16 @@ async function openDirectChat(member: DirectMember) {
       throw noFace;
     }
 
+    // L'arrière-plan est flouté avant l'envoi : la photo d'origine reste sur le téléphone.
+    const photo = face === 'unknown' ? blob : await blurBackground(blob, face);
+
     // Nom fixe : une seule photo par personne, sans sous-dossier.
     const filePath = `${userId}/avatar.jpg`;
 
     const { error } = await supabase.storage
       .from('Avatars')
-      .upload(filePath, blob, {
-        contentType: blob.type || 'image/jpeg',
+      .upload(filePath, photo, {
+        contentType: photo.type || 'image/jpeg',
         upsert: true,
       });
 
