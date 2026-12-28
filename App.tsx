@@ -3570,7 +3570,7 @@ const longitude =
                 </Text>
 
                 {item.sender_id === userId ? (
-                  <DeleteMine messageId={item.id} onDeleted={() => setChatMessages((current) => current.filter((m) => m.id !== item.id))} />
+                  <DeleteMine messageId={item.id} body={item.body} canEdit={item.body !== VOICE_BODY} onEdited={(body) => setChatMessages((current) => current.map((m) => m.id === item.id ? { ...m, body } : m))} onDeleted={() => setChatMessages((current) => current.filter((m) => m.id !== item.id))} />
                 ) : null}
 
               </View>

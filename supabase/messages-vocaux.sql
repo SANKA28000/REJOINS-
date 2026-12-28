@@ -35,3 +35,28 @@ end $$;
 
 revoke all on function public.send_voice(uuid, text, text) from public, anon;
 grant execute on function public.send_voice(uuid, text, text) to authenticated;
+
+-- Modifier son propre message écrit. La mention « (modifié) » est ajoutée pour les autres.
+create or replace function public.edit_my_message(p_message_id uuid, p_body text)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  texte text := btrim(coalesce(p_body, ''));
+begin
+  if texte = '' or length(texte) > 4000 then
+    raise exception 'Message vide ou trop long';
+  end if;
+  if exists (select 1 from reports where message_id = p_message_id) then
+    raise exception 'MESSAGE_SIGNALE';
+  end if;
+  texte := texte || ' (modifié)';
+  update messages set body = texte
+   where id = p_message_id and sender_id = auth.uid()
+     and not exists (select 1 from voice_notes v where v.message_id = p_message_id);
+  if not found then
+    raise exception 'Action non autorisée';
+  end if;
+  return texte;
+end $$;
+
+revoke all on function public.edit_my_message(uuid, text) from public, anon;
+grant execute on function public.edit_my_message(uuid, text) to authenticated;
