@@ -34,13 +34,21 @@ self.addEventListener('notificationclick', (event) => {
 
   const conversationId = new URL(url).searchParams.get('conversation');
 
+  // Note la discussion à ouvrir : sur iPhone, le message direct peut se perdre.
+  const remember = conversationId
+    ? caches
+        .open('rejoins-notification')
+        .then((cache) => cache.put('/pending-conversation', new Response(JSON.stringify({ conversationId, at: Date.now() }))))
+        .catch(() => {})
+    : Promise.resolve();
+
   event.waitUntil(
-    clients
-      .matchAll({ type: 'window', includeUncontrolled: true })
+    remember
+      .then(() => clients.matchAll({ type: 'window', includeUncontrolled: true }))
       .then((windows) => {
         // Application déjà ouverte : on lui demande d'afficher la conversation.
         if (windows.length > 0 && conversationId) {
-          windows[0].postMessage({ type: 'open-conversation', conversationId });
+          windows.forEach((page) => page.postMessage({ type: 'open-conversation', conversationId }));
           return windows[0].focus().catch(() => clients.openWindow(url));
         }
         return clients.openWindow(url);

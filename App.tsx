@@ -870,7 +870,29 @@ useEffect(() => {
   navigator.serviceWorker.addEventListener('message', onWorkerMessage);
   navigator.serviceWorker.startMessages();
 
-  return () => navigator.serviceWorker.removeEventListener('message', onWorkerMessage);
+  // Au retour dans l'application, ouvre la discussion de la notification touchée.
+  const openPending = async () => {
+    const store = (globalThis as any).caches;
+    if (!store || document.visibilityState !== 'visible') return;
+    try {
+      const cache = await store.open('rejoins-notification');
+      const saved = await cache.match('/pending-conversation');
+      if (!saved) return;
+      const pending = await saved.json();
+      await cache.delete('/pending-conversation');
+      if (Date.now() - pending.at < 2 * 60 * 1000) setNotificationConversationId(pending.conversationId);
+    } catch {}
+  };
+  openPending();
+  const later = () => { openPending(); setTimeout(openPending, 800); };
+  document.addEventListener('visibilitychange', later);
+  window.addEventListener('focus', later);
+
+  return () => {
+    navigator.serviceWorker.removeEventListener('message', onWorkerMessage);
+    document.removeEventListener('visibilitychange', later);
+    window.removeEventListener('focus', later);
+  };
 }, []);
 
 useEffect(() => {
@@ -3788,6 +3810,19 @@ return (
           ))}
         </View>
       ) : null}
+      {/* Nouveaux messages visibles aussi en dehors de l'accueil. */}
+      {tab !== 'Accueil' ? unread.map((item) => (
+        <TouchableOpacity
+          key={item.conversationId}
+          onPress={() => setNotificationConversationId(item.conversationId)}
+          style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#EF4444', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 8 }}
+        >
+          <Text style={{ flex: 1, color: '#211A3D', fontSize: 17, fontWeight: '800' }} numberOfLines={1}>💬 Nouveau message · {item.title}</Text>
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{item.count}</Text>
+          </View>
+        </TouchableOpacity>
+      )) : null}
       {renderContent()}
 
     </ScrollView>
