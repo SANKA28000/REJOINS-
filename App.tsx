@@ -28,6 +28,7 @@ import PhotoScreen from './src/PhotoScreen';
 import MyChats from './src/MyChats';
 import MyData from './src/MyData';
 import DeleteMine from './src/DeleteMine';
+import CloseEvent from './src/CloseEvent';
 import AutoInput from './src/AutoInput';
 import { VoiceNote, VoiceRecorder, VOICE_BODY } from './src/Voice';
 import Accounts from './src/Accounts';
@@ -111,6 +112,7 @@ type EventItem = {
   description: string | null;
   starts_at: string;
   ends_at?: string | null;
+  closed?: boolean;
   place_name: string | null;
   wheelchair_accessible: boolean;
   max_participants: number | null;
@@ -577,7 +579,7 @@ const userId = session?.user?.id;
     events.filter((e: any) => e.creator_id === userId || memberships.includes(e.id)).map((e) => e.category)
   );
   const freeSuggestions = upcomingEvents
-    .filter((e: any) => myCategories.has(e.category) && e.creator_id !== userId && !memberships.includes(e.id)
+    .filter((e: any) => myCategories.has(e.category) && !e.closed && e.creator_id !== userId && !memberships.includes(e.id)
       && new Date(e.starts_at).getTime() > Date.now())
     .map((event) => ({ event, left: (event.max_participants || 16) - (participantCounts[event.id] || 0) }))
     .filter((item) => item.left > 0)
@@ -1899,7 +1901,13 @@ function renderEvent(event: EventItem) {
 })}
         </View>
         
-        {event.creator_id === userId ? null : (
+        {event.closed ? (
+          <View style={{ backgroundColor: '#FEE2E2', borderRadius: 14, padding: 14, alignItems: 'center', marginTop: 8 }}>
+            <Text style={{ color: '#991B1B', fontWeight: '900', fontSize: 16 }}>🔒 INSCRIPTIONS CLOSES</Text>
+          </View>
+        ) : null}
+
+        {event.creator_id === userId || (event.closed && !joined) ? null : (
 <TouchableOpacity
   style={[
     {
@@ -1957,6 +1965,7 @@ function renderEvent(event: EventItem) {
 
         {event.creator_id === userId && cancelEventId !== event.id && (
           <View>
+            <CloseEvent styles={styles} event={event} onChanged={loadEvents} />
             <TouchableOpacity
               style={styles.secondaryButton}
               onPress={() => setEditEventId(editEventId === event.id ? null : event.id)}
