@@ -2660,7 +2660,16 @@ const longitude =
             {/* DATAtourisme ne fournit pas de vidéo : on ouvre une recherche YouTube. */}
             <TouchableOpacity
               style={styles.secondaryButton}
-              onPress={() => Linking.openURL(`https://www.youtube.com/results?search_query=${encodeURIComponent(`${label} ${city}`.trim())}`)}
+              onPress={() => {
+                const search = `www.youtube.com/results?search_query=${encodeURIComponent(`${label} ${city}`.trim())}`;
+                // Sur l'écran d'accueil d'un iPhone, un lien web laisse une page blanche
+                // au retour : on ouvre directement l'application YouTube.
+                if (typeof navigator !== 'undefined' && (navigator as any).standalone === true) {
+                  window.location.href = `youtube://${search}`;
+                } else {
+                  Linking.openURL(`https://${search}`);
+                }
+              }}
             >
               <Text style={styles.secondaryButtonText}>▶️ Chercher des vidéos</Text>
             </TouchableOpacity>
