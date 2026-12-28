@@ -25,6 +25,7 @@ import DangerButton from './src/DangerButton';
 import useUnread from './src/useUnread';
 import EditEvent from './src/EditEvent';
 import PhotoScreen from './src/PhotoScreen';
+import MyData from './src/MyData';
 import Organizer from './src/Organizer';
 import ActivitySafety from './src/ActivitySafety';
 import { ExtraFields, ExtraLine } from './src/ExtraInfo';
@@ -3239,6 +3240,8 @@ const longitude =
         </TouchableOpacity>
 
         <Reports styles={styles} />
+
+        <MyData styles={styles} />
 
         <TouchableOpacity
           style={styles.secondaryButton}
