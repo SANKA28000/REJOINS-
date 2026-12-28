@@ -2274,7 +2274,7 @@ if (tab === 'Accueil') {
                 <Text style={{ color: '#3D3857', fontSize: 15, marginTop: 2 }} numberOfLines={1}>📍 {event.place_name}</Text>
               ) : null}
               <Text style={{ color: '#5B3DD1', fontSize: 15, fontWeight: '800', marginTop: 2 }}>
-                {memberships.includes(event.id) ? '✓ Tu participes' : left <= 0 ? 'COMPLET' : event.closed ? '🔒 Inscriptions closes' : `${left} ${left > 1 ? 'places restantes' : 'place restante'}`}
+                {event.creator_id === userId ? `⭐ Tu organises · ${left > 0 ? `${left} ${left > 1 ? 'places restantes' : 'place restante'}` : 'complet'}` : memberships.includes(event.id) ? '✓ Tu participes' : left <= 0 ? 'COMPLET' : event.closed ? '🔒 Inscriptions closes' : `${left} ${left > 1 ? 'places restantes' : 'place restante'}`}
               </Text>
             </View>
             <Text style={{ color: '#5B3DD1', fontSize: 26, marginLeft: 8 }}>›</Text>
