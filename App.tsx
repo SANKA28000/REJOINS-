@@ -2111,7 +2111,7 @@ if (tab === 'Accueil') {
   return (
     <View>
       {userId ? (
-        <MyChats styles={styles} userId={userId} blockedIds={blockedIds} onOpen={setNotificationConversationId} />
+        <MyChats styles={{ ...styles, secondaryButton: [styles.secondaryButton, { paddingVertical: 10, marginTop: 0 }] }} userId={userId} blockedIds={blockedIds} onOpen={setNotificationConversationId} />
       ) : null}
       {unread.length > 0 ? (
         <View style={[styles.eventCard, { padding: 16, borderColor: '#EF4444', borderWidth: 2 }]}>
@@ -2135,23 +2135,24 @@ if (tab === 'Accueil') {
         style={{
           borderRadius: 22,
           overflow: 'hidden',
-          marginBottom: 22,
+          marginBottom: 14,
         }}
       >
         <Image
           source={{
             uri: 'https://images.unsplash.com/photo-1758272133786-ee98adcc6837?w=1200',
           }}
-          style={{ width: '100%', height: 200 }}
+          style={{ width: '100%', height: 135 }}
           resizeMode="cover"
         />
         <View style={{
           backgroundColor: '#4C28A0',
-          padding: 20,
+          paddingVertical: 12,
+          paddingHorizontal: 16,
         }}>
           <Text style={{
             color: '#FFFFFF',
-            fontSize: 30,
+            fontSize: 23,
             fontWeight: '900',
           }}>
             Bienvenue sur REJOINS{'\u00a0'}!
@@ -2159,15 +2160,15 @@ if (tab === 'Accueil') {
           <Text style={{
             color: '#FFFFFF',
             fontSize: 17,
-            marginTop: 8,
-            marginBottom: 12,
+            marginTop: 4,
+            marginBottom: 10,
           }}>
             Toutes les rencontres, toutes les générations, toutes les cultures.
           </Text>
           <TouchableOpacity
             style={{
               backgroundColor: '#FFFFFF',
-              padding: 14,
+              padding: 10,
               borderRadius: 999,
               alignItems: 'center',
             }}
@@ -2180,7 +2181,7 @@ if (tab === 'Accueil') {
         </View>
       </View>
 
-      <Text style={styles.sectionTitle}>
+      <Text style={[styles.sectionTitle, { marginTop: 0, marginBottom: 10 }]}>
         Que souhaites-tu faire ?
       </Text>
 
@@ -2200,8 +2201,8 @@ if (tab === 'Accueil') {
             }}
             style={{
               width: '48%',
-              height: 135,
-              marginBottom: 14,
+              height: 100,
+              marginBottom: 10,
               borderRadius: 16,
               overflow: 'hidden',
             }}
@@ -2215,7 +2216,7 @@ if (tab === 'Accueil') {
             >
               <View style={{
                 backgroundColor: item.color,
-                paddingVertical: 10,
+                paddingVertical: 6,
                 paddingHorizontal: 12,
               }}>
                 <Text style={{
@@ -2232,7 +2233,7 @@ if (tab === 'Accueil') {
       </View>
 
       <TouchableOpacity
-        style={styles.primaryButton}
+        style={[styles.primaryButton, { paddingVertical: 11, marginTop: 2, marginBottom: 8 }]}
         onPress={() => setTab('Créer')}
       >
         <Text style={styles.primaryButtonText}>
@@ -2241,7 +2242,7 @@ if (tab === 'Accueil') {
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.secondaryButton}
+        style={[styles.secondaryButton, { paddingVertical: 10, marginTop: 0, marginBottom: 8 }]}
         onPress={() => setTab('Membres')}
       >
         <Text style={styles.secondaryButtonText}>
