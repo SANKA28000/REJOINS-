@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+import AutoInput from './AutoInput';
 import { supabase } from './lib/supabaseClient';
 
 type Props = {
@@ -52,7 +53,7 @@ export default function MessageActions({ messageId, body, canEdit, onEdited, onD
     <View>
       {draft !== null ? (
         <View>
-          <TextInput
+          <AutoInput
             value={draft}
             onChangeText={setDraft}
             multiline

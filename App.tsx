@@ -28,6 +28,7 @@ import PhotoScreen from './src/PhotoScreen';
 import MyChats from './src/MyChats';
 import MyData from './src/MyData';
 import DeleteMine from './src/DeleteMine';
+import AutoInput from './src/AutoInput';
 import { VoiceNote, VoiceRecorder, VOICE_BODY } from './src/Voice';
 import Accounts from './src/Accounts';
 import Organizer from './src/Organizer';
@@ -344,6 +345,10 @@ const [nearbyEnabled, setNearbyEnabled] = useState(false);
 const [participantProfiles, setParticipantProfiles] = useState<Record<string, any[]>>({});
 const [busy, setBusy] = useState(false);
 const [message, setMessage] = useState('');
+  const pageRef = React.useRef<ScrollView>(null);
+  useEffect(() => {
+    pageRef.current?.scrollTo({ y: 0, animated: false });
+  }, [tab]);
   // Les petits messages d'information disparaissent tout seuls.
   useEffect(() => {
     if (!message) return;
@@ -659,6 +664,8 @@ const TAB_ICONS: Record<string, string> = {
   async function openChat(eventId: string) {
   if (!userId) return;
 
+  setSelectedDirectMember(null);
+  setSelectedChatTitle('');
   setSelectedChat(eventId);
   setChatLoading(true);
   setChatMessages([]);
@@ -2583,7 +2590,7 @@ const longitude =
             ))}
           </View>
 
-          <TextInput
+          <AutoInput
             style={[styles.input, styles.multiline]}
             placeholder="Décris ton activité"
             placeholderTextColor="#85849A"
@@ -3216,7 +3223,7 @@ const longitude =
         <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
         <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>✨ À propos de toi</Text>
         <Text style={styles.fieldLabel}>Présentation</Text>
-        <TextInput
+        <AutoInput
           style={[styles.input, styles.multiline]}
           placeholder="Présente-toi"
           value={profileBio}
@@ -3225,7 +3232,7 @@ const longitude =
         />
 
         <Text style={styles.fieldLabel}>Centres d’intérêt</Text>
-        <TextInput
+        <AutoInput
           style={[styles.input, styles.multiline]}
           placeholder="Ex. foot, cinéma, randonnée"
           value={profileInterests}
@@ -3439,7 +3446,7 @@ const longitude =
             <Image source={{ uri: other.avatar_url }} style={{ width: 48, height: 48, borderRadius: 24, marginRight: 10 }} />
           ) : null}
           <Text style={[styles.heading, { marginBottom: 0, flexShrink: 1 }]} numberOfLines={2}>
-            {selectedChatTitle.trim() || currentEvent?.title || 'Discussion'}
+            {other ? selectedChatTitle.trim() || 'Discussion' : `👥 ${currentEvent?.title || selectedChatTitle.trim() || 'Discussion'}`}
           </Text>
           {other ? <Text style={[styles.muted, { marginLeft: 8 }]}>›</Text> : null}
         </TouchableOpacity>
@@ -3485,7 +3492,7 @@ const longitude =
 
           {canWrite ? (
             <View>
-          <TextInput
+          <AutoInput
 
             style={styles.input}
 
@@ -3618,6 +3625,8 @@ return (
 
     <ScrollView
 
+      ref={pageRef}
+
       style={styles.content}
 
       contentContainerStyle={styles.contentInner}
@@ -3669,6 +3678,8 @@ return (
             setTab(item);
 
             setMessage('');
+
+            pageRef.current?.scrollTo({ y: 0, animated: false });
 
           }}
 

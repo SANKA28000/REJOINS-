@@ -50,7 +50,7 @@ export default function MyData({ styles }: { styles: any }) {
           {busy ? 'Préparation…' : content ? '💾 Enregistrer mon fichier' : '📥 Télécharger mes données'}
         </Text>
       </TouchableOpacity>
-      {content ? <Text style={styles.muted}>Ton fichier est prêt. Il contient des informations personnelles : garde-le pour toi.</Text> : null}
+      {content ? <Text style={styles.muted}>Ton fichier est prêt. Appuie sur « Enregistrer mon fichier », puis choisis « Enregistrer dans Fichiers ». Il contient des informations personnelles : garde-le pour toi.</Text> : null}
       {note ? <Text style={styles.message}>{note}</Text> : null}
     </View>
   );
