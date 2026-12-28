@@ -2292,10 +2292,13 @@ if (tab === 'Accueil') {
   styles={styles}
   area={area}
   homeCity={profileCity}
-  onChoose={async (next) => {
+  onChoose={async (next, query) => {
     setArea(next);
     setExternalEvents([]);
-    await loadExternalEvents(next ?? profileCity);
+    // « Autour de moi » cacherait les sorties d'une autre ville.
+    setNearbyEnabled(false);
+    setSelectedCategory('Toutes');
+    await loadExternalEvents(query ?? profileCity);
     return scrollToOutings();
   }}
 />
