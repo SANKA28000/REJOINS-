@@ -3536,6 +3536,9 @@ const longitude =
   const toAnswer = pending && !myRequest;
   const canWrite = !pending || (myRequest && chatMessages.length === 0);
   const other = selectedChat.startsWith('direct:') ? selectedDirectMember : null;
+  // Une activité terminée : sa discussion se relit, mais on n'y écrit plus.
+  const finished = events.some((event) => event.id === selectedChat)
+    && !upcomingEvents.some((event) => event.id === selectedChat);
 
   return (
 
@@ -3626,7 +3629,13 @@ const longitude =
             </View>
           ) : null}
 
-          {canWrite ? (
+          {finished ? (
+            <Text style={[styles.eventInfo, { textAlign: 'center', fontWeight: '800', marginBottom: 10 }]}>
+              ⚫ Activité terminée : tu peux relire la discussion, mais plus écrire.
+            </Text>
+          ) : null}
+
+          {canWrite && !finished ? (
             <View>
           <AutoInput
 
