@@ -33,11 +33,17 @@ export default function CityPicker({ styles, area, homeCity, onChoose }: Props) 
         );
         const data = await response.json();
         if (active) {
-          setTowns((data.features || []).map((feature: any) => ({
+          const found: Town[] = (data.features || []).map((feature: any) => ({
             name: feature.properties.city || feature.properties.name,
             postcode: feature.properties.postcode || '',
             context: feature.properties.context || '',
-          })));
+          }));
+          // Pas d'arrondissements quand la ville entière est déjà proposée.
+          const names = found.map((town) => town.name);
+          setTowns(found.filter((town) => {
+            const whole = town.name.replace(/ \d+(er|e) Arrondissement$/, '');
+            return whole === town.name || !names.includes(whole);
+          }));
         }
       } catch {
         if (active) setTowns([]);

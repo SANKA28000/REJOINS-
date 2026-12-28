@@ -2348,6 +2348,8 @@ if (tab === 'Accueil') {
           
 
 
+      {/* Après le choix d'une ville, ses sorties passent en premier. */}
+      <View style={{ flexDirection: area === null ? 'column' : 'column-reverse' }}>
 {renderSection('👥 Activités des membres', 'Rejoins-les et discute avec eux.', '#7657E8', upcomingEvents
   .filter((event: any) => {
     const text = [
@@ -2582,6 +2584,7 @@ const longitude =
         </View>
       );
     }), 'sorties')}
+      </View>
 
       </View>
     );
