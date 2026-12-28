@@ -27,9 +27,9 @@ export default function CloseEvent({ styles, event, onChanged }: Props) {
 
   return (
     <View>
-      <TouchableOpacity style={styles.secondaryButton} onPress={toggle} disabled={busy}>
+      <TouchableOpacity style={[styles.secondaryButton, { paddingVertical: 10, paddingHorizontal: 6, marginTop: 6, marginBottom: 0 }]} onPress={toggle} disabled={busy}>
         <Text style={styles.secondaryButtonText}>
-          {event.closed ? '🔓 Rouvrir les inscriptions' : '🔒 Clôturer les inscriptions'}
+          {event.closed ? '🔓 Rouvrir' : '🔒 Clôturer'}
         </Text>
       </TouchableOpacity>
       {note ? <Text style={styles.message}>{note}</Text> : null}

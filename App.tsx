@@ -1760,7 +1760,7 @@ function renderEvent(event: EventItem) {
 
         source={{ uri: photo }}
 
-        style={styles.eventPhoto}
+        style={[styles.eventPhoto, { height: 115 }]}
 
         imageStyle={styles.eventPhotoImage}
 
@@ -1773,7 +1773,7 @@ function renderEvent(event: EventItem) {
             borderRadius: 999,
             paddingVertical: 7,
             paddingHorizontal: 14,
-            margin: 12,
+            margin: 8,
           }}
         >
           <Text style={styles.photoCategory}>
@@ -1783,13 +1783,13 @@ function renderEvent(event: EventItem) {
 
       </ImageBackground>
 
-      <View style={styles.eventBody}>
+      <View style={[styles.eventBody, { padding: 12 }]}>
 
-        <Text style={styles.eventTitle}>{event.title}</Text>
+        <Text style={[styles.eventTitle, { marginBottom: 3 }]}>{event.title}</Text>
 
         {event.description ? (
 
-          <Text style={styles.eventDescription}>
+          <Text style={[styles.eventDescription, { marginBottom: 6 }]}>
 
             {event.description}
 
@@ -1797,7 +1797,7 @@ function renderEvent(event: EventItem) {
 
         ) : null}
 
-        <View style={{ backgroundColor: '#F3F1FB', borderRadius: 14, paddingHorizontal: 12, paddingTop: 4, paddingBottom: 11 }}>
+        <View style={{ backgroundColor: '#F3F1FB', borderRadius: 14, paddingHorizontal: 12, paddingTop: 0, paddingBottom: 8 }}>
         <Text style={styles.eventInfo}>
   🗓️ {new Date(event.starts_at).toLocaleDateString('fr-FR', {
     weekday: 'long',
@@ -1820,7 +1820,7 @@ function renderEvent(event: EventItem) {
         ) : null}
         </View>
 
-        <RouteButtons address={event.place_name} styles={styles} />
+        <RouteButtons address={event.place_name} styles={{ ...styles, secondaryButton: [styles.secondaryButton, { paddingVertical: 9, marginTop: 6, marginBottom: 0 }] }} />
 
         {event.wheelchair_accessible ? (
 
@@ -1828,7 +1828,7 @@ function renderEvent(event: EventItem) {
 
         ) : null}
 
-        <View style={styles.capacityRow}>
+        <View style={[styles.capacityRow, { marginTop: 8, marginBottom: 5 }]}>
 
           <Text style={styles.capacityText}>
 
@@ -1851,7 +1851,7 @@ function renderEvent(event: EventItem) {
 
         </View>
 
-        <View style={styles.progressBackground}>
+        <View style={[styles.progressBackground, { marginBottom: 2 }]}>
 
           <View
 
@@ -1897,28 +1897,28 @@ function renderEvent(event: EventItem) {
         alignItems: 'center',
         backgroundColor: '#F3F1FB',
         borderRadius: 24,
-        paddingVertical: 7,
-        paddingHorizontal: 10,
-        marginRight: 10,
-        marginBottom: 10,
+        paddingVertical: 4,
+        paddingHorizontal: 8,
+        marginRight: 8,
+        marginBottom: 4,
       }}
     >
       {participant.avatar_url ? (
         <Image
           source={{ uri: participant.avatar_url }}
           style={{
-            width: 38,
-            height: 38,
-            borderRadius: 19,
-            marginRight: 9,
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            marginRight: 8,
           }}
         />
       ) : (
         <View
           style={{
-            width: 38,
-            height: 38,
-            borderRadius: 19,
+            width: 32,
+            height: 32,
+            borderRadius: 16,
             backgroundColor: '#7657E8',
             justifyContent: 'center',
             alignItems: 'center',
@@ -1949,10 +1949,10 @@ function renderEvent(event: EventItem) {
 <TouchableOpacity
   style={[
     {
-      padding: 15,
+      padding: 11,
       borderRadius: 14,
       alignItems: 'center',
-      marginTop: 8,
+      marginTop: 6,
       backgroundColor: full
         ? '#D9D7E3'
         : joined
@@ -1983,7 +1983,7 @@ function renderEvent(event: EventItem) {
 
         <TouchableOpacity
 
-          style={{ backgroundColor: '#7657E8', borderRadius: 999, paddingVertical: 14, alignItems: 'center', marginTop: 10 }}
+          style={{ backgroundColor: '#7657E8', borderRadius: 999, paddingVertical: 11, alignItems: 'center', marginTop: 6 }}
 
           onPress={() => openChat(event.id)}
 
@@ -2003,15 +2003,19 @@ function renderEvent(event: EventItem) {
 
         {event.creator_id === userId && cancelEventId !== event.id && (
           <View>
-            <CloseEvent styles={styles} event={event} onChanged={loadEvents} />
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+            <View style={{ flex: 1, marginRight: 8 }}>
+              <CloseEvent styles={styles} event={event} onChanged={loadEvents} />
+            </View>
             <TouchableOpacity
-              style={styles.secondaryButton}
+              style={[styles.secondaryButton, { flex: 1, paddingVertical: 10, paddingHorizontal: 6, marginTop: 6, marginBottom: 0 }]}
               onPress={() => setEditEventId(editEventId === event.id ? null : event.id)}
             >
               <Text style={styles.secondaryButtonText}>
-                {editEventId === event.id ? '✕ Fermer sans enregistrer' : '✏️ Modifier mon activité'}
+                {editEventId === event.id ? '✕ Fermer' : '✏️ Modifier'}
               </Text>
             </TouchableOpacity>
+            </View>
             {editEventId === event.id ? (
               <EditEvent
                 event={event}
@@ -2057,7 +2061,7 @@ function renderEvent(event: EventItem) {
             </View>
           ) : (
             <TouchableOpacity
-              style={{ paddingVertical: 14, alignItems: 'center' }}
+              style={{ paddingTop: 12, paddingBottom: 4, alignItems: 'center' }}
               onPress={() => setCancelEventId(event.id)}
             >
               <Text style={{ color: '#B91C1C', fontWeight: '700' }}>
