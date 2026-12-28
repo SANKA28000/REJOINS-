@@ -2254,7 +2254,33 @@ if (tab === 'Accueil') {
         Les prochaines activités
       </Text>
 
-      {upcomingEvents.slice(0, 3).map(renderEvent)}
+      {/* Résumé court : la fiche complète s'ouvre dans « Découvrir ». */}
+      {upcomingEvents.slice(0, 3).map((event) => {
+        const left = (event.max_participants || 16) - (participantCounts[event.id] || 0);
+        return (
+          <TouchableOpacity
+            key={event.id}
+            onPress={() => leaveChat(event.id)}
+            accessibilityLabel={`Voir l’activité ${event.title}`}
+            style={[styles.eventCard, { flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 10 }]}
+          >
+            <Text style={{ fontSize: 30, marginRight: 12 }}>{(CREATE_STYLES[event.category] || CREATE_STYLES.Autre).emoji}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: '#211A3D', fontSize: 18, fontWeight: '900' }} numberOfLines={1}>{event.title}</Text>
+              <Text style={{ color: '#3D3857', fontSize: 15, marginTop: 2 }}>
+                🗓️ {new Date(event.starts_at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+              </Text>
+              {event.place_name ? (
+                <Text style={{ color: '#3D3857', fontSize: 15, marginTop: 2 }} numberOfLines={1}>📍 {event.place_name}</Text>
+              ) : null}
+              <Text style={{ color: '#5B3DD1', fontSize: 15, fontWeight: '800', marginTop: 2 }}>
+                {memberships.includes(event.id) ? '✓ Tu participes' : left <= 0 ? 'COMPLET' : event.closed ? '🔒 Inscriptions closes' : `${left} ${left > 1 ? 'places restantes' : 'place restante'}`}
+              </Text>
+            </View>
+            <Text style={{ color: '#5B3DD1', fontSize: 26, marginLeft: 8 }}>›</Text>
+          </TouchableOpacity>
+        );
+      })}
     </View>
   );
 }
