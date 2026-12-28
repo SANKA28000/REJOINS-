@@ -28,6 +28,7 @@ import PhotoScreen from './src/PhotoScreen';
 import MyChats from './src/MyChats';
 import MyData from './src/MyData';
 import DeleteMine from './src/DeleteMine';
+import CityPicker from './src/CityPicker';
 import CloseEvent from './src/CloseEvent';
 import AutoInput from './src/AutoInput';
 import { VoiceNote, VoiceRecorder, VOICE_BODY } from './src/Voice';
@@ -366,6 +367,8 @@ const [isSignup, setIsSignup] = useState(false);
 const [profileFirstName, setProfileFirstName] = useState('');
 const [profileLastName, setProfileLastName] = useState('');
 const [profileCity, setProfileCity] = useState('');
+// Endroit des sorties : null = ma ville, '' = toute la France.
+const [area, setArea] = useState<string | null>(null);
 const [profileBio, setProfileBio] = useState('');
 const [profileInterests, setProfileInterests] = useState('');
 const [profileBirthYear, setProfileBirthYear] = useState('');
@@ -2264,13 +2267,23 @@ if (tab === 'Accueil') {
             style={{ alignSelf: 'flex-end', paddingVertical: 6, paddingHorizontal: 4 }}
             onPress={() => {
               loadEvents();
-              loadExternalEvents(profileCity);
+              loadExternalEvents(area ?? profileCity);
             }}
           >
             <Text style={{ color: '#5B3DD1', fontWeight: '800' }}>🔄 Actualiser</Text>
           </TouchableOpacity>
 
           
+<CityPicker
+  styles={styles}
+  area={area}
+  homeCity={profileCity}
+  onChoose={(next) => {
+    setArea(next);
+    setExternalEvents([]);
+    loadExternalEvents(next ?? profileCity);
+  }}
+/>
 <ScrollView
   horizontal
   showsHorizontalScrollIndicator={false}
@@ -2372,7 +2385,7 @@ if (tab === 'Accueil') {
   })
   .map(renderEvent))}
 
-{renderSection('🗺️ Sorties près de chez toi', 'Proposées par DATAtourisme, sans inscription sur REJOINS.', '#D9772B', !Array.isArray(externalEvents) ? [] : externalEvents
+{renderSection(area === '' ? '🇫🇷 Sorties en France' : area ? `🗺️ Sorties à ${area}` : '🗺️ Sorties près de chez toi', 'Proposées par DATAtourisme, sans inscription sur REJOINS.', '#D9772B', !Array.isArray(externalEvents) ? [] : externalEvents
     .filter((event) => {
       const label =
         typeof event?.label === 'string'
