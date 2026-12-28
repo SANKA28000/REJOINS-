@@ -3167,11 +3167,11 @@ const longitude =
             </View>
           ) : (
             <TouchableOpacity onPress={() => setReportingId(member.member_id)}>
-              <Text style={styles.muted}>🚩 Signaler ce membre</Text>
+              <Text style={[styles.muted, { fontSize: 15, marginTop: 0, marginBottom: 0 }]}>🚩 Signaler ce membre</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity onPress={() => toggleBlock(member.member_id)}>
-            <Text style={styles.muted}>
+            <Text style={[styles.muted, { fontSize: 15, marginTop: 0, marginBottom: 0 }]}>
               {blockedIds.includes(member.member_id) ? '✅ Débloquer ce membre' : '🚫 Bloquer ce membre'}
             </Text>
           </TouchableOpacity>
@@ -3258,28 +3258,36 @@ const longitude =
       );
     } 
             
+   // Page plus serrée, pour moins défiler.
+   const form: any = {
+      ...styles,
+      input: [styles.input, { paddingVertical: 10, marginBottom: 8 }],
+      fieldLabel: [styles.fieldLabel, { marginBottom: 4 }],
+      secondaryButton: [styles.secondaryButton, { paddingVertical: 10, marginTop: 0, marginBottom: 8 }],
+      primaryButton: [styles.primaryButton, { paddingVertical: 12, marginTop: 0, marginBottom: 8 }],
+   };
    return (
       <View>
-        <Text style={styles.heading}>Mon profil</Text>
-        <View style={{ backgroundColor: '#4C28A0', borderRadius: 22, padding: 20, alignItems: 'center', marginBottom: 18 }}>
+        <Text style={[styles.heading, { marginBottom: 8 }]}>Mon profil</Text>
+        <View style={{ backgroundColor: '#4C28A0', borderRadius: 18, padding: 12, alignItems: 'center', marginBottom: 10 }}>
           {profileAvatarUrl ? (
             <Image
               source={{ uri: profileAvatarUrl }}
-              style={{ width: 110, height: 110, borderRadius: 55, borderWidth: 3, borderColor: '#FFFFFF' }}
+              style={{ width: 76, height: 76, borderRadius: 38, borderWidth: 3, borderColor: '#FFFFFF' }}
             />
           ) : (
-            <View style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: 44 }}>👤</Text>
+            <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 32 }}>👤</Text>
             </View>
           )}
-          <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '900', marginTop: 12, textAlign: 'center' }}>
+          <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '900', marginTop: 6, textAlign: 'center' }}>
             {[profileFirstName, profileLastName].filter(Boolean).join(' ') || 'Membre REJOINS'}
           </Text>
-          <Text style={{ color: '#E9E2FF', marginTop: 6 }}>
+          <Text style={{ color: '#E9E2FF', marginTop: 2 }}>
             📍 {profileCity || 'Ville non renseignée'} · {memberships.length} activité(s) rejointe(s)
           </Text>
           <TouchableOpacity
-            style={{ backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 20, marginTop: 14 }}
+            style={{ backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 7, paddingHorizontal: 18, marginTop: 8 }}
             onPress={() => {
               setMessage('');
               setShowPhotoScreen(true);
@@ -3287,54 +3295,59 @@ const longitude =
           >
             <Text style={{ color: '#4C28A0', fontWeight: '900' }}>📷 Changer ma photo</Text>
           </TouchableOpacity>
-          <Text style={{ color: '#D6CCFA', fontSize: 14, marginTop: 12, textAlign: 'center' }}>
+          <Text style={{ color: '#D6CCFA', fontSize: 14, marginTop: 6, textAlign: 'center' }}>
             Connecté avec : {session.user.email}
           </Text>
         </View>
 
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
-        <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>👤 Qui es-tu ?</Text>
-        <Text style={styles.fieldLabel}>Prénom</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Prénom"
-          value={profileFirstName}
-          onChangeText={setProfileFirstName}
-        />
+        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', paddingHorizontal: 12, paddingTop: 8, marginBottom: 10 }}>
+        <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 6 }}>👤 Qui es-tu ?</Text>
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
+            <Text style={form.fieldLabel}>Prénom</Text>
+            <TextInput
+              style={form.input}
+              placeholder="Prénom"
+              value={profileFirstName}
+              onChangeText={setProfileFirstName}
+            />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={form.fieldLabel}>Nom</Text>
+            <TextInput
+              style={form.input}
+              placeholder="Nom"
+              value={profileLastName}
+              onChangeText={setProfileLastName}
+            />
+          </View>
+        </View>
 
-        <Text style={styles.fieldLabel}>Nom</Text>
+        <Text style={form.fieldLabel}>Ville</Text>
         <TextInput
-          style={styles.input}
-          placeholder="Nom"
-          value={profileLastName}
-          onChangeText={setProfileLastName}
-        />
-
-        <Text style={styles.fieldLabel}>Ville</Text>
-        <TextInput
-          style={styles.input}
+          style={form.input}
           placeholder="Ville"
           value={profileCity}
           onChangeText={setProfileCity}
         />
 
-        <ExtraFields styles={styles} year={profileBirthYear} setYear={setProfileBirthYear} gender={profileGender} setGender={setProfileGender} />
+        <ExtraFields styles={form} year={profileBirthYear} setYear={setProfileBirthYear} gender={profileGender} setGender={setProfileGender} />
         </View>
 
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
-        <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>✨ À propos de toi</Text>
-        <Text style={styles.fieldLabel}>Présentation</Text>
+        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', paddingHorizontal: 12, paddingTop: 8, marginBottom: 10 }}>
+        <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 6 }}>✨ À propos de toi</Text>
+        <Text style={form.fieldLabel}>Présentation</Text>
         <AutoInput
-          style={[styles.input, styles.multiline]}
+          style={[form.input, styles.multiline, { minHeight: 62 }]}
           placeholder="Présente-toi"
           value={profileBio}
           onChangeText={setProfileBio}
           multiline
         />
 
-        <Text style={styles.fieldLabel}>Centres d’intérêt</Text>
+        <Text style={form.fieldLabel}>Centres d’intérêt</Text>
         <AutoInput
-          style={[styles.input, styles.multiline]}
+          style={[form.input, styles.multiline, { minHeight: 62 }]}
           placeholder="Ex. foot, cinéma, randonnée"
           value={profileInterests}
           onChangeText={setProfileInterests}
@@ -3343,7 +3356,7 @@ const longitude =
         </View>
 
         <TouchableOpacity
-          style={styles.primaryButton}
+          style={form.primaryButton}
           onPress={saveProfile}
         >
           <Text style={styles.primaryButtonText}>
@@ -3352,10 +3365,10 @@ const longitude =
         </TouchableOpacity>
         {message ? <Text style={styles.message}>{message}</Text> : null}
 
-        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>⚙️ Réglages</Text>
+        <Text style={[styles.sectionTitle, { marginTop: 10, marginBottom: 8 }]}>⚙️ Réglages</Text>
 
         <TouchableOpacity
-          style={styles.secondaryButton}
+          style={form.secondaryButton}
           onPress={enablePushNotifications}
         >
           <Text style={styles.secondaryButtonText}>
@@ -3363,14 +3376,14 @@ const longitude =
           </Text>
         </TouchableOpacity>
 
-        <Reports styles={styles} />
+        <Reports styles={form} />
 
-        <Accounts styles={styles} />
+        <Accounts styles={form} />
 
-        <MyData styles={styles} />
+        <MyData styles={form} />
 
         <TouchableOpacity
-          style={styles.secondaryButton}
+          style={form.secondaryButton}
           onPress={signOut}
         >
           <Text style={styles.secondaryButtonText}>
@@ -3383,16 +3396,16 @@ const longitude =
             <Text style={styles.eventInfo}>
               Cette action est définitive. Ton profil, tes messages, les activités que tu as créées et leurs discussions seront supprimés.
             </Text>
-            <Text style={styles.fieldLabel}>Écris SUPPRIMER pour confirmer</Text>
+            <Text style={form.fieldLabel}>Écris SUPPRIMER pour confirmer</Text>
             <TextInput
-              style={styles.input}
+              style={form.input}
               value={deleteWord}
               onChangeText={setDeleteWord}
               autoCapitalize="characters"
               autoCorrect={false}
             />
             <TouchableOpacity
-              style={[styles.primaryButton, { backgroundColor: '#B91C1C', opacity: deleteWord.trim().toUpperCase() === 'SUPPRIMER' ? 1 : 0.4 }]}
+              style={[form.primaryButton, { backgroundColor: '#B91C1C', opacity: deleteWord.trim().toUpperCase() === 'SUPPRIMER' ? 1 : 0.4 }]}
               onPress={deleteAccount}
               disabled={deleting || deleteWord.trim().toUpperCase() !== 'SUPPRIMER'}
             >
@@ -3402,7 +3415,7 @@ const longitude =
             </TouchableOpacity>
             {deleteError ? <Text style={styles.message}>{deleteError}</Text> : null}
             <TouchableOpacity
-              style={styles.secondaryButton}
+              style={form.secondaryButton}
               onPress={() => {
                 setShowDelete(false);
                 setDeleteWord('');
@@ -3413,7 +3426,7 @@ const longitude =
             </TouchableOpacity>
           </View>
         ) : (
-          <TouchableOpacity style={{ marginTop: 24 }} onPress={() => setShowDelete(true)}>
+          <TouchableOpacity style={{ marginTop: 6 }} onPress={() => setShowDelete(true)}>
             <Text style={styles.muted}>Supprimer mon compte</Text>
           </TouchableOpacity>
         )}
