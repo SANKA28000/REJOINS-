@@ -10,11 +10,12 @@ export default function AutoInput(props: TextInputProps) {
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element?.style) return;
-    // On ne remet à zéro que si le texte raccourcit : sinon le clavier perd ses propositions.
+    // On ne touche à la case que si sa taille doit changer : sinon le clavier
+    // de l'iPhone peut perdre ses propositions de mots pendant la saisie.
     const size = (props.value || '').length;
-    if (size < length.current || !length.current) element.style.height = 'auto';
+    if (size < length.current) element.style.height = 'auto';
     length.current = size;
-    element.style.height = `${element.scrollHeight + 2}px`;
+    if (element.scrollHeight > element.clientHeight) element.style.height = `${element.scrollHeight + 2}px`;
   }, [props.value]);
 
   return <TextInput {...KEYBOARD} autoCapitalize="sentences" {...props} multiline ref={ref} />;

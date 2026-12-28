@@ -1,2 +1,2 @@
-// Texte normal pour le clavier : mots proposés et correction, sans « préremplir le contact ».
-export const KEYBOARD: any = { autoComplete: 'off', autoCorrect: true, spellCheck: true, lang: 'fr' };
+// Texte normal pour le clavier : mots proposés et correction, comme une case de texte ordinaire.
+export const KEYBOARD: any = { autoCorrect: true, spellCheck: true, lang: 'fr' };
