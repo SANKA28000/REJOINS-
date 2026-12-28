@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 const SECTIONS: [string, string][] = [
-  ['Responsable', 'SADIAKOU Sounkarou est responsable des données de REJOINS.\nContact : sankarejoins28@gmail.com'],
+  ['Responsable', 'REJOINS est responsable des données de l’application.\nContact : sankarejoins28@gmail.com\nL’identité de la personne responsable est communiquée sur demande à cette adresse.'],
   ['Âge minimum', 'L’inscription est réservée aux personnes majeures. Un mineur peut participer à une activité uniquement accompagné d’un parent ou responsable légal.'],
   ['Données enregistrées', 'Adresse e-mail et mot de passe (conservé sous forme chiffrée), prénom, nom, ville, présentation, centres d’intérêt, photo, activités créées et rejointes, messages, notifications, blocages et signalements. Si tu actives les notifications, les informations techniques nécessaires pour les envoyer à ton appareil.'],
   ['Position GPS', 'Elle est demandée seulement quand tu utilises « Autour de moi ». Elle sert à calculer les distances sur ton appareil et n’est pas enregistrée par REJOINS.'],
