@@ -10,6 +10,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Linking,
 } from 'react-native';
 
 import * as ImagePicker from 'expo-image-picker';
@@ -2655,6 +2656,17 @@ const longitude =
               longitude={longitude}
               styles={styles}
             />
+
+            {/* DATAtourisme ne fournit pas de vidéo : on ouvre une recherche YouTube. */}
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              onPress={() => Linking.openURL(`https://www.youtube.com/results?search_query=${encodeURIComponent(`${label} ${city}`.trim())}`)}
+            >
+              <Text style={styles.secondaryButtonText}>▶️ Chercher des vidéos</Text>
+            </TouchableOpacity>
+            <Text style={{ color: '#514C6B', fontSize: 13, textAlign: 'center' }}>
+              Ouvre YouTube : les vidéos trouvées ne sont pas vérifiées par REJOINS.
+            </Text>
 
             <Text style={[styles.capacityText, { marginTop: 14, textAlign: 'center' }]}>
               Activité proposée par DATAtourisme
