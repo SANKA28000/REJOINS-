@@ -1677,10 +1677,24 @@ if (
   
 
 // Titre et séparation d'une partie de « Découvrir » ; rien si la partie est vide.
-function renderSection(title: string, text: string, color: string, items: any[]) {
+// Descend tout seul jusqu'aux sorties après le choix d'une ville. Faux s'il n'y en a aucune à montrer.
+function scrollToOutings() {
+  return new Promise<boolean>((resolve) => setTimeout(() => {
+    const web: any = globalThis;
+    const target = web.document?.getElementById('sorties');
+    const page: any = (pageRef.current as any)?.getScrollableNode?.();
+    if (target && page) {
+      const top = page.scrollTop + target.getBoundingClientRect().top - page.getBoundingClientRect().top;
+      page.scrollTo({ top, behavior: 'smooth' });
+    }
+    resolve(!!target);
+  }, 300));
+}
+
+function renderSection(title: string, text: string, color: string, items: any[], anchor?: string) {
   if (!items.length) return null;
   return (
-    <View>
+    <View nativeID={anchor}>
       <View style={{ borderTopWidth: 3, borderTopColor: color, borderRadius: 2, paddingTop: 14, marginTop: 14, marginBottom: 14 }}>
         <Text style={{ color: '#211A3D', fontSize: 20, fontWeight: '900' }}>{title}</Text>
         <Text style={{ color: '#3D3857', fontSize: 15, marginTop: 4 }}>{text}</Text>
@@ -2278,10 +2292,11 @@ if (tab === 'Accueil') {
   styles={styles}
   area={area}
   homeCity={profileCity}
-  onChoose={(next) => {
+  onChoose={async (next) => {
     setArea(next);
     setExternalEvents([]);
-    loadExternalEvents(next ?? profileCity);
+    await loadExternalEvents(next ?? profileCity);
+    return scrollToOutings();
   }}
 />
 <ScrollView
@@ -2563,7 +2578,7 @@ const longitude =
           </View>
         </View>
       );
-    }))}
+    }), 'sorties')}
 
       </View>
     );
