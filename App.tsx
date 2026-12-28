@@ -2642,29 +2642,37 @@ const longitude =
     );
   }
     if (tab === 'Créer') {
+      // Formulaire plus serré, pour moins défiler.
+      const form: any = {
+        ...styles,
+        input: [styles.input, { paddingVertical: 10, marginBottom: 8 }],
+        secondaryButton: [styles.secondaryButton, { paddingVertical: 9, marginTop: 0, marginBottom: 8 }],
+      };
       return (
         <View>
-          <Text style={styles.heading}>Créer une activité</Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.heading, { marginBottom: 2 }]}>Créer une activité</Text>
+          <Text style={[styles.subtitle, { marginBottom: 10 }]}>
             Propose un moment sympa à partager.
           </Text>
 
           <TextInput
-            style={styles.input}
+            style={form.input}
             placeholder="Titre de l'activité"
             placeholderTextColor="#85849A"
             value={title}
             onChangeText={setTitle}
           />
 
-          <Text style={styles.fieldLabel}>Catégorie</Text>
-          <View style={styles.categoryRow}>
+          <Text style={[styles.fieldLabel, { marginBottom: 6 }]}>Catégorie</Text>
+          <View style={[styles.categoryRow, { marginBottom: 6 }]}>
             {['Sortie', 'Sport', 'Football', 'Culture', 'Repas', 'Autre'].map((item) => (
               <TouchableOpacity
                 key={item}
                 style={[
                   styles.categoryButton,
                   {
+                    paddingVertical: 6,
+                    marginBottom: 6,
                     borderWidth: 2,
                     borderColor: CREATE_STYLES[item].color,
                     backgroundColor: category === item ? CREATE_STYLES[item].color : '#FFFFFF',
@@ -2686,7 +2694,7 @@ const longitude =
           </View>
 
           <AutoInput
-            style={[styles.input, styles.multiline]}
+            style={[form.input, styles.multiline, { minHeight: 66 }]}
             placeholder="Décris ton activité"
             placeholderTextColor="#85849A"
             value={description}
@@ -2696,7 +2704,7 @@ const longitude =
 
           
 <TouchableOpacity
-  style={styles.input}
+  style={form.input}
   onPress={() => setShowCalendar(!showCalendar)}
 >
   
@@ -2832,7 +2840,7 @@ const longitude =
 )}
 
 <TouchableOpacity
-  style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}
+  style={[form.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}
   onPress={() => setShowTimes(!showTimes)}
 >
   <Text style={{ color: time ? '#211A3D' : '#514C6B' }}>
@@ -2906,7 +2914,7 @@ const longitude =
 ) : null}
 
 {showTimes ? null : time && endTime ? (
-  <TouchableOpacity style={[styles.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setEndTime('')}>
+  <TouchableOpacity style={[form.input, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]} onPress={() => setEndTime('')}>
     <Text style={{ color: '#211A3D' }}>🏁 Fin : {endTime}</Text>
     <Text style={{ color: '#B91C1C', fontWeight: '800', paddingHorizontal: 8 }}>✕ Effacer</Text>
   </TouchableOpacity>
@@ -2924,8 +2932,8 @@ const longitude =
   </View>
 ) : null}
   
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', padding: 14, paddingBottom: 1, marginBottom: 14 }}>
-            <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 12 }}>📍 Où ?</Text>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', paddingHorizontal: 12, paddingTop: 8, marginBottom: 8 }}>
+            <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 6 }}>📍 Où ?</Text>
             <AddressInput
               value={place}
               onChangeText={setPlace}
@@ -2935,12 +2943,12 @@ const longitude =
               }}
               placeholder={profileCity ? `Lieu de rendez-vous (${profileCity})` : 'Lieu de rendez-vous'}
               nearCity={placeCity || profileCity}
-              styles={styles}
+              styles={form}
             />
 
-            <Text style={styles.fieldLabel}>Ville de l’activité</Text>
+            <Text style={[styles.fieldLabel, { marginBottom: 4 }]}>Ville de l’activité</Text>
             <TextInput
-              style={styles.input}
+              style={form.input}
               placeholder={profileCity || 'Ex. Lucé'}
               placeholderTextColor="#85849A"
               value={placeCity}
@@ -2948,19 +2956,19 @@ const longitude =
             />
           </View>
 
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: numberMissing && !maxParticipants ? '#DC2626' : '#BEB6E0', padding: 14, marginBottom: 14 }}>
-            <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 4 }}>👥 Combien de participants ?</Text>
-            <Text style={{ color: '#3D3857', fontSize: 15, marginBottom: 12 }}>C’est toi qui choisis le maximum.</Text>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: numberMissing && !maxParticipants ? '#DC2626' : '#BEB6E0', paddingHorizontal: 12, paddingVertical: 8, marginBottom: 8 }}>
+            <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 2 }}>👥 Combien de participants ?</Text>
+            <Text style={{ color: '#3D3857', fontSize: 15, marginBottom: 6 }}>C’est toi qui choisis le maximum.</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
               <TouchableOpacity
                 onPress={() => setMaxParticipants(maxParticipants && Number(maxParticipants) > 1 ? String(Number(maxParticipants) - 1) : '')}
-                style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#E6E2F5', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#E6E2F5', alignItems: 'center', justifyContent: 'center' }}
                 accessibilityLabel="Un participant de moins"
               >
                 <Text style={{ color: '#211A3D', fontSize: 28, fontWeight: '700' }}>−</Text>
               </TouchableOpacity>
               <TextInput
-                style={[styles.input, { width: 110, marginBottom: 0, textAlign: 'center', fontSize: 22, fontWeight: '800' }]}
+                style={[form.input, { width: 100, paddingVertical: 7, marginBottom: 0, textAlign: 'center', fontSize: 22, fontWeight: '800' }]}
                 placeholder="?"
                 placeholderTextColor="#85849A"
                 value={maxParticipants}
@@ -2970,7 +2978,7 @@ const longitude =
               />
               <TouchableOpacity
                 onPress={() => setMaxParticipants(String(Math.min((Number(maxParticipants) || 0) + 1, 9999)))}
-                style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}
                 accessibilityLabel="Un participant de plus"
               >
                 <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '700' }}>+</Text>
@@ -2983,8 +2991,9 @@ const longitude =
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: 16,
-              marginBottom: 16,
+              paddingVertical: 9,
+              paddingHorizontal: 12,
+              marginBottom: 8,
               borderRadius: 16,
               borderWidth: 2,
               borderColor: accessible ? '#2563EB' : '#E6E2F5',
@@ -3009,7 +3018,7 @@ const longitude =
   </Text>
 ) : null}
 <TouchableOpacity
-  style={styles.primaryButton}
+  style={[styles.primaryButton, { paddingVertical: 12, marginTop: 2 }]}
   onPress={() => {
     const missing = !(Number(maxParticipants) >= 1);
     setNumberMissing(missing);
@@ -3098,31 +3107,31 @@ const longitude =
     if (tab === 'Membres') {
   return (
     <View>
-      <Text style={styles.heading}>👥 Membres de REJOINS</Text>
+      <Text style={[styles.heading, { marginBottom: 8 }]}>👥 Membres de REJOINS</Text>
 
       {membersLoading ? (
         <ActivityIndicator color="#A78BFA" />
       ) : (
         directMembers.map((member) => (
-          <View key={member.member_id} style={[styles.eventCard, { padding: 16 }]}>
+          <View key={member.member_id} style={[styles.eventCard, { padding: 10, marginBottom: 8 }]}>
           <TouchableOpacity
             onPress={() => openDirectChat(member)}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               {member.avatar_url ? (
                 <Image
                   source={{ uri: member.avatar_url }}
-                  style={{ width: 56, height: 56, borderRadius: 28 }}
+                  style={{ width: 46, height: 46, borderRadius: 23 }}
                 />
               ) : (
-                <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 18 }}>
                     {((member.first_name?.[0] || '') + (member.last_name?.[0] || '')).toUpperCase() || 'R'}
                   </Text>
                 </View>
               )}
               <View style={{ flex: 1 }}>
-                <Text style={[styles.eventTitle, { marginBottom: 4 }]}>
+                <Text style={[styles.eventTitle, { fontSize: 18, marginBottom: 2 }]}>
                   {[member.first_name, member.last_name].filter(Boolean).join(' ') || 'Membre REJOINS'}
                   {member.is_verified ? ' ✓' : ''}
                 </Text>
@@ -3130,19 +3139,16 @@ const longitude =
                   📍 {member.city || 'Ville non renseignée'}
                 </Text>
               </View>
+              <View style={{ backgroundColor: '#7657E8', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 14 }}>
+                <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 16 }}>💬 Écrire</Text>
+              </View>
             </View>
 
             {member.bio ? (
-              <Text style={styles.eventInfo}>{member.bio}</Text>
+              <Text style={[styles.eventInfo, { marginTop: 4 }]} numberOfLines={2}>{member.bio}</Text>
             ) : null}
-
-            <View style={{ backgroundColor: '#7657E8', borderRadius: 999, paddingVertical: 12, alignItems: 'center', marginTop: 8 }}>
-              <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 17 }}>
-                💬 Envoyer un message
-              </Text>
-            </View>
           </TouchableOpacity>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#BEB6E0', marginTop: 14 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#BEB6E0', marginTop: 8, paddingTop: 6 }}>
           {reportingId === member.member_id ? (
             <View style={{ width: '100%', marginTop: 12 }}>
               <Text style={styles.eventInfo}>Pourquoi signales-tu ce membre ?</Text>
