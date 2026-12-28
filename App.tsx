@@ -25,6 +25,7 @@ import DangerButton from './src/DangerButton';
 import useUnread from './src/useUnread';
 import EditEvent from './src/EditEvent';
 import PhotoScreen from './src/PhotoScreen';
+import MyChats from './src/MyChats';
 import MyData from './src/MyData';
 import Organizer from './src/Organizer';
 import ActivitySafety from './src/ActivitySafety';
@@ -2039,6 +2040,9 @@ if (tab === 'Accueil') {
 
   return (
     <View>
+      {userId ? (
+        <MyChats styles={styles} userId={userId} blockedIds={blockedIds} onOpen={setNotificationConversationId} />
+      ) : null}
       {unread.length > 0 ? (
         <View style={[styles.eventCard, { padding: 16, borderColor: '#EF4444', borderWidth: 2 }]}>
           <Text style={styles.eventTitle}>💬 Nouveaux messages</Text>
