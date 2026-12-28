@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from './lib/supabaseClient';
 
-type Chat = { id: string; title: string; last: string; date: string };
+type Chat = { id: string; title: string; kind: string; when: string; color: string; last: string; date: string };
 type Props = { styles: any; userId: string; blockedIds: string[]; onOpen: (conversationId: string) => void };
 
 // Toutes les discussions qui contiennent des messages, la plus récente en premier.
@@ -20,7 +20,7 @@ async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> 
   if (conversations.error) throw conversations.error;
   const eventIds = (conversations.data || []).map((c: any) => c.event_id).filter(Boolean);
   const events = eventIds.length
-    ? await supabase.from('events').select('id, title').in('id', eventIds)
+    ? await supabase.from('events').select('id, title, starts_at, ends_at').in('id', eventIds)
     : { data: [] as any[] };
 
   const chats = await Promise.all(
@@ -34,9 +34,22 @@ async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> 
       const message = data?.[0];
       if (!message) return null;
       let title: string;
+      let kind = '🔒 Message privé';
+      let when = '';
+      let color = '#7657E8';
       if (conversation.event_id) {
         const event = (events.data || []).find((e: any) => e.id === conversation.event_id);
         title = `👥 ${event?.title || 'Discussion d’activité'}`;
+        kind = 'Discussion d’une activité';
+        color = '#6B7280';
+        if (event?.starts_at) {
+          const start = Date.parse(event.starts_at);
+          // Sans heure de fin, une activité compte comme finie trois heures après son début.
+          const end = event.ends_at ? Date.parse(event.ends_at) : start + 3 * 60 * 60 * 1000;
+          const state = Date.now() > end ? '⚫ Terminée' : Date.now() >= start ? '🟠 En cours' : '🟢 À venir';
+          if (Date.now() <= end) color = '#16A34A';
+          when = `🗓️ ${new Date(start).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${state}`;
+        }
       } else {
         const other = (others.data || []).find((row: any) => row.conversation_id === conversation.id);
         if (other && blockedIds.includes(other.user_id)) return null;
@@ -46,6 +59,9 @@ async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> 
       return {
         id: conversation.id,
         title,
+        kind,
+        when,
+        color,
         last: `${message.sender_id === userId ? 'Toi : ' : ''}${message.body}`,
         date: message.created_at,
       };
@@ -83,11 +99,13 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
       {open && !note && chats?.length === 0 ? <Text style={styles.muted}>Aucune discussion pour le moment.</Text> : null}
       {open && !note
         ? (chats || []).map((chat) => (
-            <TouchableOpacity key={chat.id} onPress={() => onOpen(chat.id)} style={[styles.eventCard, { padding: 14, marginBottom: 8 }]}>
+            <TouchableOpacity key={chat.id} onPress={() => onOpen(chat.id)} style={[styles.eventCard, { padding: 12, marginBottom: 8, borderLeftWidth: 6, borderLeftColor: chat.color }]}>
+              <Text style={{ color: '#514C6B', fontSize: 13, fontWeight: '700', marginBottom: 2 }}>{chat.kind}</Text>
               <Text style={{ color: '#211A3D', fontWeight: '800', fontSize: 17 }}>{chat.title}</Text>
+              {chat.when ? <Text style={{ color: '#211A3D', fontSize: 14, marginTop: 2 }}>{chat.when}</Text> : null}
               <Text numberOfLines={1} style={{ color: '#514C6B', fontSize: 15, marginTop: 4 }}>{chat.last}</Text>
               <Text style={{ color: '#514C6B', fontSize: 13, marginTop: 4, textAlign: 'right' }}>
-                {new Date(chat.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                Dernier message : {new Date(chat.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
               </Text>
             </TouchableOpacity>
           ))
