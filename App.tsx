@@ -28,6 +28,7 @@ import PhotoScreen from './src/PhotoScreen';
 import MyChats from './src/MyChats';
 import MyData from './src/MyData';
 import DeleteMine from './src/DeleteMine';
+import { VoiceNote, VoiceRecorder, VOICE_BODY } from './src/Voice';
 import Accounts from './src/Accounts';
 import Organizer from './src/Organizer';
 import ActivitySafety from './src/ActivitySafety';
@@ -783,6 +784,15 @@ async function deliverChatMessage() {
     console.error('Erreur notification REJOINS :', pushError);
   }
 
+  await reloadChat();
+}
+
+async function onVoiceSent(messageId: string) {
+  await reloadChat();
+  await supabase.functions.invoke('send-push', { body: { message_id: messageId } });
+}
+
+async function reloadChat() {
   if (selectedDirectMember && chatConversationId) {
     const { data } = await supabase
       .from('messages')
@@ -3507,6 +3517,9 @@ const longitude =
             </Text>
 
           </TouchableOpacity>
+          {chatConversationId ? (
+            <VoiceRecorder key={chatConversationId} styles={styles} conversationId={chatConversationId} canSend={hasProfilePhoto} onSent={onVoiceSent} />
+          ) : null}
             </View>
           ) : null}
           {message ? <Text style={styles.message}>{message}</Text> : null}
@@ -3546,7 +3559,11 @@ const longitude =
                   {item.sender_id === userId ? 'Toi' : senderNames[item.sender_id] || other?.first_name || 'Participant'}
                 </Text>
 
-                <Text style={{ color: '#211A3D', fontSize: 17, lineHeight: 23 }}>{item.body}</Text>
+                {item.body === VOICE_BODY ? (
+                  <VoiceNote messageId={item.id} />
+                ) : (
+                  <Text style={{ color: '#211A3D', fontSize: 17, lineHeight: 23 }}>{item.body}</Text>
+                )}
 
                 <Text style={{ color: '#514C6B', fontSize: 13, marginTop: 2, alignSelf: 'flex-end' }}>
                   {new Date(item.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
