@@ -2648,6 +2648,14 @@ const longitude =
         input: [styles.input, { paddingVertical: 10, marginBottom: 8 }],
         secondaryButton: [styles.secondaryButton, { paddingVertical: 9, marginTop: 0, marginBottom: 8 }],
       };
+      const toFill = [
+        !title.trim() && 'le titre',
+        !date && 'la date',
+        !time && 'l’heure de début',
+        !endTime && 'l’heure de fin',
+        !(Number(maxParticipants) >= 1) && 'le nombre de participants',
+        !!date && !!time && new Date(`${date}T${time}:00`) <= new Date() && 'une date et une heure à venir',
+      ].filter(Boolean);
       return (
         <View>
           <Text style={[styles.heading, { marginBottom: 2 }]}>Créer une activité</Text>
@@ -3012,17 +3020,17 @@ const longitude =
           </TouchableOpacity>
 
           
-{numberMissing && !maxParticipants ? (
-  <Text style={{ color: '#B91C1C', fontWeight: '700', textAlign: 'center', marginBottom: 10 }}>
-    Choisis le nombre de participants.
+{numberMissing && toFill.length ? (
+  <Text style={{ color: '#B91C1C', fontWeight: '800', fontSize: 16, textAlign: 'center', marginBottom: 8 }}>
+    ⚠️ Il manque : {toFill.join(', ')}.
   </Text>
 ) : null}
 <TouchableOpacity
   style={[styles.primaryButton, { paddingVertical: 12, marginTop: 2 }]}
   onPress={() => {
-    const missing = !(Number(maxParticipants) >= 1);
-    setNumberMissing(missing);
-    setShowPreview(!missing);
+    setMessage('');
+    setNumberMissing(toFill.length > 0);
+    setShowPreview(toFill.length === 0);
   }}
   disabled={busy}
 >
@@ -3089,6 +3097,7 @@ const longitude =
         {busy ? 'Création...' : 'Confirmer et publier'}
       </Text>
     </TouchableOpacity>
+    {message ? <Text style={styles.message}>{message}</Text> : null}
 
     <TouchableOpacity
       onPress={() => setShowPreview(false)}
