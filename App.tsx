@@ -27,6 +27,7 @@ import EditEvent from './src/EditEvent';
 import PhotoScreen from './src/PhotoScreen';
 import MyChats from './src/MyChats';
 import MyData from './src/MyData';
+import Accounts from './src/Accounts';
 import Organizer from './src/Organizer';
 import ActivitySafety from './src/ActivitySafety';
 import { ExtraFields, ExtraLine } from './src/ExtraInfo';
@@ -3244,6 +3245,8 @@ const longitude =
         </TouchableOpacity>
 
         <Reports styles={styles} />
+
+        <Accounts styles={styles} />
 
         <MyData styles={styles} />
 
