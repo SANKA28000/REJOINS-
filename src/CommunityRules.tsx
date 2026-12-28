@@ -7,6 +7,7 @@ const RULES: [string, string][] = [
   ['🔞', 'Le compte est réservé aux personnes majeures. Un mineur peut participer à une activité uniquement accompagné d’un parent ou responsable légal.'],
   ['📵', 'Pas de capture d’écran ni de partage d’une conversation sans l’accord des personnes. Sinon, le compte peut être exclu.'],
   ['⛔', 'Aucune activité illégale, sexuelle ou visant des mineurs, pas de drogue ni d’armes. Signale tout ce qui te semble suspect.'],
+  ['🏪', 'Professionnels : pas de publicité sans l’accord de REJOINS. Écris à sankarejoins28@gmail.com.'],
   ['🤝', 'Respecte chacun : pas d’insultes, de menaces, de harcèlement ni de discrimination.'],
   ['🙋', 'Sois toi-même : ton vrai prénom et une photo qui t’appartient, pas de faux profil.'],
   ['💶', 'Ne demande jamais d’argent et ne fais pas de publicité ou de vente.'],
