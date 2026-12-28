@@ -2,6 +2,7 @@ import React, { createElement, useState } from 'react';
 import { Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { supabase } from './lib/supabaseClient';
 import AddressInput from './AddressInput';
+import AutoInput from './AutoInput';
 
 type Location = { latitude: number; longitude: number; city: string } | null;
 
@@ -42,10 +43,10 @@ function PickerInput({ type, value, onChange }: { type: 'date' | 'time'; value: 
     onChange: (e: any) => onChange(e.target.value),
     style: {
       backgroundColor: '#FFFFFF', color: '#211A3D', border: '1px solid #BEB6E0',
-      borderRadius: 13, padding: 14, fontSize: 17, marginBottom: 13,
+      borderRadius: 13, padding: 8, fontSize: 17, marginBottom: 8,
       width: '100%', maxWidth: '100%', minWidth: 0, display: 'block', boxSizing: 'border-box',
       // Sans cela, l'iPhone fait dépasser les cases de date et d'heure.
-      WebkitAppearance: 'none', appearance: 'none', textAlign: 'center', colorScheme: 'light', minHeight: 50,
+      WebkitAppearance: 'none', appearance: 'none', textAlign: 'center', colorScheme: 'light', minHeight: 42,
     },
   });
 }
@@ -141,19 +142,43 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
     onSaved(news);
   }
 
+  // Formulaire serré : les cases courtes sont côte à côte.
+  const form: any = {
+    ...styles,
+    input: [styles.input, { paddingVertical: 9, marginBottom: 8 }],
+    fieldLabel: [styles.fieldLabel, { marginBottom: 3 }],
+    secondaryButton: [styles.secondaryButton, { paddingVertical: 9, marginTop: 0, marginBottom: 8 }],
+  };
+  const half = { flex: 1, minWidth: 0 };
+  const row = { flexDirection: 'row' as const, gap: 8 };
+
   return (
-    <View style={{ marginTop: 12 }}>
-      <Text style={styles.fieldLabel}>Titre</Text>
-      <TextInput style={styles.input} value={title} onChangeText={setTitle} />
-      <Text style={styles.fieldLabel}>Description</Text>
-      <TextInput style={[styles.input, styles.multiline]} value={description} onChangeText={setDescription} multiline />
-      <Text style={styles.fieldLabel}>🗓️ Date</Text>
-      <PickerInput type="date" value={date} onChange={setDate} />
-      <Text style={styles.fieldLabel}>🕒 Heure</Text>
-      <PickerInput type="time" value={time} onChange={setTime} />
-      <Text style={styles.fieldLabel}>🏁 Heure de fin</Text>
-      <PickerInput type="time" value={endTime} onChange={setEndTime} />
-      <Text style={styles.fieldLabel}>📍 Lieu de rendez-vous</Text>
+    <View style={{ marginTop: 8 }}>
+      <Text style={form.fieldLabel}>Titre</Text>
+      <TextInput style={form.input} value={title} onChangeText={setTitle} />
+      <Text style={form.fieldLabel}>Description</Text>
+      <AutoInput style={[form.input, styles.multiline, { minHeight: 56 }]} value={description} onChangeText={setDescription} multiline />
+      <View style={row}>
+        <View style={{ flex: 2, minWidth: 0 }}>
+          <Text style={form.fieldLabel}>🗓️ Date</Text>
+          <PickerInput type="date" value={date} onChange={setDate} />
+        </View>
+        <View style={half}>
+          <Text style={form.fieldLabel}>👥 Places</Text>
+          <TextInput style={[form.input, { textAlign: 'center', width: '100%' }]} value={max} onChangeText={setMax} keyboardType="number-pad" accessibilityLabel="Nombre maximum de participants" />
+        </View>
+      </View>
+      <View style={row}>
+        <View style={half}>
+          <Text style={form.fieldLabel}>🕒 Début</Text>
+          <PickerInput type="time" value={time} onChange={setTime} />
+        </View>
+        <View style={half}>
+          <Text style={form.fieldLabel}>🏁 Fin</Text>
+          <PickerInput type="time" value={endTime} onChange={setEndTime} />
+        </View>
+      </View>
+      <Text style={form.fieldLabel}>📍 Lieu de rendez-vous</Text>
       <AddressInput
         value={place}
         onChangeText={setPlace}
@@ -163,15 +188,13 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
         }}
         placeholder="Lieu de rendez-vous"
         nearCity={town}
-        styles={styles}
+        styles={form}
       />
-      <Text style={styles.fieldLabel}>Ville</Text>
-      <TextInput style={styles.input} value={town} onChangeText={setTown} />
-      <Text style={styles.fieldLabel}>👥 Nombre maximum de participants</Text>
-      <TextInput style={styles.input} value={max} onChangeText={setMax} keyboardType="number-pad" />
+      <Text style={form.fieldLabel}>Ville</Text>
+      <TextInput style={form.input} value={town} onChangeText={setTown} />
       {error ? <Text style={styles.message}>{error}</Text> : null}
-      <TouchableOpacity style={styles.primaryButton} onPress={save} disabled={saving}>
-        <Text style={styles.primaryButtonText}>{saving ? 'Patiente…' : 'Enregistrer les changements'}</Text>
+      <TouchableOpacity style={[styles.primaryButton, { paddingVertical: 12, marginTop: 4, marginBottom: 0 }]} onPress={save} disabled={saving}>
+        <Text style={styles.primaryButtonText}>{saving ? 'Patiente…' : '✅ Enregistrer les changements'}</Text>
       </TouchableOpacity>
     </View>
   );
