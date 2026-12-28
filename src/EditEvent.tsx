@@ -43,7 +43,9 @@ function PickerInput({ type, value, onChange }: { type: 'date' | 'time'; value: 
     style: {
       backgroundColor: '#FFFFFF', color: '#211A3D', border: '1px solid #BEB6E0',
       borderRadius: 13, padding: 14, fontSize: 17, marginBottom: 13,
-      width: '100%', boxSizing: 'border-box', colorScheme: 'light', minHeight: 50,
+      width: '100%', maxWidth: '100%', minWidth: 0, display: 'block', boxSizing: 'border-box',
+      // Sans cela, l'iPhone fait dépasser les cases de date et d'heure.
+      WebkitAppearance: 'none', appearance: 'none', textAlign: 'center', colorScheme: 'light', minHeight: 50,
     },
   });
 }
