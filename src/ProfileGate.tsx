@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity } from 'react-native';
 import { supabase } from './lib/supabaseClient';
+import { KEYBOARD } from './keyboard';
 
 export type GateProfile = { first_name: string | null; city: string | null; bio: string | null };
 
@@ -45,9 +46,9 @@ export default function ProfileGate({ styles, userId, profile, onDone, onSignOut
         <Text style={styles.capacityText}>Prénom</Text>
         <TextInput style={styles.input} value={firstName} onChangeText={setFirstName} />
         <Text style={styles.capacityText}>Ville</Text>
-        <TextInput style={styles.input} value={city} onChangeText={setCity} />
+        <TextInput {...KEYBOARD} style={styles.input} value={city} onChangeText={setCity} />
         <Text style={styles.capacityText}>Quelques mots sur toi</Text>
-        <TextInput style={styles.input} value={bio} onChangeText={setBio} multiline placeholder="Ce que tu aimes faire…" placeholderTextColor="#85849A" />
+        <TextInput {...KEYBOARD} style={styles.input} value={bio} onChangeText={setBio} multiline placeholder="Ce que tu aimes faire…" placeholderTextColor="#85849A" />
         {error ? <Text style={styles.message}>{error}</Text> : null}
         <TouchableOpacity style={styles.primaryButton} onPress={save} disabled={saving}>
           <Text style={styles.primaryButtonText}>{saving ? 'Patiente…' : 'Continuer'}</Text>

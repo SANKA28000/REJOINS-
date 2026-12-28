@@ -3,6 +3,7 @@ import { Platform, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { supabase } from './lib/supabaseClient';
 import AddressInput from './AddressInput';
 import AutoInput from './AutoInput';
+import { KEYBOARD } from './keyboard';
 
 type Location = { latitude: number; longitude: number; city: string } | null;
 
@@ -155,7 +156,7 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
   return (
     <View style={{ marginTop: 8 }}>
       <Text style={form.fieldLabel}>Titre</Text>
-      <TextInput style={form.input} value={title} onChangeText={setTitle} />
+      <TextInput {...KEYBOARD} style={form.input} value={title} onChangeText={setTitle} />
       <Text style={form.fieldLabel}>Description</Text>
       <AutoInput style={[form.input, styles.multiline, { minHeight: 56 }]} value={description} onChangeText={setDescription} multiline />
       <View style={row}>
@@ -191,7 +192,7 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
         styles={form}
       />
       <Text style={form.fieldLabel}>Ville</Text>
-      <TextInput style={form.input} value={town} onChangeText={setTown} />
+      <TextInput {...KEYBOARD} style={form.input} value={town} onChangeText={setTown} />
       {error ? <Text style={styles.message}>{error}</Text> : null}
       <TouchableOpacity style={[styles.primaryButton, { paddingVertical: 12, marginTop: 4, marginBottom: 0 }]} onPress={save} disabled={saving}>
         <Text style={styles.primaryButtonText}>{saving ? 'Patiente…' : '✅ Enregistrer les changements'}</Text>

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { KEYBOARD } from './keyboard';
 
 type Suggestion = { name: string; city: string; context: string };
 
@@ -79,7 +80,7 @@ export default function AddressInput({
 
   return (
     <View>
-      <TextInput
+      <TextInput {...KEYBOARD}
         style={styles.input}
         placeholder={placeholder}
         placeholderTextColor="#85849A"

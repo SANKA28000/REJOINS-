@@ -40,6 +40,7 @@ import { ModerationQueue, PendingScreen } from './src/Approval';
 import ProfileGate, { GateProfile, isProfileComplete } from './src/ProfileGate';
 import { hasFace } from './src/faceCheck';
 import CommunityRules, { RulesList } from './src/CommunityRules';
+import { KEYBOARD } from './src/keyboard';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -2336,7 +2337,7 @@ if (tab === 'Accueil') {
     paddingRight: 12,
   }}
 >
-  <TextInput
+  <TextInput {...KEYBOARD}
     placeholder="🔍 Une activité ou une ville…"
     placeholderTextColor="#9CA3AF"
     value={searchQuery}
@@ -2684,7 +2685,7 @@ const longitude =
             Propose un moment sympa à partager.
           </Text>
 
-          <TextInput
+          <TextInput {...KEYBOARD}
             style={form.input}
             placeholder="Titre de l'activité"
             placeholderTextColor="#85849A"
@@ -2976,7 +2977,7 @@ const longitude =
             />
 
             <Text style={[styles.fieldLabel, { marginBottom: 4 }]}>Ville de l’activité</Text>
-            <TextInput
+            <TextInput {...KEYBOARD}
               style={form.input}
               placeholder={profileCity || 'Ex. Lucé'}
               placeholderTextColor="#85849A"
@@ -3344,7 +3345,7 @@ const longitude =
         </View>
 
         <Text style={form.fieldLabel}>Ville</Text>
-        <TextInput
+        <TextInput {...KEYBOARD}
           style={form.input}
           placeholder="Ville"
           value={profileCity}

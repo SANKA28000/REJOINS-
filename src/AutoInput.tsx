@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { TextInput, TextInputProps } from 'react-native';
+import { KEYBOARD } from './keyboard';
 
 // Case de texte qui grandit pour montrer tout ce qui est écrit.
 export default function AutoInput(props: TextInputProps) {
@@ -16,7 +17,5 @@ export default function AutoInput(props: TextInputProps) {
     element.style.height = `${element.scrollHeight + 2}px`;
   }, [props.value]);
 
-  // Texte normal pour le clavier : mots proposés et correction, sans « préremplir le contact ».
-  const keyboard: any = { autoComplete: 'off', autoCorrect: true, spellCheck: true, autoCapitalize: 'sentences', lang: 'fr' };
-  return <TextInput {...keyboard} {...props} multiline ref={ref} />;
+  return <TextInput {...KEYBOARD} autoCapitalize="sentences" {...props} multiline ref={ref} />;
 }
