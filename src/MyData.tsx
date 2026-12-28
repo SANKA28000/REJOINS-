@@ -4,7 +4,7 @@ import { supabase } from './lib/supabaseClient';
 
 const FILE_NAME = 'mes-donnees-rejoins.json';
 
-// En deux temps : sur iPhone, l'enregistrement doit suivre directement un appui.
+// Un seul appui. Si l'iPhone refuse d'ouvrir le menu après l'attente, un second appui l'ouvre.
 export default function MyData({ styles }: { styles: any }) {
   const [content, setContent] = useState('');
   const [busy, setBusy] = useState(false);
@@ -19,18 +19,20 @@ export default function MyData({ styles }: { styles: any }) {
       setNote('Impossible de préparer le fichier. Écris à sankarejoins28@gmail.com.');
       return;
     }
-    setContent(JSON.stringify(data, null, 2));
+    const text = JSON.stringify(data, null, 2);
+    setContent(text);
+    await save(text);
   }
 
-  async function save() {
+  async function save(text: string) {
     const web: any = globalThis;
-    const file = new web.File([content], FILE_NAME, { type: 'application/json' });
+    const file = new web.File([text], FILE_NAME, { type: 'application/json' });
     if (web.navigator?.canShare?.({ files: [file] })) {
       try {
         await web.navigator.share({ files: [file] });
         return;
       } catch (error: any) {
-        if (error?.name === 'AbortError') return;
+        if (error?.name === 'AbortError' || error?.name === 'NotAllowedError') return;
       }
     }
     const url = web.URL.createObjectURL(file);
@@ -45,12 +47,12 @@ export default function MyData({ styles }: { styles: any }) {
 
   return (
     <View>
-      <TouchableOpacity style={styles.secondaryButton} disabled={busy} onPress={content ? save : prepare}>
+      <TouchableOpacity style={styles.secondaryButton} disabled={busy} onPress={content ? () => save(content) : prepare}>
         <Text style={styles.secondaryButtonText}>
           {busy ? 'Préparation…' : content ? '💾 Enregistrer mon fichier' : '📥 Télécharger mes données'}
         </Text>
       </TouchableOpacity>
-      {content ? <Text style={styles.muted}>Ton fichier est prêt. Appuie sur « Enregistrer mon fichier », puis choisis « Enregistrer dans Fichiers ». Il contient des informations personnelles : garde-le pour toi.</Text> : null}
+      {content ? <Text style={styles.muted}>Dans le menu, choisis « Enregistrer dans Fichiers ». Si le menu ne s’est pas ouvert, appuie sur « Enregistrer mon fichier ». Il contient des informations personnelles : garde-le pour toi.</Text> : null}
       {note ? <Text style={styles.message}>{note}</Text> : null}
     </View>
   );
