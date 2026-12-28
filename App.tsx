@@ -2262,18 +2262,18 @@ if (tab === 'Accueil') {
             key={event.id}
             onPress={() => leaveChat(event.id)}
             accessibilityLabel={`Voir l’activité ${event.title}`}
-            style={[styles.eventCard, { flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 10 }]}
+            style={[styles.eventCard, { flexDirection: 'row', alignItems: 'center', padding: 14, marginBottom: 10, borderWidth: 2, borderColor: '#7657E8' }]}
           >
-            <Text style={{ fontSize: 30, marginRight: 12 }}>{(CREATE_STYLES[event.category] || CREATE_STYLES.Autre).emoji}</Text>
+            <Text style={{ fontSize: 36, marginRight: 12 }}>{(CREATE_STYLES[event.category] || CREATE_STYLES.Autre).emoji}</Text>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: '#211A3D', fontSize: 18, fontWeight: '900' }} numberOfLines={1}>{event.title}</Text>
-              <Text style={{ color: '#3D3857', fontSize: 15, marginTop: 2 }}>
+              <Text style={{ color: '#211A3D', fontSize: 23, fontWeight: '900' }} numberOfLines={2}>{event.title}</Text>
+              <Text style={{ color: '#211A3D', fontSize: 18, fontWeight: '700', marginTop: 4 }}>
                 🗓️ {new Date(event.starts_at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
               </Text>
               {event.place_name ? (
-                <Text style={{ color: '#3D3857', fontSize: 15, marginTop: 2 }} numberOfLines={1}>📍 {event.place_name}</Text>
+                <Text style={{ color: '#211A3D', fontSize: 17, marginTop: 4 }} numberOfLines={2}>📍 {event.place_name}</Text>
               ) : null}
-              <Text style={{ color: '#5B3DD1', fontSize: 15, fontWeight: '800', marginTop: 2 }}>
+              <Text style={{ color: '#4C28A0', fontSize: 18, fontWeight: '900', marginTop: 6 }}>
                 {event.creator_id === userId ? `⭐ Tu organises · ${left > 0 ? `${left} ${left > 1 ? 'places restantes' : 'place restante'}` : 'complet'}` : memberships.includes(event.id) ? '✓ Tu participes' : left <= 0 ? 'COMPLET' : event.closed ? '🔒 Inscriptions closes' : `${left} ${left > 1 ? 'places restantes' : 'place restante'}`}
               </Text>
             </View>
@@ -3055,36 +3055,26 @@ const longitude =
       APERÇU DE TON ACTIVITÉ
     </Text>
 
-    <Text style={{
-      color: '#211A3D',
-      fontSize: 22,
-      fontWeight: '700',
-      marginBottom: 10,
-    }}>
+    <Text style={{ color: '#211A3D', fontSize: 28, fontWeight: '900', marginBottom: 12 }}>
       {title || 'Titre de ton activité'}
     </Text>
 
-    <Text style={{ color: '#2F2950', marginBottom: 8 }}>
-      Catégorie : {category}
-    </Text>
+    <View style={{ backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#BEB6E0', paddingHorizontal: 12, marginBottom: 12 }}>
+      {([
+        [(CREATE_STYLES[category] || CREATE_STYLES.Autre).emoji, category],
+        ['🗓️', date ? new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Non renseignée'],
+        ['🕒', time ? `${time}${endTime ? ` – ${endTime}` : ''}` : 'Non renseignée'],
+        ['📍', [place.trim(), (placeCity || profileCity).trim()].filter((part, i, all) => part && all.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === i).join(', ') || 'Non renseigné'],
+        ['👥', maxParticipants ? `${maxParticipants} participants maximum` : 'Non renseigné'],
+      ] as string[][]).map(([emoji, value], index) => (
+        <View key={emoji} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderTopColor: '#E6E2F5' }}>
+          <Text style={{ fontSize: 22, width: 36 }}>{emoji}</Text>
+          <Text style={{ flex: 1, color: '#211A3D', fontSize: 19, fontWeight: '700' }}>{value}</Text>
+        </View>
+      ))}
+    </View>
 
-    <Text style={{ color: '#2F2950', marginBottom: 8 }}>
-      Date : {date ? new Date(date + 'T12:00:00').toLocaleDateString('fr-FR') : 'Non renseignée'}
-    </Text>
-
-    <Text style={{ color: '#2F2950', marginBottom: 8 }}>
-      Heure : {time ? `${time}${endTime ? ` – ${endTime}` : ''}` : 'Non renseignée'}
-    </Text>
-
-    <Text style={{ color: '#2F2950', marginBottom: 8 }}>
-      Lieu : {[place.trim(), (placeCity || profileCity).trim()].filter((part, i, all) => part && all.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === i).join(', ') || 'Non renseigné'}
-    </Text>
-
-    <Text style={{ color: '#2F2950', marginBottom: 8 }}>
-      Participants : {maxParticipants || 'Non renseigné'}
-    </Text>
-
-    <Text style={{ color: '#211A3D', marginTop: 8, marginBottom: 18 }}>
+    <Text style={{ color: '#211A3D', fontSize: 19, lineHeight: 26, marginBottom: 14 }}>
       {description || 'Aucune description'}
     </Text>
 
