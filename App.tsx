@@ -27,6 +27,7 @@ import EditEvent from './src/EditEvent';
 import PhotoScreen from './src/PhotoScreen';
 import MyChats from './src/MyChats';
 import MyData from './src/MyData';
+import DeleteMine from './src/DeleteMine';
 import Accounts from './src/Accounts';
 import Organizer from './src/Organizer';
 import ActivitySafety from './src/ActivitySafety';
@@ -3550,6 +3551,10 @@ const longitude =
                 <Text style={{ color: '#514C6B', fontSize: 13, marginTop: 2, alignSelf: 'flex-end' }}>
                   {new Date(item.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                 </Text>
+
+                {item.sender_id === userId ? (
+                  <DeleteMine messageId={item.id} onDeleted={() => setChatMessages((current) => current.filter((m) => m.id !== item.id))} />
+                ) : null}
 
               </View>
 
