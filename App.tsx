@@ -1794,6 +1794,16 @@ if (
   
 
 // Titre et séparation d'une partie de « Découvrir » ; rien si la partie est vide.
+// Descend jusqu'à la liste des prochaines activités de l'accueil.
+function scrollToUpcoming() {
+  const web: any = globalThis;
+  const target = web.document?.getElementById('prochaines');
+  const page: any = (pageRef.current as any)?.getScrollableNode?.();
+  if (!target || !page) return;
+  const top = page.scrollTop + target.getBoundingClientRect().top - page.getBoundingClientRect().top;
+  page.scrollTo({ top, behavior: 'smooth' });
+}
+
 // Descend tout seul jusqu'aux sorties après le choix d'une ville. Faux s'il n'y en a aucune à montrer.
 function scrollToOutings() {
   return new Promise<boolean>((resolve) => setTimeout(() => {
@@ -2239,6 +2249,19 @@ if (tab === 'Accueil') {
         </View>
       ) : null}
 
+      {/* Visible sans faire défiler : mène à la liste des activités plus bas. */}
+      {upcomingEvents.length ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={scrollToUpcoming}
+          style={[styles.primaryButton, { marginTop: 0, marginBottom: 10, paddingVertical: 11 }]}
+        >
+          <Text style={styles.primaryButtonText}>
+            📅 {upcomingEvents.length} {upcomingEvents.length > 1 ? 'activités à venir' : 'activité à venir'} ↓
+          </Text>
+        </TouchableOpacity>
+      ) : null}
+
       <View
         style={{
           borderRadius: 22,
@@ -2370,7 +2393,7 @@ if (tab === 'Accueil') {
         </Text>
       </TouchableOpacity>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View nativeID="prochaines" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={styles.sectionTitle}>
           Les prochaines activités
         </Text>
