@@ -2303,7 +2303,8 @@ if (tab === 'Accueil') {
               }}
             >
               <View style={{
-                backgroundColor: item.color,
+                // Même bande sombre pour toutes les catégories : plus sobre.
+                backgroundColor: 'rgba(33,26,61,0.65)',
                 paddingVertical: 6,
                 paddingHorizontal: 12,
               }}>
@@ -2321,11 +2322,11 @@ if (tab === 'Accueil') {
       </View>
 
       {/* Conseil, sous les catégories : le symbole à gauche, le titre puis le conseil. */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#4C28A0', borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#EFECFC', borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 8 }}>
         <Text style={{ fontSize: 34, marginRight: 12 }}>📵</Text>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900' }}>Profite du moment</Text>
-          <Text style={{ color: '#FFFFFF', fontSize: 15, lineHeight: 20, marginTop: 2 }}>
+          <Text style={{ color: '#4C28A0', fontSize: 18, fontWeight: '900' }}>Profite du moment</Text>
+          <Text style={{ color: '#2F2950', fontSize: 15, lineHeight: 20, marginTop: 2 }}>
             Garde ton téléphone dans la poche, seulement pour les urgences.
           </Text>
         </View>
