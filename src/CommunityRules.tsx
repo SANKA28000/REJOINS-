@@ -14,6 +14,7 @@ const RULES: [string, string][] = [
   ['🚫', 'Aucun contenu sexuel, violent ou illégal.'],
   ['🕊️', 'Pas de racisme, de politique ni de propos qui sèment la haine.'],
   ['📅', 'Si tu ne peux plus venir, désinscris-toi. Si tu organises et annules, préviens les participants.'],
+  ['⚖️', 'Menaces, harcèlement, appel à la haine ou à la violence, atteintes aux mineurs, usurpation d’identité et arnaques sont punis par la loi. REJOINS peut suspendre le compte et signaler les faits aux autorités.'],
   ['🚩', 'Signale ou bloque un membre qui ne respecte pas ces règles. Son compte peut être suspendu.'],
 ];
 
