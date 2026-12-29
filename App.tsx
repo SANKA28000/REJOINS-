@@ -2286,6 +2286,8 @@ if (tab === 'Accueil') {
               setNearbyEnabled(false);
               setSelectedCategory('Toutes');
               setTab('Découvrir');
+              // Descend directement jusqu'aux activités des membres.
+              setTimeout(() => (globalThis as any).document?.getElementById('membres')?.scrollIntoView({ block: 'start' }), 400);
             }}
           >
             <Text style={{ color: '#4C28A0', fontWeight: '900' }}>
@@ -2608,7 +2610,7 @@ if (tab === 'Accueil') {
       return new RegExp(`(^|[^a-zà-ÿ])${word}${ending}`).test(text.toLowerCase());
     });
   })
-  .map(renderEvent))}
+  .map(renderEvent), 'membres')}
 
 {renderSection(area === '' ? '🇫🇷 Sorties en France' : area ? `🗺️ Sorties à ${area}` : '🗺️ Sorties près de chez toi', 'Proposées par DATAtourisme, sans inscription sur REJOINS.', '#D9772B', !Array.isArray(externalEvents) ? [] : externalEvents
     .filter((event) => {
