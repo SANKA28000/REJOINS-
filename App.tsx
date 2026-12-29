@@ -602,6 +602,8 @@ const userId = session?.user?.id;
 
 // Nouveau membre pas encore validé par un modérateur.
 const [approval, setApproval] = useState<{ userId: string; refused: boolean } | null>(null);
+// Accueil : affiche toutes les prochaines activités au lieu des 3 premières.
+const [showAllHome, setShowAllHome] = useState(false);
 
 // Requête séparée : en cas d'erreur, personne n'est bloqué.
 async function checkApproval() {
@@ -2313,7 +2315,7 @@ if (tab === 'Accueil') {
       </Text>
 
       {/* Résumé court : la fiche complète s'ouvre dans « Découvrir ». */}
-      {upcomingEvents.slice(0, 3).map((event) => {
+      {(showAllHome ? upcomingEvents : upcomingEvents.slice(0, 3)).map((event) => {
         const left = (event.max_participants || 16) - (participantCounts[event.id] || 0);
         return (
           <TouchableOpacity
@@ -2339,6 +2341,13 @@ if (tab === 'Accueil') {
           </TouchableOpacity>
         );
       })}
+      {upcomingEvents.length > 3 ? (
+        <TouchableOpacity style={styles.secondaryButton} onPress={() => setShowAllHome(!showAllHome)}>
+          <Text style={styles.secondaryButtonText}>
+            {showAllHome ? 'Réduire ▲' : upcomingEvents.length === 4 ? 'Voir 1 autre activité ▼' : `Voir les ${upcomingEvents.length - 3} autres activités ▼`}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 }
