@@ -361,6 +361,10 @@ const [participantProfiles, setParticipantProfiles] = useState<Record<string, an
 const [busy, setBusy] = useState(false);
 const [message, setMessage] = useState('');
   const pageRef = React.useRef<ScrollView>(null);
+  // Actualisation : bouton ou geste « glisser vers le bas » en haut de page.
+  const scrollY = React.useRef(0);
+  const pullStart = React.useRef<{ x: number; y: number } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   useEffect(() => {
     pageRef.current?.scrollTo({ y: 0, animated: false });
   }, [tab]);
@@ -1126,6 +1130,15 @@ async function openDirectChat(member: DirectMember) {
       console.log('PROFILS PAR ACTIVITÉ :', byEvent);
       }
     setBusy(false);
+  }
+  async function refreshPage() {
+    if (refreshing) return;
+    setRefreshing(true);
+    await Promise.all([
+      loadEvents(),
+      tab === 'Découvrir' ? loadExternalEvents(area ?? profileCity) : null,
+    ]);
+    setRefreshing(false);
   }
   async function loadExternalEvents(city: string) {
   const { data, error } = await supabase.functions.invoke('get-events', {
@@ -2310,9 +2323,14 @@ if (tab === 'Accueil') {
         </Text>
       </TouchableOpacity>
 
-      <Text style={styles.sectionTitle}>
-        Les prochaines activités
-      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text style={styles.sectionTitle}>
+          Les prochaines activités
+        </Text>
+        <TouchableOpacity style={{ paddingVertical: 8, paddingHorizontal: 4 }} onPress={refreshPage} disabled={refreshing}>
+          <Text style={{ color: '#5B3DD1', fontWeight: '800', fontSize: 16 }}>{refreshing ? '🔄 …' : '🔄 Actualiser'}</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Résumé court : la fiche complète s'ouvre dans « Découvrir ». */}
       {(showAllHome ? upcomingEvents : upcomingEvents.slice(0, 3)).map((event) => {
@@ -3858,7 +3876,21 @@ return (
 
       contentContainerStyle={styles.contentInner}
 
+      scrollEventThrottle={16}
+      onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
+      onTouchStart={(e: any) => {
+        const touch = e.nativeEvent.touches?.[0] || e.nativeEvent;
+        pullStart.current = scrollY.current <= 0 ? { x: touch.pageX, y: touch.pageY } : null;
+      }}
+      onTouchEnd={(e: any) => {
+        const start = pullStart.current;
+        const touch = e.nativeEvent.changedTouches?.[0] || e.nativeEvent;
+        pullStart.current = null;
+        if (!start || (tab !== 'Accueil' && tab !== 'Découvrir') || scrollY.current > 0) return;
+        if (touch.pageY - start.y > 110 && Math.abs(touch.pageX - start.x) < 80) refreshPage();
+      }}
     >
+      {refreshing ? <Text style={styles.message}>🔄 Actualisation…</Text> : null}
 
       {message ? <Text style={styles.message}>{message}</Text> : null}
 
