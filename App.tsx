@@ -2230,7 +2230,7 @@ if (tab === 'Accueil') {
           source={{
             uri: 'https://images.unsplash.com/photo-1758272133786-ee98adcc6837?w=1200',
           }}
-          style={{ width: '100%', height: 100 }}
+          style={{ width: '100%', height: 118 }}
           resizeMode="cover"
         />
         <View style={{
