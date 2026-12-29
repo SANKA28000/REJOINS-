@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import InstallHint from './InstallHint';
 import PrivacyPolicy from './PrivacyPolicy';
 
 const SEEN = 'rejoins-presentation-vue';
@@ -72,6 +73,7 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
 
         {signup}
         {login}
+        <InstallHint />
 
         <Text style={title}>Comment ça marche ?</Text>
         {STEPS.map(([emoji, name, text]) => (

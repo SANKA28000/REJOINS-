@@ -44,6 +44,7 @@ import { blurBackground } from './src/blurBackground';
 import CommunityRules, { RulesList } from './src/CommunityRules';
 import { KEYBOARD } from './src/keyboard';
 import useReads from './src/useReads';
+import InstallHint, { needsInstall } from './src/InstallHint';
 import Welcome, { markWelcomeSeen, welcomeSeen } from './src/Welcome';
 import { sportImage } from './src/sportImage';
 function urlBase64ToUint8Array(base64String: string) {
@@ -1438,7 +1439,9 @@ async function openDirectChat(member: DirectMember) {
         typeof Notification === 'undefined' ||
         typeof PushManager === 'undefined'
       ) {
-        setMessage('Les notifications ne sont pas disponibles sur cet appareil.');
+        setMessage(needsInstall()
+          ? 'Sur iPhone, ajoute d’abord REJOINS à l’écran d’accueil : bouton Partager, puis « Sur l’écran d’accueil ». Ouvre ensuite la nouvelle icône.'
+          : 'Les notifications ne sont pas disponibles sur cet appareil.');
         return;
       }
 
@@ -1833,7 +1836,8 @@ function renderSection(title: string, text: string, color: string, items: any[],
   if (!items.length) return null;
   return (
     <View nativeID={anchor}>
-      <View style={{ borderTopWidth: 3, borderTopColor: color, borderRadius: 2, paddingTop: 14, marginTop: 14, marginBottom: 14 }}>
+      {/* Bandeau épais et teinté : on voit où commence chaque partie. */}
+      <View style={{ borderTopWidth: 10, borderTopColor: color, borderRadius: 14, backgroundColor: `${color}22`, padding: 14, marginTop: 30, marginBottom: 14 }}>
         <Text style={{ color: '#211A3D', fontSize: 20, fontWeight: '900' }}>{title}</Text>
         <Text style={{ color: '#3D3857', fontSize: 15, marginTop: 4 }}>{text}</Text>
       </View>
@@ -1954,7 +1958,7 @@ function renderEvent(event: EventItem) {
     },
   ]}
 >
-  {count >= maximum ? 'COMPLET' : `${maximum - count} places restantes`}
+  {count >= maximum ? 'COMPLET' : maximum - count > 1 ? `${maximum - count} places restantes` : '1 place restante'}
 </Text>
 
         </View>
@@ -2089,6 +2093,8 @@ function renderEvent(event: EventItem) {
 </TouchableOpacity>
 )}
 
+        {/* La discussion est réservée aux participants. */}
+        {joined || event.creator_id === userId ? (
         <TouchableOpacity
 
           style={{ backgroundColor: '#7657E8', borderRadius: 999, paddingVertical: 11, alignItems: 'center', marginTop: 6 }}
@@ -2104,6 +2110,11 @@ function renderEvent(event: EventItem) {
           </Text>
 
         </TouchableOpacity>
+        ) : (
+          <Text style={{ color: '#4C28A0', backgroundColor: '#EFECFC', borderRadius: 14, padding: 12, marginTop: 6, fontSize: 15, fontWeight: '800', textAlign: 'center' }}>
+            💬 Rejoins l’activité pour accéder à sa discussion.
+          </Text>
+        )}
 
         {userId && event.creator_id !== userId ? (
           <ActivitySafety styles={styles} userId={userId} event={event} onRemoved={loadEvents} />
@@ -2238,6 +2249,8 @@ if (tab === 'Accueil') {
           ))}
         </View>
       ) : null}
+
+      <InstallHint />
 
       <View
         style={{
