@@ -127,6 +127,12 @@ const PHOTO_BY_CATEGORY: Record<string, string> = {
   Football: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1000',
   Sport: '/sport-neutre.jpg',
   Padel: '/sport-padel.jpg',
+  PingPong: '/sport-pingpong.jpg',
+  Tennis: '/sport-tennis.jpg',
+  Basket: '/sport-basket.jpg',
+  Petanque: '/sport-petanque.jpg',
+  Velo: '/sport-velo.jpg',
+  Natation: '/sport-natation.jpg',
   Musculation: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000',
   Randonnée: 'https://images.unsplash.com/photo-1551632811-561732d1e306?w=1000',
   Sortie: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1000',
@@ -1778,6 +1784,18 @@ function renderEvent(event: EventItem) {
     ? PHOTO_BY_CATEGORY.Senegal
     : /cuisine|repas|restaurant|dîner|déjeuner/.test(eventText)
     ? PHOTO_BY_CATEGORY.Repas
+    : /ping.?pong|tennis de table/.test(eventText)
+    ? PHOTO_BY_CATEGORY.PingPong
+    : /tennis/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Tennis
+    : /basket(?!s)|basketball/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Basket
+    : /p[ée]tanque|boulodrome/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Petanque
+    : /(^|[^a-zà-ÿ])(v[ée]los?|vtt|cyclisme)($|[^a-zà-ÿ])/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Velo
+    : /natation|piscine|nager|baignade/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Natation
     : /p[aà]dd?el|raquette/.test(eventText)
     ? PHOTO_BY_CATEGORY.Padel
     : /muscu|fitness|salle de sport|crossfit/.test(eventText)
