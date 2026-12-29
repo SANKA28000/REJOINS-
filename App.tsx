@@ -1794,16 +1794,6 @@ if (
   
 
 // Titre et séparation d'une partie de « Découvrir » ; rien si la partie est vide.
-// Descend jusqu'à la liste des prochaines activités de l'accueil.
-function scrollToUpcoming() {
-  const web: any = globalThis;
-  const target = web.document?.getElementById('prochaines');
-  const page: any = (pageRef.current as any)?.getScrollableNode?.();
-  if (!target || !page) return;
-  const top = page.scrollTop + target.getBoundingClientRect().top - page.getBoundingClientRect().top;
-  page.scrollTo({ top, behavior: 'smooth' });
-}
-
 // Descend tout seul jusqu'aux sorties après le choix d'une ville. Faux s'il n'y en a aucune à montrer.
 function scrollToOutings() {
   return new Promise<boolean>((resolve) => setTimeout(() => {
@@ -2290,11 +2280,16 @@ if (tab === 'Accueil') {
               borderRadius: 999,
               alignItems: 'center',
             }}
-            // Mène à la liste plus bas, pour qu'on sache qu'elle existe sans faire défiler.
-            onPress={() => (upcomingEvents.length ? scrollToUpcoming() : setTab('Découvrir'))}
+            // Ouvre « Découvrir » sans filtre, pour voir toutes les activités.
+            onPress={() => {
+              setSearchQuery('');
+              setNearbyEnabled(false);
+              setSelectedCategory('Toutes');
+              setTab('Découvrir');
+            }}
           >
             <Text style={{ color: '#4C28A0', fontWeight: '900' }}>
-              {upcomingEvents.length > 1 ? `Voir les ${upcomingEvents.length} activités à venir ↓` : upcomingEvents.length ? 'Voir l’activité à venir ↓' : 'Découvrir les activités →'}
+              {upcomingEvents.length > 1 ? `Voir les ${upcomingEvents.length} activités à venir →` : upcomingEvents.length ? 'Voir l’activité à venir →' : 'Découvrir les activités →'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -2381,7 +2376,7 @@ if (tab === 'Accueil') {
         </Text>
       </TouchableOpacity>
 
-      <View nativeID="prochaines" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={styles.sectionTitle}>
           Les prochaines activités
         </Text>
