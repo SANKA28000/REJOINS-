@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from './lib/supabaseClient';
 
-type Chat = { id: string; title: string; kind: string; when: string; color: string; last: string; date: string };
+type Chat = { done: boolean; id: string; title: string; kind: string; when: string; color: string; last: string; date: string };
 type Props = { styles: any; userId: string; blockedIds: string[]; onOpen: (conversationId: string) => void };
 
 // Toutes les discussions qui contiennent des messages, la plus récente en premier.
@@ -37,6 +37,7 @@ async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> 
       let kind = '🔒 Message privé';
       let when = '';
       let color = '#7657E8';
+      let done = false;
       if (conversation.event_id) {
         const event = (events.data || []).find((e: any) => e.id === conversation.event_id);
         title = `👥 ${event?.title || 'Discussion d’activité'}`;
@@ -47,7 +48,8 @@ async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> 
           // Sans heure de fin, une activité compte comme finie trois heures après son début.
           const end = event.ends_at ? Date.parse(event.ends_at) : start + 3 * 60 * 60 * 1000;
           const state = Date.now() > end ? '⚫ Terminée' : Date.now() >= start ? '🟠 En cours' : '🟢 À venir';
-          if (Date.now() <= end) color = '#16A34A';
+          done = Date.now() > end;
+          if (!done) color = '#16A34A';
           when = `🗓️ ${new Date(start).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${state}`;
         }
       } else {
@@ -59,6 +61,7 @@ async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> 
       return {
         id: conversation.id,
         title,
+        done,
         kind,
         when,
         color,
@@ -74,6 +77,10 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
   const [chats, setChats] = useState<Chat[] | null>(null);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
+  const [all, setAll] = useState(false);
+  const [old, setOld] = useState(false);
+  const current = (chats || []).filter((chat) => !chat.done);
+  const finished = (chats || []).filter((chat) => chat.done);
 
   async function toggle() {
     if (open) {
@@ -90,15 +97,8 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
     }
   }
 
-  return (
-    <View style={{ marginBottom: 12 }}>
-      <TouchableOpacity style={styles.secondaryButton} onPress={toggle}>
-        <Text style={styles.secondaryButtonText}>{open ? '✕ Fermer mes discussions' : '💬 Mes discussions'}</Text>
-      </TouchableOpacity>
-      {open && note ? <Text style={styles.muted}>{note}</Text> : null}
-      {open && !note && chats?.length === 0 ? <Text style={styles.muted}>Aucune discussion pour le moment.</Text> : null}
-      {open && !note
-        ? (chats || []).map((chat) => (
+  function renderChat(chat: Chat) {
+    return (
             <TouchableOpacity key={chat.id} onPress={() => onOpen(chat.id)} style={[styles.eventCard, { padding: 12, marginBottom: 8, borderLeftWidth: 6, borderLeftColor: chat.color }]}>
               <Text style={{ color: '#514C6B', fontSize: 13, fontWeight: '700', marginBottom: 2 }}>{chat.kind}</Text>
               <Text style={{ color: '#211A3D', fontWeight: '800', fontSize: 17 }}>{chat.title}</Text>
@@ -108,7 +108,33 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
                 Dernier message : {new Date(chat.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
               </Text>
             </TouchableOpacity>
-          ))
+    );
+  }
+
+  return (
+    <View style={{ marginBottom: 12 }}>
+      <TouchableOpacity style={styles.secondaryButton} onPress={toggle}>
+        <Text style={styles.secondaryButtonText}>{open ? '✕ Fermer mes discussions' : '💬 Mes discussions'}</Text>
+      </TouchableOpacity>
+      {open && note ? <Text style={styles.muted}>{note}</Text> : null}
+      {open && !note && chats?.length === 0 ? <Text style={styles.muted}>Aucune discussion pour le moment.</Text> : null}
+      {open && !note
+        ? (
+          <View>
+            {(all ? current : current.slice(0, 5)).map(renderChat)}
+            {current.length > 5 ? (
+              <TouchableOpacity style={styles.secondaryButton} onPress={() => setAll(!all)}>
+                <Text style={styles.secondaryButtonText}>{all ? 'Réduire' : `Voir les ${current.length - 5} autres`}</Text>
+              </TouchableOpacity>
+            ) : null}
+            {finished.length ? (
+              <TouchableOpacity style={styles.secondaryButton} onPress={() => setOld(!old)}>
+                <Text style={styles.secondaryButtonText}>⚫ Activités terminées ({finished.length}) {old ? '▲' : '▼'}</Text>
+              </TouchableOpacity>
+            ) : null}
+            {old ? finished.map(renderChat) : null}
+          </View>
+        )
         : null}
     </View>
   );

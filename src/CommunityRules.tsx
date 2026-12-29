@@ -12,6 +12,7 @@ const RULES: [string, string][] = [
   ['🙋', 'Sois toi-même : ton vrai prénom et une photo qui t’appartient, pas de faux profil.'],
   ['💶', 'Ne demande jamais d’argent et ne fais pas de publicité ou de vente.'],
   ['🚫', 'Aucun contenu sexuel, violent ou illégal.'],
+  ['🕊️', 'Pas de racisme, de politique ni de propos qui sèment la haine.'],
   ['📅', 'Si tu ne peux plus venir, désinscris-toi. Si tu organises et annules, préviens les participants.'],
   ['🚩', 'Signale ou bloque un membre qui ne respecte pas ces règles. Son compte peut être suspendu.'],
 ];

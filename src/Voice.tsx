@@ -153,6 +153,7 @@ export function VoiceRecorder({ styles, conversationId, canSend, onSent }: Props
           </Text>
         </TouchableOpacity>
       )}
+      {clip || recording ? <Text style={styles.muted}>Pense aux personnes sourdes ou malentendantes : écris aussi ton message.</Text> : null}
       {note ? <Text style={styles.message}>{note}</Text> : null}
     </View>
   );

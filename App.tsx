@@ -43,6 +43,7 @@ import { locateFace } from './src/faceCheck';
 import { blurBackground } from './src/blurBackground';
 import CommunityRules, { RulesList } from './src/CommunityRules';
 import { KEYBOARD } from './src/keyboard';
+import useReads from './src/useReads';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -124,7 +125,9 @@ type EventItem = {
 
 const PHOTO_BY_CATEGORY: Record<string, string> = {
   Football: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1000',
-  Sport: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000',
+  Sport: '/sport-neutre.jpg',
+  Padel: '/sport-padel.jpg',
+  Musculation: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000',
   Randonnée: 'https://images.unsplash.com/photo-1551632811-561732d1e306?w=1000',
   Sortie: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1000',
   Culture: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1000',
@@ -778,7 +781,9 @@ async function deliverChatMessage() {
     .single();
 
   if (error || !insertedMessage) {
-    setMessage('Impossible d’envoyer le message.');
+    setMessage(error?.message?.includes('MESSAGE_INTERDIT')
+      ? 'Message refusé : les propos haineux, racistes et la politique sont interdits sur REJOINS.'
+      : 'Impossible d’envoyer le message.');
     await loadChatRequest(chatConversationId);
     return;
   }
@@ -906,6 +911,8 @@ useEffect(() => {
   window.history.replaceState(null, '', window.location.pathname);
 }, [userId, notificationConversationId]);
 
+// Accusés de lecture de la discussion ouverte.
+const readBy = useReads(selectedChat ? chatConversationId : null, userId, chatMessages);
 const unread = useUnread(userId, chatConversationId, blockedIds);
 
 async function openConversationFromNotification(conversationId: string) {
@@ -1771,7 +1778,11 @@ function renderEvent(event: EventItem) {
     ? PHOTO_BY_CATEGORY.Senegal
     : /cuisine|repas|restaurant|dîner|déjeuner/.test(eventText)
     ? PHOTO_BY_CATEGORY.Repas
-    : /randonnée|randonnee|marche|marche à pied|course|jogging/.test(eventText)
+    : /p[aà]dd?el|raquette/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Padel
+    : /muscu|fitness|salle de sport|crossfit/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Musculation
+    : /randonnée|randonnee|marche|marche à pied|course|jogging|footing|running/.test(eventText)
     ? PHOTO_BY_CATEGORY.Randonnée
     : /football|foot|soccer|futsal|five|match/.test(eventText)
     ? PHOTO_BY_CATEGORY.Football
@@ -3079,6 +3090,11 @@ const longitude =
     setMessage('');
     setNumberMissing(toFill.length > 0);
     setShowPreview(toFill.length === 0);
+    if (toFill.length === 0) {
+      setTimeout(() => {
+        (globalThis as any).document?.getElementById('apercu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }
   }}
   disabled={busy}
 >
@@ -3088,7 +3104,7 @@ const longitude =
 </TouchableOpacity>
         
 {showPreview && (
-  <View style={{
+  <View nativeID="apercu" style={{
     backgroundColor: '#F3F1FB',
     borderRadius: 18,
     padding: 18,
@@ -3757,6 +3773,7 @@ const longitude =
 
                 <Text style={{ color: '#514C6B', fontSize: 13, marginTop: 2, alignSelf: 'flex-end' }}>
                   {new Date(item.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                  {item.sender_id === userId && readBy ? readBy(item.created_at, selectedChat.startsWith('direct:')) : ''}
                 </Text>
 
                 {item.sender_id === userId ? (

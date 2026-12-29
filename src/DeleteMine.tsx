@@ -18,7 +18,9 @@ export default function MessageActions({ messageId, body, canEdit, onEdited, onD
   const [note, setNote] = useState('');
 
   const explain = (error: { message: string }) =>
-    setNote(error.message.includes('MESSAGE_SIGNALE')
+    setNote(error.message.includes('MESSAGE_INTERDIT')
+      ? 'Refusé : propos haineux, racistes ou politiques interdits.'
+      : error.message.includes('MESSAGE_SIGNALE')
       ? 'Message signalé : il ne peut plus être changé.'
       : 'Impossible pour le moment. Réessaie.');
 
