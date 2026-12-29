@@ -129,7 +129,7 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
 
     if (saveError || !data?.length) {
       setError(saveError?.message.includes('ACTIVITE_INTERDITE')
-        ? 'Activité refusée : elle contient un sujet interdit sur REJOINS (mineurs, sexe, drogue, armes, argent…).'
+        ? 'Activité refusée : elle contient un sujet interdit sur REJOINS (violence, haine, politique, mineurs, sexe, drogue, armes, argent…).'
         : 'Impossible d’enregistrer. Réessaie.');
       setSaving(false);
       return;
