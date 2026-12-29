@@ -1686,6 +1686,24 @@ if (
               </Text>
             ))}
           </View>
+          {/* Présentation courte, lue avant de créer un compte. */}
+          <View style={{ alignSelf: 'stretch', backgroundColor: '#EFECFC', borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, marginTop: 12 }}>
+            <Text style={{ color: '#4C28A0', fontSize: 18, fontWeight: '900', textAlign: 'center' }}>C’est quoi REJOINS ?</Text>
+            <Text style={{ color: '#2F2950', fontSize: 16, lineHeight: 22, textAlign: 'center', marginTop: 4, marginBottom: 4 }}>
+              Une application pour se rencontrer pour de vrai, autour d’activités près de chez toi.
+            </Text>
+            {[
+              ['🔎', 'Découvre les activités proposées'],
+              ['🙋', 'Rejoins-en une ou propose la tienne'],
+              ['🤝', 'Retrouvez-vous et profitez du moment'],
+              ['🔞', 'Compte réservé aux 18 ans et plus'],
+            ].map(([emoji, text]) => (
+              <View key={emoji} style={{ flexDirection: 'row', marginTop: 6 }}>
+                <Text style={{ fontSize: 17, width: 30 }}>{emoji}</Text>
+                <Text style={{ flex: 1, color: '#2F2950', fontSize: 16 }}>{text}</Text>
+              </View>
+            ))}
+          </View>
           <Text style={[styles.heading, styles.authHeading]}>
             {isSignup ? 'Créer un compte' : 'Bienvenue !'}
           </Text>
