@@ -143,6 +143,43 @@ const PHOTO_BY_CATEGORY: Record<string, string> = {
   Autre: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=1000',
 };
 
+// Image d'une activité, choisie d'après son titre et sa description.
+function photoFor(event: EventItem): string {
+  const eventText = `${event.title} ${event.description || ''}`.toLowerCase();
+
+  return (
+  /sénégal|senegal|thiéboudienne|thieboudienne/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Senegal
+    : /cuisine|repas|restaurant|dîner|déjeuner/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Repas
+    : /ping.?pong|tennis de table/.test(eventText)
+    ? PHOTO_BY_CATEGORY.PingPong
+    : /tennis/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Tennis
+    : /basket(?!s)|basketball/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Basket
+    : /p[ée]tanque|boulodrome/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Petanque
+    : /(^|[^a-zà-ÿ])(v[ée]los?|vtt|cyclisme)($|[^a-zà-ÿ])/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Velo
+    : /natation|piscine|nager|baignade/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Natation
+    : /p[aà]dd?el|raquette/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Padel
+    : /muscu|fitness|salle de sport|crossfit/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Musculation
+    : /randonnée|randonnee|marche|marche à pied|course|jogging|footing|running/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Randonnée
+    : /football|foot|soccer|futsal|five|match/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Football
+    : /musique|concert|danse|soirée musicale|chant|karaoké/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Musique
+    : /exposition|musée|culture|africaine|africain/.test(eventText)
+    ? PHOTO_BY_CATEGORY.Culture
+    : PHOTO_BY_CATEGORY[event.category] || PHOTO_BY_CATEGORY.Autre
+  );
+}
+
 // Choisit la photo d'illustration d'une activité DATAtourisme (début de mot, pour que « art » ne trouve pas « Chartres »).
 function externalKind(title: string, description: string) {
   const rules: [string, string, RegExp][] = [
@@ -1792,38 +1829,7 @@ function renderEvent(event: EventItem) {
 
   const full = count >= maximum && !joined;
 
-  const eventText = `${event.title} ${event.description || ''}`.toLowerCase();
-
-  const photo =
-  /sénégal|senegal|thiéboudienne|thieboudienne/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Senegal
-    : /cuisine|repas|restaurant|dîner|déjeuner/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Repas
-    : /ping.?pong|tennis de table/.test(eventText)
-    ? PHOTO_BY_CATEGORY.PingPong
-    : /tennis/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Tennis
-    : /basket(?!s)|basketball/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Basket
-    : /p[ée]tanque|boulodrome/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Petanque
-    : /(^|[^a-zà-ÿ])(v[ée]los?|vtt|cyclisme)($|[^a-zà-ÿ])/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Velo
-    : /natation|piscine|nager|baignade/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Natation
-    : /p[aà]dd?el|raquette/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Padel
-    : /muscu|fitness|salle de sport|crossfit/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Musculation
-    : /randonnée|randonnee|marche|marche à pied|course|jogging|footing|running/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Randonnée
-    : /football|foot|soccer|futsal|five|match/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Football
-    : /musique|concert|danse|soirée musicale|chant|karaoké/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Musique
-    : /exposition|musée|culture|africaine|africain/.test(eventText)
-    ? PHOTO_BY_CATEGORY.Culture
-    : PHOTO_BY_CATEGORY[event.category] || PHOTO_BY_CATEGORY.Autre;
+  const photo = photoFor(event);
 
   return (
 
@@ -2358,7 +2364,11 @@ if (tab === 'Accueil') {
               accessibilityLabel={`Voir l’activité ${event.title}`}
               style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#7657E8', borderRadius: 14, paddingVertical: 8, paddingHorizontal: 10, marginBottom: 6 }}
             >
-              <Text style={{ fontSize: 24, marginRight: 10 }}>{(CREATE_STYLES[event.category] || CREATE_STYLES.Autre).emoji}</Text>
+              <Image
+                source={{ uri: photoFor(event).replace('w=1000', 'w=200') }}
+                style={{ width: 58, height: 58, borderRadius: 10, marginRight: 10 }}
+                resizeMode="cover"
+              />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: '#211A3D', fontSize: 18, fontWeight: '900' }} numberOfLines={1}>{event.title}</Text>
                 <Text style={{ color: '#211A3D', fontSize: 15 }} numberOfLines={1}>
