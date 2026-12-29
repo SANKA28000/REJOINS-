@@ -2345,7 +2345,7 @@ if (tab === 'Accueil') {
           ? 'Demain'
           : start.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
         const places = left > 0 ? `${left} ${left > 1 ? 'places' : 'place'}` : 'Complet';
-        const status = event.creator_id === userId ? `⭐ ${places}` : memberships.includes(event.id) ? '✓ Inscrit' : event.closed && left > 0 ? '🔒 Clos' : places;
+        const status = event.creator_id === userId ? `⭐ ${places}` : memberships.includes(event.id) ? `✓ Inscrit\n${places}` : event.closed && left > 0 ? '🔒 Clos' : places;
         // Seule la ville est affichée ; l'adresse complète est dans la fiche.
         const town = event.place_name ? event.place_name.split(',').pop()?.trim() : '';
         return (
@@ -2365,7 +2365,7 @@ if (tab === 'Accueil') {
                   {start.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{town ? ` · ${town}` : ''}
                 </Text>
               </View>
-              <Text style={{ color: '#4C28A0', fontSize: 15, fontWeight: '900', marginLeft: 8 }}>{status}</Text>
+              <Text style={{ color: '#4C28A0', fontSize: 15, fontWeight: '900', marginLeft: 8, textAlign: 'right' }}>{status}</Text>
               <Text style={{ color: '#5B3DD1', fontSize: 22, marginLeft: 8 }}>›</Text>
             </TouchableOpacity>
           </View>
