@@ -2223,19 +2223,19 @@ if (tab === 'Accueil') {
         style={{
           borderRadius: 22,
           overflow: 'hidden',
-          marginBottom: 14,
+          marginBottom: 8,
         }}
       >
         <Image
           source={{
             uri: 'https://images.unsplash.com/photo-1758272133786-ee98adcc6837?w=1200',
           }}
-          style={{ width: '100%', height: 118 }}
+          style={{ width: '100%', height: 148 }}
           resizeMode="cover"
         />
         <View style={{
           backgroundColor: '#4C28A0',
-          paddingVertical: 12,
+          paddingVertical: 8,
           paddingHorizontal: 16,
         }}>
           <Text style={{
@@ -2249,12 +2249,12 @@ if (tab === 'Accueil') {
             color: '#FFFFFF',
             fontSize: 17,
             marginTop: 4,
-            marginBottom: 10,
+            marginBottom: 6,
           }}>
             Toutes les rencontres, toutes les générations, toutes les cultures.
           </Text>
           {/* Encadré à part : le symbole à gauche, le titre puis le conseil. */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 14, padding: 12, marginBottom: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 8 }}>
             <Text style={{ fontSize: 34, marginRight: 12 }}>📵</Text>
             <View style={{ flex: 1 }}>
               <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900' }}>Profite du moment</Text>
@@ -2266,7 +2266,7 @@ if (tab === 'Accueil') {
           <TouchableOpacity
             style={{
               backgroundColor: '#FFFFFF',
-              padding: 10,
+              padding: 8,
               borderRadius: 999,
               alignItems: 'center',
             }}
