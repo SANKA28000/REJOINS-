@@ -1,25 +1,35 @@
--- REJOINS : alerte Supabase « rls_disabled_in_public » sur la table spatial_ref_sys.
--- Cette table appartient à l'extension PostGIS (cartographie) et ne contient aucune donnée des membres.
--- On retire PostGIS seulement si rien ne l'utilise ; sinon tout s'arrête sans rien changer.
+-- Retire PostGIS et l'ancienne fonction inutilisée « disponible près de moi »
+-- (alerte Supabase rls_disabled_in_public sur spatial_ref_sys).
+-- Tout ou rien : au moindre doute, le script s'arrête sans rien changer.
 do $$
-declare utilise text;
+declare
+  genant text;
 begin
-  select string_agg(n.nspname || '.' || p.proname, ', ') into utilise
+  lock table public.availability, public.activities in access exclusive mode;
+  if exists (select 1 from public.availability) or exists (select 1 from public.activities) then
+    raise exception 'RIEN N A CHANGE : les tables contiennent des données';
+  end if;
+
+  select string_agg(n.nspname || '.' || p.proname, ', ') into genant
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname not in ('pg_catalog', 'information_schema', 'extensions', 'topology', 'tiger', 'tiger_data')
+  where n.nspname not in ('pg_catalog', 'information_schema')
+    and p.proname not in ('set_available', 'nearby_available')
     and not exists (select 1 from pg_depend d
                     where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')
-    and p.prosrc ~* '\m(st_[a-z_]+\s*\(|geography|geometry)';
-  if utilise is not null then
-    raise exception 'RIEN N A CHANGE : PostGIS est utilisé par : %', utilise;
+    and (p.prosrc ~* '\m(st_[a-z_]+\s*\(|geography|geometry)'
+         or (p.prosrc ~* '\m(availability|activities)\M' and p.prosrc ~* '\marea\M'));
+  if genant is not null then
+    raise exception 'RIEN N A CHANGE : à vérifier : %', genant;
   end if;
+
+  drop function if exists public.set_available(need_kind, double precision, double precision, integer);
+  drop function if exists public.nearby_available(double precision, double precision, integer);
+  alter table public.availability drop column if exists area;
+  alter table public.activities drop column if exists area;
+  drop extension if exists postgis;
 end $$;
 
--- Sans « cascade » : si une colonne ou une règle en dépend, la suppression est refusée.
-drop extension if exists postgis;
-
 select case when to_regclass('public.spatial_ref_sys') is null
-       then 'PROTEGE' else 'ALERTE TOUJOURS PRESENTE' end as resultat,
-  (select count(*) from pg_class
-    where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and not relrowsecurity) as tables_non_protegees;
+            then 'PROTEGE' else 'ALERTE TOUJOURS PRESENTE' end as resultat,
+       (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) as tables_sans_protection;
