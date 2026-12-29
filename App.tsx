@@ -2249,19 +2249,6 @@ if (tab === 'Accueil') {
         </View>
       ) : null}
 
-      {/* Visible sans faire défiler : mène à la liste des activités plus bas. */}
-      {upcomingEvents.length ? (
-        <TouchableOpacity
-          accessibilityRole="button"
-          onPress={scrollToUpcoming}
-          style={[styles.primaryButton, { marginTop: 0, marginBottom: 10, paddingVertical: 11 }]}
-        >
-          <Text style={styles.primaryButtonText}>
-            📅 {upcomingEvents.length} {upcomingEvents.length > 1 ? 'activités à venir' : 'activité à venir'} ↓
-          </Text>
-        </TouchableOpacity>
-      ) : null}
-
       <View
         style={{
           borderRadius: 22,
@@ -2303,10 +2290,11 @@ if (tab === 'Accueil') {
               borderRadius: 999,
               alignItems: 'center',
             }}
-            onPress={() => setTab('Découvrir')}
+            // Mène à la liste plus bas, pour qu'on sache qu'elle existe sans faire défiler.
+            onPress={() => (upcomingEvents.length ? scrollToUpcoming() : setTab('Découvrir'))}
           >
             <Text style={{ color: '#4C28A0', fontWeight: '900' }}>
-              Découvrir les activités →
+              {upcomingEvents.length > 1 ? `Voir les ${upcomingEvents.length} activités à venir ↓` : upcomingEvents.length ? 'Voir l’activité à venir ↓' : 'Découvrir les activités →'}
             </Text>
           </TouchableOpacity>
         </View>
