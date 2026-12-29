@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from './lib/supabaseClient';
 
-const REASONS = ['Danger pour un mineur', 'Activité illégale', 'Argent demandé ou arnaque', 'Contenu inapproprié'];
+const REASONS = ['Danger pour un mineur', 'Activité illégale', 'Fausse activité', 'Argent demandé ou arnaque', 'Contenu inapproprié'];
 const moderatorChecks: Record<string, PromiseLike<boolean>> = {};
 
 type Props = {
