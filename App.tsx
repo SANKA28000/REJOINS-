@@ -1904,7 +1904,7 @@ function renderEvent(event: EventItem) {
 
         {joined || event.creator_id === userId ? (
           <Text style={{ color: '#4C28A0', fontSize: 16, fontWeight: '800', marginTop: 8 }}>
-            📵 Profite du moment et déconnecte-toi de ton téléphone.
+            📵 Profite du moment : garde ton téléphone dans la poche, seulement pour les urgences.
           </Text>
         ) : null}
 
@@ -2254,7 +2254,7 @@ if (tab === 'Accueil') {
             Toutes les rencontres, toutes les générations, toutes les cultures.
           </Text>
           <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '800', marginBottom: 10 }}>
-            📵 Profite du moment de l’activité et déconnecte-toi de ton téléphone.
+            📵 Profite du moment : garde ton téléphone dans la poche, seulement pour les urgences.
           </Text>
           <TouchableOpacity
             style={{
