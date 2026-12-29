@@ -44,6 +44,7 @@ import { blurBackground } from './src/blurBackground';
 import CommunityRules, { RulesList } from './src/CommunityRules';
 import { KEYBOARD } from './src/keyboard';
 import useReads from './src/useReads';
+import Welcome, { markWelcomeSeen, welcomeSeen } from './src/Welcome';
 import { sportImage } from './src/sportImage';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -420,6 +421,14 @@ const [password, setPassword] = useState('');
 const [name, setName] = useState('');
 const [showPassword, setShowPassword] = useState(false);
 const [isSignup, setIsSignup] = useState(false);
+// Page de présentation : affichée tant que le visiteur n'a pas choisi de continuer.
+const [showWelcome, setShowWelcome] = useState(() => !welcomeSeen());
+function leaveWelcome(signup: boolean) {
+  markWelcomeSeen();
+  setIsSignup(signup);
+  setMessage('');
+  setShowWelcome(false);
+}
 const [profileFirstName, setProfileFirstName] = useState('');
 const [profileLastName, setProfileLastName] = useState('');
 const [profileCity, setProfileCity] = useState('');
@@ -1661,6 +1670,14 @@ if (
   }
 
   if (!session) {
+    if (showWelcome) {
+      return (
+        <SafeAreaView style={styles.container}>
+          <Welcome styles={styles} onSignup={() => leaveWelcome(true)} onLogin={() => leaveWelcome(false)} />
+        </SafeAreaView>
+      );
+    }
+
     return (
       <SafeAreaView style={styles.container}>
         <ScrollView contentContainerStyle={styles.authContainer}>
@@ -1684,24 +1701,6 @@ if (
               <Text key={label} style={[styles.authChip, { backgroundColor: color }]}>
                 {label}
               </Text>
-            ))}
-          </View>
-          {/* Présentation courte, lue avant de créer un compte. */}
-          <View style={{ alignSelf: 'stretch', backgroundColor: '#EFECFC', borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, marginTop: 12 }}>
-            <Text style={{ color: '#4C28A0', fontSize: 18, fontWeight: '900', textAlign: 'center' }}>C’est quoi REJOINS ?</Text>
-            <Text style={{ color: '#2F2950', fontSize: 16, lineHeight: 22, textAlign: 'center', marginTop: 4, marginBottom: 4 }}>
-              Une application pour se rencontrer pour de vrai, autour d’activités près de chez toi.
-            </Text>
-            {[
-              ['🔎', 'Découvre les activités proposées'],
-              ['🙋', 'Rejoins-en une ou propose la tienne'],
-              ['🤝', 'Retrouvez-vous et profitez du moment'],
-              ['🔞', 'Compte réservé aux 18 ans et plus'],
-            ].map(([emoji, text]) => (
-              <View key={emoji} style={{ flexDirection: 'row', marginTop: 6 }}>
-                <Text style={{ fontSize: 17, width: 30 }}>{emoji}</Text>
-                <Text style={{ flex: 1, color: '#2F2950', fontSize: 16 }}>{text}</Text>
-              </View>
             ))}
           </View>
           <Text style={[styles.heading, styles.authHeading]}>
@@ -1783,6 +1782,9 @@ if (
             </Text>
           </TouchableOpacity>
           {!isSignup && <ForgotPassword initialEmail={email} styles={styles} />}
+          <TouchableOpacity onPress={() => setShowWelcome(true)}>
+            <Text style={styles.link}>✨ C’est quoi REJOINS ?</Text>
+          </TouchableOpacity>
           <PrivacyPolicy />
         </ScrollView>
       </SafeAreaView>
