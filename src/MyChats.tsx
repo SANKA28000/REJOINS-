@@ -5,6 +5,8 @@ import { supabase } from './lib/supabaseClient';
 type Chat = { done: boolean; id: string; title: string; kind: string; when: string; color: string; last: string; date: string };
 type Props = { styles: any; userId: string; blockedIds: string[]; onOpen: (conversationId: string) => void };
 
+const PRIVATE = '🔒 Message privé';
+
 // Toutes les discussions qui contiennent des messages, la plus récente en premier.
 async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> {
   const mine = await supabase.from('conversation_members').select('conversation_id').eq('user_id', userId);
@@ -34,7 +36,7 @@ async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> 
       const message = data?.[0];
       if (!message) return null;
       let title: string;
-      let kind = '🔒 Message privé';
+      let kind = PRIVATE;
       let when = '';
       let color = '#7657E8';
       let done = false;
@@ -79,8 +81,27 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
   const [note, setNote] = useState('');
   const [all, setAll] = useState(false);
   const [old, setOld] = useState(false);
-  const current = (chats || []).filter((chat) => !chat.done);
-  const finished = (chats || []).filter((chat) => chat.done);
+  const [view, setView] = useState<'activites' | 'prives'>('activites');
+  // Les discussions d'activités et les messages privés sont rangés séparément.
+  const privates = (chats || []).filter((chat) => chat.kind === PRIVATE);
+  const activities = (chats || []).filter((chat) => chat.kind !== PRIVATE);
+  const shown = view === 'prives' ? privates : activities;
+  const current = shown.filter((chat) => !chat.done);
+  const finished = shown.filter((chat) => chat.done);
+
+  function tabButton(value: 'activites' | 'prives', label: string) {
+    const active = view === value;
+    return (
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityState={{ selected: active }}
+        onPress={() => { setView(value); setAll(false); setOld(false); }}
+        style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 12, borderWidth: 2, borderColor: '#7657E8', backgroundColor: active ? '#7657E8' : '#FFFFFF' }}
+      >
+        <Text style={{ color: active ? '#FFFFFF' : '#4C28A0', fontSize: 16, fontWeight: '900' }}>{label}</Text>
+      </TouchableOpacity>
+    );
+  }
 
   async function toggle() {
     if (open) {
@@ -121,10 +142,17 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
       {open && !note
         ? (
           <View>
+            {chats?.length ? (
+              <View style={{ flexDirection: 'row', gap: 8, marginVertical: 8 }}>
+                {tabButton('activites', `👥 Activités (${activities.length})`)}
+                {tabButton('prives', `🔒 Privés (${privates.length})`)}
+              </View>
+            ) : null}
+            {chats?.length && !shown.length ? <Text style={styles.muted}>Aucune discussion ici pour le moment.</Text> : null}
             {(all ? current : current.slice(0, 5)).map(renderChat)}
             {current.length > 5 ? (
               <TouchableOpacity style={styles.secondaryButton} onPress={() => setAll(!all)}>
-                <Text style={styles.secondaryButtonText}>{all ? 'Réduire' : `Voir les ${current.length - 5} autres`}</Text>
+                <Text style={styles.secondaryButtonText}>{all ? 'Réduire' : current.length === 6 ? 'Voir 1 autre discussion' : `Voir les ${current.length - 5} autres`}</Text>
               </TouchableOpacity>
             ) : null}
             {finished.length ? (

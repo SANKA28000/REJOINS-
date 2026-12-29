@@ -2353,7 +2353,7 @@ if (tab === 'Accueil') {
           : day === new Date(Date.now() + 24 * 60 * 60 * 1000).toDateString()
           ? 'Demain'
           : start.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-        const places = left > 0 ? `${left} ${left > 1 ? 'places' : 'place'}` : 'Complet';
+        const places = left > 0 ? `${left} ${left > 1 ? 'places\nrestantes' : 'place\nrestante'}` : 'Complet';
         const status = event.creator_id === userId ? `⭐ ${places}` : memberships.includes(event.id) ? `✓ Inscrit\n${places}` : event.closed && left > 0 ? '🔒 Clos' : places;
         // Seule la ville est affichée ; l'adresse complète est dans la fiche.
         const town = event.place_name ? event.place_name.split(',').pop()?.trim() : '';
