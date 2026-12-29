@@ -36,7 +36,7 @@ type Props = { styles: any; onSignup: () => void; onLogin: () => void };
 
 // Page de présentation, montrée avant la connexion aux nouveaux visiteurs.
 export default function Welcome({ styles, onSignup, onLogin }: Props) {
-  const title = { color: '#211A3D', fontSize: 22, fontWeight: '900' as const, marginTop: 24, marginBottom: 10 };
+  const title = { color: '#211A3D', fontSize: 22, fontWeight: '900' as const, marginTop: 12, marginBottom: 6 };
   const signup = (
     <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={onSignup}>
       <Text style={styles.primaryButtonText}>Créer mon compte</Text>
@@ -52,7 +52,7 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
     <ScrollView contentContainerStyle={[styles.authContainer, { justifyContent: 'flex-start' }]}>
       <View style={{ width: '100%', maxWidth: 520, alignSelf: 'center' }}>
         <View style={{ alignItems: 'center' }}>
-          <Image source={{ uri: '/icon-512.png' }} style={{ width: 92, height: 92, borderRadius: 22 }} accessibilityLabel="Logo REJOINS" />
+          <Image source={{ uri: '/icon-512.png' }} style={{ width: 72, height: 72, borderRadius: 18 }} accessibilityLabel="Logo REJOINS" />
           <Text style={[styles.logo, styles.authBrand]}>REJOINS</Text>
           <Text style={[styles.subtitle, styles.authSlogan]}>Il y a du monde dehors.</Text>
         </View>
@@ -60,10 +60,10 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
         <View style={{ borderRadius: 22, overflow: 'hidden', marginTop: 8, marginBottom: 12 }}>
           <Image
             source={{ uri: 'https://images.unsplash.com/photo-1758272133786-ee98adcc6837?w=1200' }}
-            style={{ width: '100%', height: 190 }}
+            style={{ width: '100%', height: 165 }}
             resizeMode="cover"
           />
-          <View style={{ backgroundColor: '#4C28A0', padding: 16 }}>
+          <View style={{ backgroundColor: '#4C28A0', paddingVertical: 10, paddingHorizontal: 14 }}>
             <Text style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 28, fontWeight: '900', textAlign: 'center' }}>
               Rencontre des gens autour d’activités près de chez toi
             </Text>
@@ -75,31 +75,29 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
 
         <Text style={title}>Comment ça marche ?</Text>
         {STEPS.map(([emoji, name, text]) => (
-          <View key={name} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#D9D4F3', borderRadius: 16, padding: 14, marginBottom: 8 }}>
-            <Text style={{ fontSize: 32, marginRight: 14 }}>{emoji}</Text>
+          <View key={name} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#D9D4F3', borderRadius: 16, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 6 }}>
+            <Text style={{ fontSize: 26, marginRight: 12 }}>{emoji}</Text>
             <View style={{ flex: 1 }}>
               <Text style={{ color: '#4C28A0', fontSize: 18, fontWeight: '900' }}>{name}</Text>
-              <Text style={{ color: '#2F2950', fontSize: 16, lineHeight: 21, marginTop: 2 }}>{text}</Text>
+              <Text style={{ color: '#2F2950', fontSize: 15, lineHeight: 19 }}>{text}</Text>
             </View>
           </View>
         ))}
 
         <Text style={title}>En confiance</Text>
-        <View style={{ backgroundColor: '#EFECFC', borderRadius: 16, paddingHorizontal: 14, paddingTop: 4, paddingBottom: 12 }}>
+        <View style={{ backgroundColor: '#EFECFC', borderRadius: 16, paddingHorizontal: 14, paddingTop: 2, paddingBottom: 8 }}>
           {TRUST.map(([emoji, text]) => (
-            <View key={emoji} style={{ flexDirection: 'row', marginTop: 9 }}>
+            <View key={emoji} style={{ flexDirection: 'row', marginTop: 5 }}>
               <Text style={{ fontSize: 17, width: 32 }}>{emoji}</Text>
-              <Text style={{ flex: 1, color: '#2F2950', fontSize: 16, lineHeight: 21 }}>{text}</Text>
+              <Text style={{ flex: 1, color: '#2F2950', fontSize: 15, lineHeight: 19 }}>{text}</Text>
             </View>
           ))}
         </View>
 
-        <Text style={{ color: '#4C28A0', fontSize: 17, lineHeight: 23, fontWeight: '800', textAlign: 'center', marginTop: 22, marginBottom: 14 }}>
+        <Text style={{ color: '#4C28A0', fontSize: 17, lineHeight: 23, fontWeight: '800', textAlign: 'center', marginTop: 12, marginBottom: 4 }}>
           📵 Profite du moment : garde ton téléphone dans la poche, seulement pour les urgences.
         </Text>
 
-        {signup}
-        {login}
         <PrivacyPolicy />
       </View>
     </ScrollView>
