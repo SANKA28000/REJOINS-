@@ -606,7 +606,7 @@ const userId = session?.user?.id;
 
 // Nouveau membre pas encore validé par un modérateur.
 const [approval, setApproval] = useState<{ userId: string; refused: boolean } | null>(null);
-// Accueil : affiche toutes les prochaines activités au lieu des 3 premières.
+// Accueil : affiche toutes les prochaines activités au lieu des 6 premières.
 const [showAllHome, setShowAllHome] = useState(false);
 
 // Requête séparée : en cas d'erreur, personne n'est bloqué.
@@ -2333,36 +2333,48 @@ if (tab === 'Accueil') {
       </View>
 
       {/* Résumé court : la fiche complète s'ouvre dans « Découvrir ». */}
-      {(showAllHome ? upcomingEvents : upcomingEvents.slice(0, 3)).map((event) => {
+      {/* Agenda serré : une ligne par activité, regroupées par jour. */}
+      {(showAllHome ? upcomingEvents : upcomingEvents.slice(0, 6)).map((event, index, list) => {
         const left = (event.max_participants || 16) - (participantCounts[event.id] || 0);
+        const start = new Date(event.starts_at);
+        const day = start.toDateString();
+        const firstOfDay = index === 0 || new Date(list[index - 1].starts_at).toDateString() !== day;
+        const dayLabel = day === new Date().toDateString()
+          ? 'Aujourd’hui'
+          : day === new Date(Date.now() + 24 * 60 * 60 * 1000).toDateString()
+          ? 'Demain'
+          : start.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        const places = left > 0 ? `${left} ${left > 1 ? 'places' : 'place'}` : 'Complet';
+        const status = event.creator_id === userId ? `⭐ ${places}` : memberships.includes(event.id) ? '✓ Inscrit' : event.closed && left > 0 ? '🔒 Clos' : places;
+        // Seule la ville est affichée ; l'adresse complète est dans la fiche.
+        const town = event.place_name ? event.place_name.split(',').pop()?.trim() : '';
         return (
-          <TouchableOpacity
-            key={event.id}
-            onPress={() => leaveChat(event.id)}
-            accessibilityLabel={`Voir l’activité ${event.title}`}
-            style={[styles.eventCard, { flexDirection: 'row', alignItems: 'center', padding: 14, marginBottom: 10, borderWidth: 2, borderColor: '#7657E8' }]}
-          >
-            <Text style={{ fontSize: 36, marginRight: 12 }}>{(CREATE_STYLES[event.category] || CREATE_STYLES.Autre).emoji}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: '#211A3D', fontSize: 23, fontWeight: '900' }} numberOfLines={2}>{event.title}</Text>
-              <Text style={{ color: '#211A3D', fontSize: 18, fontWeight: '700', marginTop: 4 }}>
-                🗓️ {new Date(event.starts_at).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-              </Text>
-              {event.place_name ? (
-                <Text style={{ color: '#211A3D', fontSize: 17, marginTop: 4 }} numberOfLines={2}>📍 {event.place_name}</Text>
-              ) : null}
-              <Text style={{ color: '#4C28A0', fontSize: 18, fontWeight: '900', marginTop: 6 }}>
-                {event.creator_id === userId ? `⭐ Tu organises · ${left > 0 ? `${left} ${left > 1 ? 'places restantes' : 'place restante'}` : 'complet'}` : memberships.includes(event.id) ? '✓ Tu participes' : left <= 0 ? 'COMPLET' : event.closed ? '🔒 Inscriptions closes' : `${left} ${left > 1 ? 'places restantes' : 'place restante'}`}
-              </Text>
-            </View>
-            <Text style={{ color: '#5B3DD1', fontSize: 26, marginLeft: 8 }}>›</Text>
-          </TouchableOpacity>
+          <View key={event.id}>
+            {firstOfDay ? (
+              <Text style={{ color: '#4C28A0', fontSize: 16, fontWeight: '900', marginTop: 8, marginBottom: 6, textTransform: 'capitalize' }}>{dayLabel}</Text>
+            ) : null}
+            <TouchableOpacity
+              onPress={() => leaveChat(event.id)}
+              accessibilityLabel={`Voir l’activité ${event.title}`}
+              style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#7657E8', borderRadius: 14, paddingVertical: 8, paddingHorizontal: 10, marginBottom: 6 }}
+            >
+              <Text style={{ fontSize: 24, marginRight: 10 }}>{(CREATE_STYLES[event.category] || CREATE_STYLES.Autre).emoji}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#211A3D', fontSize: 18, fontWeight: '900' }} numberOfLines={1}>{event.title}</Text>
+                <Text style={{ color: '#211A3D', fontSize: 15 }} numberOfLines={1}>
+                  {start.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{town ? ` · ${town}` : ''}
+                </Text>
+              </View>
+              <Text style={{ color: '#4C28A0', fontSize: 15, fontWeight: '900', marginLeft: 8 }}>{status}</Text>
+              <Text style={{ color: '#5B3DD1', fontSize: 22, marginLeft: 8 }}>›</Text>
+            </TouchableOpacity>
+          </View>
         );
       })}
-      {upcomingEvents.length > 3 ? (
+      {upcomingEvents.length > 6 ? (
         <TouchableOpacity style={styles.secondaryButton} onPress={() => setShowAllHome(!showAllHome)}>
           <Text style={styles.secondaryButtonText}>
-            {showAllHome ? 'Réduire ▲' : upcomingEvents.length === 4 ? 'Voir 1 autre activité ▼' : `Voir les ${upcomingEvents.length - 3} autres activités ▼`}
+            {showAllHome ? 'Réduire ▲' : upcomingEvents.length === 7 ? 'Voir 1 autre activité ▼' : `Voir les ${upcomingEvents.length - 6} autres activités ▼`}
           </Text>
         </TouchableOpacity>
       ) : null}
