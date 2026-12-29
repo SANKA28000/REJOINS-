@@ -163,14 +163,14 @@ function photoFor(event: EventItem): string {
     ? PHOTO_BY_CATEGORY.Petanque
     : /(^|[^a-zà-ÿ])(v[ée]los?|vtt|cyclisme)($|[^a-zà-ÿ])/.test(eventText)
     ? PHOTO_BY_CATEGORY.Velo
+    : sportImage(eventText)
+    ? (sportImage(eventText) as string)
     : /natation|piscine|nager|baignade/.test(eventText)
     ? PHOTO_BY_CATEGORY.Natation
     : /p[aà]dd?el|raquette/.test(eventText)
     ? PHOTO_BY_CATEGORY.Padel
     : /muscu|fitness|salle de sport|crossfit/.test(eventText)
     ? PHOTO_BY_CATEGORY.Musculation
-    : sportImage(eventText)
-    ? (sportImage(eventText) as string)
     : /randonnée|randonnee|marche/.test(eventText)
     ? PHOTO_BY_CATEGORY.Randonnée
     : /football|foot|soccer|futsal|five|match/.test(eventText)

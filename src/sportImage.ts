@@ -1,7 +1,31 @@
 // Images des sports qui n'ont pas leur propre photo : un grand symbole sur un fond de couleur.
 // L'image est fabriquée dans l'application, il n'y a aucun fichier à ajouter.
 const SPORTS: [string, string, string][] = [
-  ['footing|jogging|running|marathon|trail|course(?!s)', '🏃', '#E8702A'],
+  // L'ordre compte : les noms les plus précis d'abord (« jet-ski » avant « ski »).
+  ['jet[- ]?ski|ski nautique|wakeboard|kite[- ]?surf|planche [àa] voile|windsurf|bodyboard', '🌊', '#0369A1'],
+  ['water[- ]?polo', '🤽', '#0C7BB3'],
+  ['raquettes? [àa] neige|curling', '🥌', '#5B7C99'],
+  ['luge|bobsleigh', '🛷', '#4A6FA5'],
+  ['baby[- ]?foot', '⚽', '#2F7D4A'],
+  ['course d.orientation|sp[ée]l[ée]o|sp[ée]l[ée]ologie|g[ée]ocaching', '🧭', '#6B5B3E'],
+  ['karting|kart', '🏎️', '#C81E1E'],
+  ['moto|motocross|quad', '🏍️', '#3F3F4A'],
+  ['parachute|parapente|saut en parachute|montgolfi[èe]re|deltaplane', '🪂', '#3A8FD0'],
+  ['trottinette', '🛴', '#0F9D8A'],
+  ['bmx', '🚲', '#7A4E9E'],
+  ['cricket', '🏏', '#557A2B'],
+  ['softball', '⚾', '#2F5D9F'],
+  ['frisbee|ultimate|disc[- ]?golf', '🥏', '#1E9E8A'],
+  ['lutte|sumo', '🤼', '#8E3B8E'],
+  ['halt[ée]rophilie|powerlifting|cross[- ]?training', '🏋️', '#374151'],
+  ['kung[- ]?fu|krav[- ]?maga|capoeira|sambo|self[- ]?d[ée]fense|full[- ]contact', '🥋', '#7C3AED'],
+  ['paintball|airsoft|laser[- ]?game', '🎯', '#4D5B2A'],
+  ['molkky|m[öo]lkky|quilles', '🎳', '#8A5A2B'],
+  ['squash|pelote basque|pelote', '🎾', '#3B6E3B'],
+  ['tyrolienne', '🌳', '#3C7A45'],
+  ['polo', '🐎', '#6B4423'],
+  ['trampoline', '🤸', '#DB2777'],
+  ['athl[ée]tisme|triathlon|d[ée]cathlon|olympiades?', '🏅', '#B7791F'],
   ['badminton', '🏸', '#2E8B57'],
   ['volley|volleyball|volley-ball|beach-volley', '🏐', '#D99A1E'],
   ['handball|hand-ball', '🤾', '#C2410C'],
@@ -32,6 +56,7 @@ const SPORTS: [string, string, string][] = [
   ['hockey', '🏒', '#334E68'],
   ['accrobranche', '🌳', '#3C7A45'],
   ['[ée]checs', '♟️', '#4B4B57'],
+  ['footing|jogging|running|marathon|trail|course(?!s)', '🏃', '#E8702A'],
 ];
 
 // Mot entier uniquement, pour que « ski » ne soit pas trouvé dans un autre mot.
