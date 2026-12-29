@@ -2253,9 +2253,16 @@ if (tab === 'Accueil') {
           }}>
             Toutes les rencontres, toutes les générations, toutes les cultures.
           </Text>
-          <Text style={{ color: '#FFFFFF', fontSize: 17, fontWeight: '800', marginBottom: 10 }}>
-            📵 Profite du moment : garde ton téléphone dans la poche, seulement pour les urgences.
-          </Text>
+          {/* Encadré à part : le symbole à gauche, le titre puis le conseil. */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 14, padding: 12, marginBottom: 12 }}>
+            <Text style={{ fontSize: 34, marginRight: 12 }}>📵</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: '900' }}>Profite du moment</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 15, lineHeight: 20, marginTop: 2 }}>
+                Garde ton téléphone dans la poche, seulement pour les urgences.
+              </Text>
+            </View>
+          </View>
           <TouchableOpacity
             style={{
               backgroundColor: '#FFFFFF',
