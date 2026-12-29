@@ -2174,7 +2174,7 @@ if (tab === 'Accueil') {
       name: 'Sorties',
       emoji: '🎉',
       color: 'rgba(234,88,12,0.82)',
-      photo: 'https://images.unsplash.com/photo-1758272133786-ee98adcc6837?w=700',
+      photo: PHOTO_BY_CATEGORY.Sortie.replace('w=1000', 'w=700'),
     },
     {
       name: 'Sport',
@@ -2230,7 +2230,7 @@ if (tab === 'Accueil') {
           source={{
             uri: 'https://images.unsplash.com/photo-1758272133786-ee98adcc6837?w=1200',
           }}
-          style={{ width: '100%', height: 135 }}
+          style={{ width: '100%', height: 100 }}
           resizeMode="cover"
         />
         <View style={{
