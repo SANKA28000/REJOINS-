@@ -44,6 +44,7 @@ import { blurBackground } from './src/blurBackground';
 import CommunityRules, { RulesList } from './src/CommunityRules';
 import { KEYBOARD } from './src/keyboard';
 import useReads from './src/useReads';
+import { sportImage } from './src/sportImage';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -168,7 +169,9 @@ function photoFor(event: EventItem): string {
     ? PHOTO_BY_CATEGORY.Padel
     : /muscu|fitness|salle de sport|crossfit/.test(eventText)
     ? PHOTO_BY_CATEGORY.Musculation
-    : /randonnée|randonnee|marche|marche à pied|course|jogging|footing|running/.test(eventText)
+    : sportImage(eventText)
+    ? (sportImage(eventText) as string)
+    : /randonnée|randonnee|marche/.test(eventText)
     ? PHOTO_BY_CATEGORY.Randonnée
     : /football|foot|soccer|futsal|five|match/.test(eventText)
     ? PHOTO_BY_CATEGORY.Football
