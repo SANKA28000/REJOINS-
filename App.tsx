@@ -212,6 +212,10 @@ function externalKind(title: string, description: string) {
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])photo/.test(title.toLowerCase())) {
     return { name: 'Culture', photo: '/photographes.jpg' };
   }
+  // Musique classique : classée en Musique, avec le piano.
+  if (/(^|[^a-zà-ÿ])(mozart|beethoven|bach |chopin|vivaldi|piano|violon|orchestre|symphon|philharmon|chorale|choeur|chœur|op[ée]ra($|[^a-zà-ÿ])|r[ée]cital|messe |requiem|musique classique)/.test(title.toLowerCase() + ' ')) {
+    return { name: 'Musique', photo: '/piano-concert.jpg' };
+  }
   // Cinéma : une salle avec ses spectateurs.
   if ((!found || found[0] === 'Culture') && /(^|[^a-zà-ÿ])(cin[ée]ma|cin[ée][- ]|films?($|[^a-zà-ÿ])|projection)/.test(title.toLowerCase() + ' ')) {
     return { name: 'Culture', photo: '/cinema-salle.jpg' };
