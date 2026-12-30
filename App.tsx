@@ -1251,12 +1251,12 @@ async function openDirectChat(member: DirectMember) {
     // Se désinscrire reste possible sans photo.
     if (!alreadyJoined && !(await hasProfilePhoto())) return;
 
-    // Désistement moins de 2 h avant le début (ou pendant) : on le rappelle et on prévient le groupe.
+    // Désistement moins d’1 h avant le début (ou pendant) : on le rappelle et on prévient le groupe.
     const start = Date.parse(event.starts_at);
     const end = event.ends_at ? Date.parse(event.ends_at) : start + 3 * 60 * 60 * 1000;
-    const late = alreadyJoined && Date.now() > start - 2 * 60 * 60 * 1000 && Date.now() < end;
+    const late = alreadyJoined && Date.now() > start - 60 * 60 * 1000 && Date.now() < end;
     if (late && typeof window !== 'undefined' && window.confirm &&
-      !window.confirm('L’activité commence dans moins de 2 heures (ou a déjà commencé). Les autres comptent sur toi. Te désinscrire et les prévenir ?')) {
+      !window.confirm('L’activité commence dans moins d’1 heure (ou a déjà commencé). Les autres comptent sur toi. Te désinscrire et les prévenir ?')) {
       return;
     }
 
