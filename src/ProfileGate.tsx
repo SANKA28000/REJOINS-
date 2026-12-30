@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity } from 'react-native';
 import { supabase } from './lib/supabaseClient';
 import { KEYBOARD } from './keyboard';
+import { ExtraFields, NO_DETAILS, checkDetails, saveDetails } from './ExtraInfo';
 
 export type GateProfile = { first_name: string | null; city: string | null; bio: string | null };
 
@@ -16,25 +17,39 @@ type Props = {
   onSignOut: () => void;
 };
 
-// Prénom, ville et présentation sont obligatoires pour utiliser REJOINS.
+// Prénom, ville, présentation, date de naissance, code postal, pays et sexe sont demandés à l’inscription.
 export default function ProfileGate({ styles, userId, profile, onDone, onSignOut }: Props) {
   const [firstName, setFirstName] = useState(profile.first_name || '');
   const [city, setCity] = useState(profile.city || '');
   const [bio, setBio] = useState(profile.bio || '');
+  const [details, setDetails] = useState(NO_DETAILS);
+  const [gender, setGender] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   async function save() {
     const values = { first_name: firstName.trim(), city: city.trim(), bio: bio.trim() };
     if (!isProfileComplete(values)) {
-      setError('Remplis les trois cases pour continuer.');
+      setError('Remplis le prénom, la ville et la présentation.');
+      return;
+    }
+    const checked = checkDetails(details, gender);
+    if ('error' in checked) {
+      setError(checked.error);
       return;
     }
     setSaving(true);
     setError('');
-    const { error: saveError } = await supabase.from('profiles').update(values).eq('id', userId);
+    // La partie privée d’abord : tant qu’elle manque, cet écran reste affiché.
+    let failed = !(await saveDetails(userId, checked.row));
+    if (!failed) {
+      const { error: saveError } = await supabase.from('profiles')
+        .update({ ...values, birth_year: Number(checked.row.birth_date.slice(0, 4)), gender })
+        .eq('id', userId);
+      failed = !!saveError;
+    }
     setSaving(false);
-    if (saveError) setError('Impossible d’enregistrer. Vérifie ta connexion et réessaie.');
+    if (failed) setError('Impossible d’enregistrer. Vérifie ta connexion et réessaie.');
     else onDone();
   }
 
@@ -47,6 +62,7 @@ export default function ProfileGate({ styles, userId, profile, onDone, onSignOut
         <TextInput style={styles.input} value={firstName} onChangeText={setFirstName} />
         <Text style={styles.capacityText}>Ville</Text>
         <TextInput {...KEYBOARD} style={styles.input} value={city} onChangeText={setCity} />
+        <ExtraFields styles={styles} city={city} details={details} setDetails={setDetails} gender={gender} setGender={setGender} />
         <Text style={styles.capacityText}>Quelques mots sur toi</Text>
         <TextInput {...KEYBOARD} style={styles.input} value={bio} onChangeText={setBio} multiline placeholder="Ce que tu aimes faire…" placeholderTextColor="#85849A" />
         {error ? <Text style={styles.message}>{error}</Text> : null}
