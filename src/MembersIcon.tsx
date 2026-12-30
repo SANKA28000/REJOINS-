@@ -18,11 +18,12 @@ function uri(light: boolean) {
 }
 
 // Même silhouette, seule : pour l'onglet Profil.
-export function ProfileIcon({ size = 24 }: { size?: number }) {
+export function ProfileIcon({ size = 24, light = false }: { size?: number; light?: boolean }) {
+  const color = light ? '#FFFFFF' : '#5B3FD1';
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 10 70 80" width="70" height="80">' +
-    '<circle cx="37" cy="33" r="18" fill="#5B3FD1"/>' +
-    '<path d="M6 83C6 64 19 55 37 55S68 64 68 83Q68 87 63 87H11Q6 87 6 83Z" fill="#5B3FD1"/>' +
+    `<circle cx="37" cy="33" r="18" fill="${color}"/>` +
+    `<path d="M6 83C6 64 19 55 37 55S68 64 68 83Q68 87 63 87H11Q6 87 6 83Z" fill="${color}"/>` +
     '</svg>';
   const source = { uri: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
   return <Image source={source} style={{ width: size * 0.9, height: size }} resizeMode="contain" />;

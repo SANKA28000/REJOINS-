@@ -3,6 +3,7 @@ import { Platform, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { supabase } from './lib/supabaseClient';
 import AddressInput from './AddressInput';
 import AutoInput from './AutoInput';
+import MembersIcon from './MembersIcon';
 import { KEYBOARD } from './keyboard';
 
 type Location = { latitude: number; longitude: number; city: string } | null;
@@ -165,7 +166,10 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
           <PickerInput type="date" value={date} onChange={setDate} />
         </View>
         <View style={half}>
-          <Text style={form.fieldLabel}>👥 Places</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <MembersIcon size={17} />
+            <Text style={form.fieldLabel}>Places</Text>
+          </View>
           <TextInput style={[form.input, { textAlign: 'center', width: '100%' }]} value={max} onChangeText={setMax} keyboardType="number-pad" accessibilityLabel="Nombre maximum de participants" />
         </View>
       </View>

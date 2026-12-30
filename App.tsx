@@ -3158,7 +3158,10 @@ const longitude =
           </View>
 
           <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: numberMissing && !maxParticipants ? '#DC2626' : '#BEB6E0', paddingHorizontal: 12, paddingVertical: 8, marginBottom: 8 }}>
-            <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 2 }}>👥 Combien de participants ?</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 2 }}>
+              <MembersIcon size={18} />
+              <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', flexShrink: 1 }}>Combien de participants ?</Text>
+            </View>
             <Text style={{ color: '#3D3857', fontSize: 15, marginBottom: 6 }}>C’est toi qui choisis le maximum.</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
               <TouchableOpacity
@@ -3266,7 +3269,11 @@ const longitude =
         ['👥', maxParticipants ? `${maxParticipants} participants maximum` : 'Non renseigné'],
       ] as string[][]).map(([emoji, value], index) => (
         <View key={emoji} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderTopWidth: index ? 1 : 0, borderTopColor: '#E6E2F5' }}>
-          <Text style={{ fontSize: 22, width: 36 }}>{emoji}</Text>
+          {emoji === '👥' ? (
+            <View style={{ width: 36 }}><MembersIcon size={21} /></View>
+          ) : (
+            <Text style={{ fontSize: 22, width: 36 }}>{emoji}</Text>
+          )}
           <Text style={{ flex: 1, color: '#211A3D', fontSize: 19, fontWeight: '700' }}>{value}</Text>
         </View>
       ))}
@@ -3477,7 +3484,7 @@ const longitude =
             />
           ) : (
             <View style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: 32 }}>👤</Text>
+              <ProfileIcon size={38} light />
             </View>
           )}
           <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '900', marginTop: 6, textAlign: 'center' }}>
@@ -3501,7 +3508,10 @@ const longitude =
         </View>
 
         <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', paddingHorizontal: 12, paddingTop: 8, marginBottom: 10 }}>
-        <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 6 }}>👤 Qui es-tu ?</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 6 }}>
+          <ProfileIcon size={19} />
+          <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800' }}>Qui es-tu ?</Text>
+        </View>
         <View style={{ flexDirection: 'row' }}>
           <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
             <Text style={form.fieldLabel}>Prénom</Text>
@@ -3762,8 +3772,9 @@ const longitude =
           {other?.avatar_url ? (
             <Image source={{ uri: other.avatar_url }} style={{ width: 48, height: 48, borderRadius: 24, marginRight: 10 }} />
           ) : null}
+          {other ? null : <View style={{ marginRight: 8 }}><MembersIcon size={24} /></View>}
           <Text style={[styles.heading, { marginBottom: 0, flexShrink: 1 }]} numberOfLines={2}>
-            {other ? selectedChatTitle.trim() || 'Discussion' : `👥 ${currentEvent?.title || selectedChatTitle.trim() || 'Discussion'}`}
+            {other ? selectedChatTitle.trim() || 'Discussion' : `${currentEvent?.title || selectedChatTitle.trim() || 'Discussion'}`}
           </Text>
           {other ? <Text style={[styles.muted, { marginLeft: 8 }]}>›</Text> : null}
         </TouchableOpacity>

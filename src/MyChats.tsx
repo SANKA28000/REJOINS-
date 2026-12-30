@@ -70,7 +70,7 @@ async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> 
       let done = false;
       if (conversation.event_id) {
         const event = (events.data || []).find((e: any) => e.id === conversation.event_id);
-        title = `👥 ${event?.title || 'Discussion d’activité'}`;
+        title = event?.title || 'Discussion d’activité';
         kind = 'Discussion d’une activité';
         if (event?.starts_at) {
           const start = Date.parse(event.starts_at);
@@ -149,7 +149,10 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
     return (
             <TouchableOpacity key={chat.id} onPress={() => onOpen(chat.id)} style={[styles.eventCard, { padding: 12, marginBottom: 8, borderLeftWidth: 9, borderLeftColor: chat.color }]}>
               <Text style={{ color: '#514C6B', fontSize: 13, fontWeight: '700', marginBottom: 2 }}>{chat.kind}</Text>
-              <Text style={{ color: '#211A3D', fontWeight: '800', fontSize: 17 }}>{chat.title}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                {chat.kind === PRIVATE ? null : <MembersIcon size={17} />}
+                <Text style={{ color: '#211A3D', fontWeight: '800', fontSize: 17, flexShrink: 1 }}>{chat.title}</Text>
+              </View>
               {chat.when ? <Text style={{ color: '#211A3D', fontSize: 14, marginTop: 2 }}>{chat.when}</Text> : null}
               <Text numberOfLines={1} style={{ color: '#514C6B', fontSize: 15, marginTop: 4 }}>{chat.last}</Text>
               <Text style={{ color: '#514C6B', fontSize: 13, marginTop: 4, textAlign: 'right' }}>
