@@ -187,6 +187,14 @@ function photoFor(event: EventItem): string {
   );
 }
 
+// Recherche souple : tous les mots doivent être présents, dans n'importe quel ordre, avec ou sans accents.
+// « concert » trouve aussi ce qui est classé en Musique.
+function matchesSearch(text: string, query: string, category?: string) {
+  const plain = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const haystack = plain(category === 'Musique' ? `${text} musique concert` : text);
+  return plain(query).split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
+}
+
 // Choisit la photo d'illustration d'une activité DATAtourisme (début de mot, pour que « art » ne trouve pas « Chartres »).
 function externalKind(title: string, description: string) {
   const rules: [string, string, RegExp][] = [
@@ -2666,10 +2674,7 @@ if (tab === 'Accueil') {
       .join(' ')
       .toLowerCase();
 
-    if (
-      searchQuery.trim() &&
-      !text.includes(searchQuery.trim().toLowerCase())
-    ) {
+    if (!matchesSearch(text, searchQuery, event.category)) {
       return false;
     }
 
@@ -2724,10 +2729,7 @@ const city =
 
 const text = (label + ' ' + description + ' ' + city).toLowerCase();
 
-if (
-  searchQuery.trim() &&
-  !text.includes(searchQuery.trim().toLowerCase())
-) {
+if (searchQuery.trim() && !matchesSearch(text, searchQuery, externalKind(label, description).name)) {
   return false;
 }
 
