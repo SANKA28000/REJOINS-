@@ -2329,7 +2329,7 @@ if (tab === 'Accueil') {
               setTimeout(go, 400);
             }}
           >
-            <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>🗺️ Voir les sorties DATAtourisme →</Text>
+            <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>🗺️ Voir les sorties et événements →</Text>
           </TouchableOpacity>
         </View>
       </View>
