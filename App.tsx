@@ -1251,10 +1251,21 @@ async function openDirectChat(member: DirectMember) {
     // Se désinscrire reste possible sans photo.
     if (!alreadyJoined && !(await hasProfilePhoto())) return;
 
+    // Désistement moins de 2 h avant le début (ou pendant) : on le rappelle et on prévient le groupe.
+    const start = Date.parse(event.starts_at);
+    const end = event.ends_at ? Date.parse(event.ends_at) : start + 3 * 60 * 60 * 1000;
+    const late = alreadyJoined && Date.now() > start - 2 * 60 * 60 * 1000 && Date.now() < end;
+    if (late && typeof window !== 'undefined' && window.confirm &&
+      !window.confirm('L’activité commence dans moins de 2 heures (ou a déjà commencé). Les autres comptent sur toi. Te désinscrire et les prévenir ?')) {
+      return;
+    }
+
     setBusy(true);
     setMessage('');
 
     if (alreadyJoined) {
+      // Le message part avant la désinscription : ensuite la discussion n'est plus accessible.
+      const told = late ? await announceEventChange(eventId, '🚪 Je me désinscris à la dernière minute, je ne pourrai pas venir.') : true;
       const { error } = await supabase
         .from('event_members')
         .delete()
@@ -1275,7 +1286,11 @@ async function openDirectChat(member: DirectMember) {
           ...current,
           [eventId]: Math.max(0, (current[eventId] || 0) - 1),
         }));
-        setMessage('Tu as quitté cette activité.');
+        setMessage(late && told
+          ? 'Tu as quitté cette activité. Le groupe est prévenu.'
+          : late
+          ? 'Tu as quitté cette activité. Le message au groupe n’a pas pu partir : préviens l’organisateur.'
+          : 'Tu as quitté cette activité.');
       }
     } else {
       const { error } = await supabase
