@@ -68,6 +68,9 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
             <Text style={{ color: '#FFFFFF', fontSize: 22, lineHeight: 28, fontWeight: '900', textAlign: 'center' }}>
               Rencontre des gens autour d’activités près de chez toi
             </Text>
+            <Text style={{ color: '#FFE08A', fontSize: 18, fontWeight: '900', textAlign: 'center', marginTop: 4 }}>
+              ✨ Profiter de la vie en activité
+            </Text>
           </View>
         </View>
 

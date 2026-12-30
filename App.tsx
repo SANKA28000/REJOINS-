@@ -2347,6 +2347,9 @@ if (tab === 'Accueil') {
           }}>
             Bienvenue sur REJOINS{'\u00a0'}!
           </Text>
+          <Text style={{ color: '#FFE08A', fontSize: 19, fontWeight: '900', marginTop: 2 }}>
+            ✨ Profiter de la vie en activité
+          </Text>
           <Text style={{
             color: '#FFFFFF',
             fontSize: 17,
