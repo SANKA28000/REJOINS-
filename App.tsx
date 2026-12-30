@@ -204,6 +204,10 @@ function externalKind(title: string, description: string) {
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])(conf[ée]rence|lecture|livre|biblioth|m[ée]diath)/.test(title.toLowerCase())) {
     return { name: 'Culture', photo: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1000' };
   }
+  // Visites (hors musées et expositions) : un groupe en balade plutôt que les pinceaux.
+  if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])visite/.test(title.toLowerCase()) && !/mus[ée]e|expo|galerie|atelier/.test(title.toLowerCase())) {
+    return { name: 'Culture', photo: PHOTO_BY_CATEGORY.Sortie };
+  }
   if (found) return { name: found[0], photo: PHOTO_BY_CATEGORY[found[1]] };
   return { name: 'Sorties', photo: PHOTO_BY_CATEGORY.Sortie };
 }
