@@ -223,6 +223,10 @@ function externalKind(title: string, description: string) {
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])photo/.test(title.toLowerCase())) {
     return { name: 'Culture', photo: '/photographes.jpg' };
   }
+  // Pêche : des pêcheurs sur un ponton.
+  if (/(^|[^a-zà-ÿ])p[eê]che(ur|urs)?($|[^a-zà-ÿ])/.test(title.toLowerCase())) {
+    return { name: 'Sorties', photo: '/peche.jpg' };
+  }
   // Musique classique : classée en Musique, avec le piano.
   if (/(^|[^a-zà-ÿ])(mozart|beethoven|bach |chopin|vivaldi|piano|violon|orchestre|symphon|philharmon|chorale|choeur|chœur|op[ée]ra($|[^a-zà-ÿ])|r[ée]cital|messe |requiem|musique classique)/.test(title.toLowerCase() + ' ')) {
     return { name: 'Musique', photo: '/piano-concert.jpg' };
