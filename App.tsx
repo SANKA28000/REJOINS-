@@ -208,6 +208,10 @@ function externalKind(title: string, description: string) {
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])visite/.test(title.toLowerCase()) && !/mus[ée]e|expo|galerie|atelier/.test(title.toLowerCase())) {
     return { name: 'Culture', photo: PHOTO_BY_CATEGORY.Sortie };
   }
+  // Photographie : des photographes en cercle.
+  if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])photo/.test(title.toLowerCase())) {
+    return { name: 'Culture', photo: '/photographes.jpg' };
+  }
   // Spectacles : une scène plutôt que les pinceaux.
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])(spectacle|humour|one[- ]man|cabaret)/.test(title.toLowerCase())) {
     return { name: 'Culture', photo: '/spectacle-scene.jpg' };
