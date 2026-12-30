@@ -6,6 +6,34 @@ type Chat = { done: boolean; id: string; title: string; kind: string; when: stri
 type Props = { styles: any; userId: string; blockedIds: string[]; onOpen: (conversationId: string) => void };
 
 const PRIVATE = '🔒 Message privé';
+const COLORS = ['#7657E8', '#E11D48', '#0284C7', '#16A34A', '#EA580C', '#DB2777', '#0F766E', '#CA8A04', '#7C2D12', '#1E3A8A', '#84CC16', '#111827'];
+
+// Une couleur par discussion, différente des autres et gardée en mémoire sur l'appareil.
+function giveColors(chats: Chat[]) {
+  let saved: Record<string, string> = {};
+  try {
+    saved = JSON.parse(localStorage.getItem('rejoinsChatColors') || '{}') || {};
+  } catch {
+    saved = {};
+  }
+  const used = COLORS.map((color) => chats.filter((chat) => saved[chat.id] === color).length);
+  [...chats]
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .forEach((chat) => {
+      if (!COLORS.includes(saved[chat.id])) {
+        const free = used.indexOf(Math.min(...used));
+        saved[chat.id] = COLORS[free];
+        used[free] += 1;
+      }
+      chat.color = saved[chat.id];
+    });
+  try {
+    localStorage.setItem('rejoinsChatColors', JSON.stringify(saved));
+  } catch {
+    // Sans mémoire disponible, les couleurs sont simplement redistribuées.
+  }
+  return chats;
+}
 
 // Toutes les discussions qui contiennent des messages, la plus récente en premier.
 async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> {
@@ -38,20 +66,17 @@ async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> 
       let title: string;
       let kind = PRIVATE;
       let when = '';
-      let color = '#7657E8';
       let done = false;
       if (conversation.event_id) {
         const event = (events.data || []).find((e: any) => e.id === conversation.event_id);
         title = `👥 ${event?.title || 'Discussion d’activité'}`;
         kind = 'Discussion d’une activité';
-        color = '#6B7280';
         if (event?.starts_at) {
           const start = Date.parse(event.starts_at);
           // Sans heure de fin, une activité compte comme finie trois heures après son début.
           const end = event.ends_at ? Date.parse(event.ends_at) : start + 3 * 60 * 60 * 1000;
           const state = Date.now() > end ? '⚫ Terminée' : Date.now() >= start ? '🟠 En cours' : '🟢 À venir';
           done = Date.now() > end;
-          if (!done) color = '#16A34A';
           when = `🗓️ ${new Date(start).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${state}`;
         }
       } else {
@@ -66,13 +91,13 @@ async function loadChats(userId: string, blockedIds: string[]): Promise<Chat[]> 
         done,
         kind,
         when,
-        color,
+        color: COLORS[0],
         last: `${message.sender_id === userId ? 'Toi : ' : ''}${message.body}`,
         date: message.created_at,
       };
     }),
   );
-  return (chats.filter(Boolean) as Chat[]).sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  return giveColors(chats.filter(Boolean) as Chat[]).sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 }
 
 export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
@@ -120,7 +145,7 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
 
   function renderChat(chat: Chat) {
     return (
-            <TouchableOpacity key={chat.id} onPress={() => onOpen(chat.id)} style={[styles.eventCard, { padding: 12, marginBottom: 8, borderLeftWidth: 6, borderLeftColor: chat.color }]}>
+            <TouchableOpacity key={chat.id} onPress={() => onOpen(chat.id)} style={[styles.eventCard, { padding: 12, marginBottom: 8, borderLeftWidth: 9, borderLeftColor: chat.color }]}>
               <Text style={{ color: '#514C6B', fontSize: 13, fontWeight: '700', marginBottom: 2 }}>{chat.kind}</Text>
               <Text style={{ color: '#211A3D', fontWeight: '800', fontSize: 17 }}>{chat.title}</Text>
               {chat.when ? <Text style={{ color: '#211A3D', fontSize: 14, marginTop: 2 }}>{chat.when}</Text> : null}
