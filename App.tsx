@@ -473,6 +473,24 @@ const [profileLastName, setProfileLastName] = useState('');
 const [profileCity, setProfileCity] = useState('');
 // Endroit des sorties : null = ma ville, '' = toute la France.
 const [area, setArea] = useState<string | null>(null);
+  // Recherche par mot : DATAtourisme est interrogé en entier, pas seulement les sorties déjà chargées.
+  const [searched, setSearched] = useState<{ key: string; events: any[] }>({ key: '', events: [] });
+  const searchWord = searchQuery.trim();
+  const searchKey = `${area ?? profileCity}|${searchWord.toLowerCase()}`;
+  const searchingOutings = tab === 'Découvrir' && searchWord.length >= 3 && searched.key !== searchKey;
+  useEffect(() => {
+    if (!searchingOutings) return;
+    let active = true;
+    const timer = setTimeout(async () => {
+      const { data, error } = await supabase.functions.invoke(`get-events?search=${encodeURIComponent(searchWord)}`, {
+        method: 'POST',
+        body: { city: area ?? profileCity },
+      });
+      if (error) console.error('Erreur recherche DATAtourisme :', error);
+      if (active) setSearched({ key: searchKey, events: data?.objects || [] });
+    }, 600);
+    return () => { active = false; clearTimeout(timer); };
+  }, [searchKey, searchingOutings]);
 const [profileBio, setProfileBio] = useState('');
 const [profileInterests, setProfileInterests] = useState('');
 const [profileDetails, setProfileDetails] = useState(NO_DETAILS);
@@ -2720,6 +2738,8 @@ if (tab === 'Accueil') {
   .map(renderEvent), 'membres')}
 
 {renderSection(area === '' ? '🇫🇷 Sorties en France' : area ? `🗺️ Sorties à ${area}` : '🗺️ Sorties près de chez toi', 'Proposées par DATAtourisme, sans inscription sur REJOINS.', '#D9772B', !Array.isArray(externalEvents) ? [] : externalEvents
+    // Ajoute les sorties trouvées par la recherche, sans doublon.
+    .concat((searched.key === searchKey ? searched.events : []).filter((found: any) => !externalEvents.some((known) => known.uuid === found.uuid)))
     .filter((event) => {
       const label =
         typeof event?.label === 'string'
@@ -2926,7 +2946,7 @@ const longitude =
       </View>
       {searchQuery.trim() && shownResults === 0 ? (
         <Text style={{ color: '#3D3857', fontSize: 17, textAlign: 'center', marginTop: 24, paddingHorizontal: 12 }}>
-          😕 Rien trouvé pour « {searchQuery.trim()} » dans cette zone.{'\n'}Essaie un autre mot ou « Toute la France ».
+          {searchingOutings ? '🔎 Recherche…' : `😕 Rien trouvé pour « ${searchQuery.trim()} » dans cette zone.\nEssaie un autre mot ou « Toute la France ».`}
         </Text>
       ) : null}
 
