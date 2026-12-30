@@ -202,7 +202,7 @@ function externalKind(title: string, description: string) {
   const found = inTitle || (festive ? undefined : rules.find((rule) => rule[2].test(description.toLowerCase() + ' ')));
   // Conférences, lectures et livres : la bibliothèque plutôt que les pinceaux.
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])(conf[ée]rence|lecture|livre|biblioth|m[ée]diath)/.test(title.toLowerCase())) {
-    return { name: 'Culture', photo: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1000' };
+    return { name: 'Culture', photo: '/culture-groupe.jpg' };
   }
   // Visites (hors musées et expositions) : un groupe en balade plutôt que les pinceaux.
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])visite/.test(title.toLowerCase()) && !/mus[ée]e|expo|galerie|atelier/.test(title.toLowerCase())) {
@@ -2256,7 +2256,7 @@ if (tab === 'Accueil') {
       name: 'Culture',
       emoji: '🎭',
       color: 'rgba(37,99,235,0.82)',
-      photo: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=700',
+      photo: '/culture-groupe.jpg',
     },
     {
       name: 'Repas',
