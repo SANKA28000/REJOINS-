@@ -196,10 +196,11 @@ function externalKind(title: string, description: string) {
     ['Sport', 'Sport', /(^|[^a-zà-ÿ])(sport|football|tennis|basket|vélo|course|tournoi|patinoire)/],
     ['Culture', 'Culture', /(^|[^a-zà-ÿ])(expo|musée|théâtre|lecture|livre|photograph|conférence|spectacle|cinéma|visite|art |arts )/],
   ];
-  for (const text of [title.toLowerCase(), description.toLowerCase()]) {
-    const found = rules.find((rule) => rule[2].test(text + ' '));
-    if (found) return { name: found[0], photo: PHOTO_BY_CATEGORY[found[1]] };
-  }
+  // Le titre compte d'abord ; une fête de Noël reste une sortie même si la description parle de repas.
+  const inTitle = rules.find((rule) => rule[2].test(title.toLowerCase() + ' '));
+  const festive = /(^|[^a-zà-ÿ])(no[ëe]l|illumination|f[ée]erie|féérie|carnaval|feu d.artifice)/.test(title.toLowerCase());
+  const found = inTitle || (festive ? undefined : rules.find((rule) => rule[2].test(description.toLowerCase() + ' ')));
+  if (found) return { name: found[0], photo: PHOTO_BY_CATEGORY[found[1]] };
   return { name: 'Sorties', photo: PHOTO_BY_CATEGORY.Sortie };
 }
 
