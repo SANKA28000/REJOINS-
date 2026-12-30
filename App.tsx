@@ -2755,7 +2755,9 @@ if (
         second && second !== 'past' ? second.start : '9999'
       );
     })
-    .map((event, index) => {
+    .map((event, index, list) => {
+      // Une couleur différente d'une sortie à la suivante, pour voir où chacune commence.
+      const tint = ['#7657E8', '#EA580C', '#0284C7', '#16A34A', '#DB2777'][index % 5];
       const label =
         typeof event?.label === 'string'
           ? event.label
@@ -2809,7 +2811,10 @@ const longitude =
       const opened = openedExternal === cardKey;
 
       return (
-        <View key={cardKey} style={styles.eventCard}>
+        <View key={cardKey} style={[styles.eventCard, { borderWidth: 3, borderColor: tint, marginTop: 14, marginBottom: 14 }]}>
+          <View style={{ backgroundColor: tint, paddingVertical: 8, alignItems: 'center' }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '900' }}>Sortie {index + 1} sur {list.length}</Text>
+          </View>
           <Image source={{ uri: kind.photo }} style={{ width: '100%', height: 150 }} resizeMode="cover" />
           <View style={styles.eventBody}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
