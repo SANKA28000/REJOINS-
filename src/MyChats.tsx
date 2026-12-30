@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { supabase } from './lib/supabaseClient';
+import MembersIcon from './MembersIcon';
 
 type Chat = { done: boolean; id: string; title: string; kind: string; when: string; color: string; last: string; date: string };
 type Props = { styles: any; userId: string; blockedIds: string[]; onOpen: (conversationId: string) => void };
@@ -121,8 +122,9 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
         accessibilityRole="button"
         accessibilityState={{ selected: active }}
         onPress={() => { setView(value); setAll(false); setOld(false); }}
-        style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 12, borderWidth: 2, borderColor: '#7657E8', backgroundColor: active ? '#7657E8' : '#FFFFFF' }}
+        style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', gap: 6, alignItems: 'center', paddingVertical: 10, borderRadius: 12, borderWidth: 2, borderColor: '#7657E8', backgroundColor: active ? '#7657E8' : '#FFFFFF' }}
       >
+        {value === 'activites' ? <MembersIcon size={18} light={active} /> : null}
         <Text style={{ color: active ? '#FFFFFF' : '#4C28A0', fontSize: 16, fontWeight: '900' }}>{label}</Text>
       </TouchableOpacity>
     );
@@ -169,7 +171,7 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
           <View>
             {chats?.length ? (
               <View style={{ flexDirection: 'row', gap: 8, marginVertical: 8 }}>
-                {tabButton('activites', `👥 Activités (${activities.length})`)}
+                {tabButton('activites', `Activités (${activities.length})`)}
                 {tabButton('prives', `🔒 Privés (${privates.length})`)}
               </View>
             ) : null}

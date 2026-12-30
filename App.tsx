@@ -47,6 +47,7 @@ import useReads from './src/useReads';
 import InstallHint, { needsInstall } from './src/InstallHint';
 import Welcome, { markWelcomeSeen, welcomeSeen } from './src/Welcome';
 import { sportImage } from './src/sportImage';
+import MembersIcon from './src/MembersIcon';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -1838,7 +1839,10 @@ function renderSection(title: string, text: string, color: string, items: any[],
     <View nativeID={anchor}>
       {/* Bandeau épais et teinté : on voit où commence chaque partie. */}
       <View style={{ borderTopWidth: 10, borderTopColor: color, borderRadius: 14, backgroundColor: `${color}22`, padding: 14, marginTop: 30, marginBottom: 14 }}>
-        <Text style={{ color: '#211A3D', fontSize: 20, fontWeight: '900' }}>{title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {title.startsWith('👥 ') ? <MembersIcon size={22} /> : null}
+          <Text style={{ color: '#211A3D', fontSize: 20, fontWeight: '900', flexShrink: 1 }}>{title.replace('👥 ', '')}</Text>
+        </View>
         <Text style={{ color: '#3D3857', fontSize: 15, marginTop: 4 }}>{text}</Text>
       </View>
       {items}
@@ -2386,9 +2390,10 @@ if (tab === 'Accueil') {
         style={[styles.secondaryButton, { paddingVertical: 10, marginTop: 0, marginBottom: 8 }]}
         onPress={() => setTab('Membres')}
       >
-        <Text style={styles.secondaryButtonText}>
-          👥 Rencontrer les membres
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <MembersIcon size={20} />
+          <Text style={styles.secondaryButtonText}>Rencontrer les membres</Text>
+        </View>
       </TouchableOpacity>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -3299,7 +3304,10 @@ const longitude =
     if (tab === 'Membres') {
   return (
     <View>
-      <Text style={[styles.heading, { marginBottom: 8 }]}>👥 Membres de REJOINS</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        <MembersIcon size={28} />
+        <Text style={[styles.heading, { marginBottom: 0, flexShrink: 1 }]}>Membres de REJOINS</Text>
+      </View>
 
       {membersLoading ? (
         <ActivityIndicator color="#A78BFA" />
@@ -4051,7 +4059,11 @@ return (
 
           ) : (
 
-            <Text style={styles.navIcon}>{TAB_ICONS[item]}</Text>
+            item === 'Membres' ? (
+              <View style={{ minHeight: 26, justifyContent: 'center' }}><MembersIcon size={22} /></View>
+            ) : (
+              <Text style={styles.navIcon}>{TAB_ICONS[item]}</Text>
+            )
 
           )}
 
