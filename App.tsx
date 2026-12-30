@@ -37,7 +37,7 @@ import Accounts from './src/Accounts';
 import Organizer from './src/Organizer';
 import ActivitySafety from './src/ActivitySafety';
 import Attendance from './src/Attendance';
-import { ExtraFields, ExtraLine } from './src/ExtraInfo';
+import { ExtraFields, ExtraLine, NO_DETAILS, checkDetails, loadDetails, saveDetails } from './src/ExtraInfo';
 import { ModerationQueue, PendingScreen } from './src/Approval';
 import ProfileGate, { GateProfile, isProfileComplete } from './src/ProfileGate';
 import { locateFace } from './src/faceCheck';
@@ -475,7 +475,7 @@ const [profileCity, setProfileCity] = useState('');
 const [area, setArea] = useState<string | null>(null);
 const [profileBio, setProfileBio] = useState('');
 const [profileInterests, setProfileInterests] = useState('');
-const [profileBirthYear, setProfileBirthYear] = useState('');
+const [profileDetails, setProfileDetails] = useState(NO_DETAILS);
 const [profileGender, setProfileGender] = useState('');
 const [profileAvatarUrl, setProfileAvatarUrl] = useState('');
 const [editingProfile, setEditingProfile] = useState(false);
@@ -1139,10 +1139,10 @@ async function openDirectChat(member: DirectMember) {
   }
   const { data: extra } = await supabase
     .from('profiles')
-    .select('birth_year, gender')
+    .select('gender')
     .eq('id', userId)
     .maybeSingle();
-  setProfileBirthYear(extra?.birth_year ? String(extra.birth_year) : '');
+  setProfileDetails(await loadDetails(userId));
   setProfileGender(extra?.gender || '');
    await loadExternalEvents(data?.city || '');
   }
@@ -1366,9 +1366,9 @@ async function openDirectChat(member: DirectMember) {
     return;
   }
 
-  const birthYear = profileBirthYear.trim() ? Number(profileBirthYear) : null;
-  if (birthYear !== null && (!Number.isInteger(birthYear) || birthYear < 1900 || new Date().getFullYear() - birthYear < 18)) {
-    setMessage('Vérifie l’année de naissance : il faut avoir au moins 18 ans.');
+  const checked = checkDetails(profileDetails, profileGender);
+  if ('error' in checked) {
+    setMessage(checked.error);
     return;
   }
 
@@ -1396,10 +1396,10 @@ async function openDirectChat(member: DirectMember) {
 
   const { error: extraError } = await supabase
     .from('profiles')
-    .update({ birth_year: birthYear, gender: profileGender || null })
+    .update({ birth_year: Number(checked.row.birth_date.slice(0, 4)), gender: profileGender })
     .eq('id', userId);
-  if (extraError) {
-    setMessage('Profil enregistré, mais pas l’âge ni le sexe. Réessaie.');
+  if (extraError || !(await saveDetails(userId, checked.row))) {
+    setMessage('Profil enregistré, mais pas la date de naissance, le pays, le code postal ou le sexe. Réessaie.');
     return;
   }
 
@@ -3643,7 +3643,7 @@ const longitude =
           onChangeText={setProfileCity}
         />
 
-        <ExtraFields styles={form} year={profileBirthYear} setYear={setProfileBirthYear} gender={profileGender} setGender={setProfileGender} />
+        <ExtraFields styles={form} details={profileDetails} setDetails={setProfileDetails} gender={profileGender} setGender={setProfileGender} />
         </View>
 
         <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: '#6D57C9', paddingHorizontal: 12, paddingTop: 8, marginBottom: 10 }}>
