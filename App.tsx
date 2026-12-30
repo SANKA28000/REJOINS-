@@ -191,7 +191,10 @@ function photoFor(event: EventItem): string {
 // « concert » trouve aussi ce qui est classé en Musique.
 function matchesSearch(text: string, query: string, category?: string) {
   const plain = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const haystack = plain(category === 'Musique' ? `${text} musique concert` : text);
+  let extra = category === 'Musique' ? ' musique concert' : '';
+  // « film » trouve aussi les sorties qui parlent de cinéma ou de ciné.
+  if (/(^|[^a-z])cine(ma)?($|[^a-z])/.test(plain(text))) extra += ' film cinema';
+  const haystack = plain(text + extra);
   return plain(query).split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
 }
 
@@ -1892,8 +1895,11 @@ function leaveChat(activityId?: string) {
   }, 400);
 }
 
+// Nombre de résultats affichés, pour dire clairement quand une recherche ne trouve rien.
+let shownResults = 0;
 function renderSection(title: string, text: string, color: string, items: any[], anchor?: string) {
   if (!items.length) return null;
+  shownResults += items.length;
   return (
     <View nativeID={anchor || (title.includes('Sorties') ? 'sorties' : undefined)}>
       {/* Bandeau épais et teinté : on voit où commence chaque partie. */}
@@ -2915,6 +2921,11 @@ const longitude =
       );
     }), 'sorties')}
       </View>
+      {searchQuery.trim() && shownResults === 0 ? (
+        <Text style={{ color: '#3D3857', fontSize: 17, textAlign: 'center', marginTop: 24, paddingHorizontal: 12 }}>
+          😕 Rien trouvé pour « {searchQuery.trim()} » dans cette zone.{'\n'}Essaie un autre mot ou « Toute la France ».
+        </Text>
+      ) : null}
 
       </View>
     );
