@@ -121,15 +121,20 @@ export default function EditEvent({ event, count, styles, geocode, onSaved }: Pr
       .eq('id', event.id)
       .select('id');
 
+    let failure = saveError?.message || '';
     // Heure de fin enregistrée à part ; une fin « avant » le début veut dire le lendemain.
     if (!saveError && data?.length && endTime) {
       const end = new Date(`${date}T${endTime}`);
       if (end <= startDate) end.setDate(end.getDate() + 1);
-      await supabase.from('events').update({ ends_at: end.toISOString() }).eq('id', event.id);
+      const { error: endError } = await supabase.from('events').update({ ends_at: end.toISOString() }).eq('id', event.id);
+      failure = endError?.message || '';
     }
 
-    if (saveError || !data?.length) {
-      setError(saveError?.message.includes('ACTIVITE_INTERDITE')
+    if (failure || !data?.length) {
+      const wait = failure.match(/ATTENDRE:(\d+)/);
+      setError(wait
+        ? `⏳ Tu viens de modifier cette activité. Réessaie dans ${wait[1]} min.`
+        : failure.includes('ACTIVITE_INTERDITE')
         ? 'Activité refusée : elle contient un sujet interdit sur REJOINS (violence, haine, politique, mineurs, sexe, drogue, armes, argent…).'
         : 'Impossible d’enregistrer. Réessaie.');
       setSaving(false);
