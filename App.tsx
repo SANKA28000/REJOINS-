@@ -47,7 +47,7 @@ import useReads from './src/useReads';
 import InstallHint, { needsInstall } from './src/InstallHint';
 import Welcome, { markWelcomeSeen, welcomeSeen } from './src/Welcome';
 import { sportImage } from './src/sportImage';
-import MembersIcon from './src/MembersIcon';
+import MembersIcon, { ProfileIcon } from './src/MembersIcon';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -4061,6 +4061,8 @@ return (
 
             item === 'Membres' ? (
               <View style={{ minHeight: 26, justifyContent: 'center' }}><MembersIcon size={22} /></View>
+            ) : item === 'Profil' ? (
+              <View style={{ minHeight: 26, justifyContent: 'center' }}><ProfileIcon size={21} /></View>
             ) : (
               <Text style={styles.navIcon}>{TAB_ICONS[item]}</Text>
             )
