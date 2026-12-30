@@ -210,7 +210,7 @@ function externalKind(title: string, description: string) {
   }
   // Spectacles : une scène plutôt que les pinceaux.
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])(spectacle|humour|one[- ]man|cabaret)/.test(title.toLowerCase())) {
-    return { name: 'Culture', photo: '/spectacle.jpg' };
+    return { name: 'Culture', photo: '/spectacle-scene.jpg' };
   }
   if (found) return { name: found[0], photo: PHOTO_BY_CATEGORY[found[1]] };
   return { name: 'Sorties', photo: PHOTO_BY_CATEGORY.Sortie };
