@@ -2439,7 +2439,7 @@ if (tab === 'Accueil') {
           : start.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
         const places = left > 0 ? `${left} ${left > 1 ? 'places\nrestantes' : 'place\nrestante'}` : 'Complet';
         const status = event.creator_id === userId ? `⭐ ${places}` : memberships.includes(event.id) ? `✓ Inscrit\n${places}` : event.closed && left > 0 ? '🔒 Clos' : places;
-        // La ville est à côté de l'heure, l'adresse sur une ligne en dessous (coupée si trop longue).
+        // La ville est à côté de l'heure, l’adresse en dessous, sur deux lignes au plus.
         const town = event.place_name ? event.place_name.split(',').pop()?.trim() : '';
         const address = event.place_name ? event.place_name.split(',').slice(0, -1).join(',').trim() : '';
         return (
@@ -2463,7 +2463,7 @@ if (tab === 'Accueil') {
                   {start.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{town ? ` · ${town}` : ''}
                 </Text>
                 {address ? (
-                  <Text style={{ color: '#514C6B', fontSize: 14 }} numberOfLines={1}>📍 {address}</Text>
+                  <Text style={{ color: '#514C6B', fontSize: 14 }} numberOfLines={2}>📍 {address}</Text>
                 ) : null}
               </View>
               <Text style={{ color: '#4C28A0', fontSize: 15, fontWeight: '900', marginLeft: 8, textAlign: 'right' }}>{status}</Text>
