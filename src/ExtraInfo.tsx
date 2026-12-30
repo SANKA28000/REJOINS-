@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { createElement, useEffect, useRef, useState } from 'react';
+import { Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { supabase } from './lib/supabaseClient';
 
 // Date de naissance, pays et code postal : table privée, lisible seulement par la personne.
@@ -23,6 +23,34 @@ const formatBirth = (value: string) => {
   const n = value.replace(/\D/g, '').slice(0, 8);
   return [n.slice(0, 2), n.slice(2, 4), n.slice(4)].filter(Boolean).join('/');
 };
+
+// Sur le web, la date de naissance se choisit dans le calendrier du téléphone.
+function BirthPicker({ styles, value, onChange }: { styles: any; value: string; onChange: (v: string) => void }) {
+  if (Platform.OS !== 'web') {
+    return <TextInput style={styles.input} value={value} onChangeText={(v) => onChange(formatBirth(v))} keyboardType="number-pad" maxLength={10} placeholder="JJ/MM/AAAA" placeholderTextColor="#85849A" />;
+  }
+  const [d, m, y] = value.split('/');
+  const today = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  return createElement('input', {
+    type: 'date',
+    'aria-label': 'Date de naissance',
+    value: y ? `${y}-${m}-${d}` : '',
+    min: '1900-01-01',
+    max: `${today.getFullYear() - 18}-${two(today.getMonth() + 1)}-${two(today.getDate())}`,
+    onChange: (e: any) => {
+      const [year, month, day] = String(e.target.value).split('-');
+      onChange(day ? `${day}/${month}/${year}` : '');
+    },
+    style: {
+      backgroundColor: '#FFFFFF', color: '#211A3D', border: '2px solid #6D57C9',
+      borderRadius: 13, padding: 8, fontSize: 17, marginBottom: 4,
+      width: '100%', maxWidth: '100%', minWidth: 0, display: 'block', boxSizing: 'border-box',
+      // Sans cela, l'iPhone fait dépasser la case de date.
+      WebkitAppearance: 'none', appearance: 'none', textAlign: 'center', colorScheme: 'light', minHeight: 46,
+    },
+  });
+}
 
 const sameName = (value: string) =>
   value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -107,7 +135,8 @@ export function ExtraFields({ styles, city, details, setDetails, gender, setGend
   return (
     <View>
       <Text style={styles.fieldLabel}>Date de naissance</Text>
-      <TextInput style={styles.input} value={details.birth} onChangeText={(v) => setDetails({ ...details, birth: formatBirth(v) })} keyboardType="number-pad" maxLength={10} placeholder="JJ/MM/AAAA" placeholderTextColor="#85849A" />
+      <BirthPicker styles={styles} value={details.birth} onChange={(birth) => setDetails((current) => ({ ...current, birth }))} />
+      <Text style={{ color: '#5B5678', fontSize: 13, marginBottom: 10 }}>📅 Touche la case pour ouvrir le calendrier.</Text>
       <View style={{ flexDirection: 'row' }}>
         <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
           <Text style={styles.fieldLabel}>Code postal</Text>
