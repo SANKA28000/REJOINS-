@@ -36,6 +36,7 @@ import { VoiceNote, VoiceRecorder, VOICE_BODY } from './src/Voice';
 import Accounts from './src/Accounts';
 import Organizer from './src/Organizer';
 import ActivitySafety from './src/ActivitySafety';
+import Attendance from './src/Attendance';
 import { ExtraFields, ExtraLine } from './src/ExtraInfo';
 import { ModerationQueue, PendingScreen } from './src/Approval';
 import ProfileGate, { GateProfile, isProfileComplete } from './src/ProfileGate';
@@ -675,6 +676,12 @@ async function checkApproval() {
 useEffect(() => {
   checkApproval();
 }, [userId]);
+
+const [reliableIds, setReliableIds] = useState<string[]>([]);
+useEffect(() => {
+  if (!userId || tab !== 'Membres') return;
+  supabase.rpc('reliable_members').then(({ data }) => setReliableIds((data || []).map((row: any) => row.member_id)));
+}, [userId, tab]);
 
 // La photo est obligatoire : on la demande dès la connexion.
 useEffect(() => {
@@ -3388,6 +3395,9 @@ const longitude =
                 <Text style={{ color: '#3D3857', fontSize: 16 }}>
                   📍 {member.city || 'Ville non renseignée'}
                 </Text>
+                {reliableIds.includes(member.member_id) ? (
+                  <Text style={{ color: '#166534', fontSize: 14, fontWeight: '900' }}>🏅 Membre fiable</Text>
+                ) : null}
               </View>
               <View style={{ backgroundColor: '#7657E8', borderRadius: 999, paddingVertical: 10, paddingHorizontal: 14 }}>
                 <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 16 }}>💬 Écrire</Text>
@@ -4041,6 +4051,7 @@ return (
       {message ? <Text style={styles.message}>{message}</Text> : null}
 
       {userId && tab === 'Accueil' ? <ModerationQueue styles={styles} /> : null}
+      {userId && tab === 'Accueil' ? <Attendance styles={styles} /> : null}
       {userId && tab === 'Accueil' && freeSuggestions.length > 0 ? (
         <View style={[styles.eventCard, { padding: 16 }]}>
           <Text style={[styles.heading, { fontSize: 20 }]}>🙋 Il reste de la place</Text>
