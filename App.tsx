@@ -200,6 +200,10 @@ function externalKind(title: string, description: string) {
   const inTitle = rules.find((rule) => rule[2].test(title.toLowerCase() + ' '));
   const festive = /(^|[^a-zà-ÿ])(no[ëe]l|illumination|f[ée]erie|féérie|carnaval|feu d.artifice)/.test(title.toLowerCase());
   const found = inTitle || (festive ? undefined : rules.find((rule) => rule[2].test(description.toLowerCase() + ' ')));
+  // Conférences, lectures et livres : la bibliothèque plutôt que les pinceaux.
+  if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])(conf[ée]rence|lecture|livre|biblioth|m[ée]diath)/.test(title.toLowerCase())) {
+    return { name: 'Culture', photo: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1000' };
+  }
   if (found) return { name: found[0], photo: PHOTO_BY_CATEGORY[found[1]] };
   return { name: 'Sorties', photo: PHOTO_BY_CATEGORY.Sortie };
 }
