@@ -1,4 +1,4 @@
--- 15 minutes d'attente entre deux modifications d'une activité.
+-- 5 minutes d'attente entre deux modifications d'une activité.
 alter table public.events add column if not exists edited_at timestamptz;
 
 create or replace function public.limit_event_edits()
@@ -21,8 +21,8 @@ begin
     if old.edited_at > now() - interval '30 seconds' then return new; end if;
   end if;
 
-  if old.edited_at > now() - interval '15 minutes' then
-    left_min := ceil(extract(epoch from (old.edited_at + interval '15 minutes' - now())) / 60);
+  if old.edited_at > now() - interval '5 minutes' then
+    left_min := ceil(extract(epoch from (old.edited_at + interval '5 minutes' - now())) / 60);
     raise exception 'ATTENDRE:%', left_min;
   end if;
   new.edited_at := now();
