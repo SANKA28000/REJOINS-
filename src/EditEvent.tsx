@@ -44,7 +44,7 @@ function PickerInput({ type, value, onChange }: { type: 'date' | 'time'; value: 
     value,
     onChange: (e: any) => onChange(e.target.value),
     style: {
-      backgroundColor: '#FFFFFF', color: '#211A3D', border: '1px solid #BEB6E0',
+      backgroundColor: '#FFFFFF', color: '#211A3D', border: '2px solid #6D57C9',
       borderRadius: 13, padding: 8, fontSize: 17, marginBottom: 8,
       width: '100%', maxWidth: '100%', minWidth: 0, display: 'block', boxSizing: 'border-box',
       // Sans cela, l'iPhone fait dépasser les cases de date et d'heure.

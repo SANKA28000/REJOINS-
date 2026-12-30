@@ -3153,7 +3153,7 @@ const longitude =
   </View>
 ) : null}
   
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', paddingHorizontal: 12, paddingTop: 8, marginBottom: 8 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: '#6D57C9', paddingHorizontal: 12, paddingTop: 8, marginBottom: 8 }}>
             <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 6 }}>📍 Où ?</Text>
             <AddressInput
               value={place}
@@ -3177,7 +3177,7 @@ const longitude =
             />
           </View>
 
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: numberMissing && !maxParticipants ? '#DC2626' : '#BEB6E0', paddingHorizontal: 12, paddingVertical: 8, marginBottom: 8 }}>
+          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: numberMissing && !maxParticipants ? '#DC2626' : '#6D57C9', paddingHorizontal: 12, paddingVertical: 8, marginBottom: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 2 }}>
               <MembersIcon size={18} />
               <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', flexShrink: 1 }}>Combien de participants ?</Text>
@@ -3220,7 +3220,7 @@ const longitude =
               marginBottom: 8,
               borderRadius: 16,
               borderWidth: 2,
-              borderColor: accessible ? '#2563EB' : '#E6E2F5',
+              borderColor: accessible ? '#2563EB' : '#6D57C9',
               backgroundColor: '#FFFFFF',
             }}
             onPress={() => setAccessible(!accessible)}
@@ -3280,7 +3280,7 @@ const longitude =
       {title || 'Titre de ton activité'}
     </Text>
 
-    <View style={{ backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 1, borderColor: '#BEB6E0', paddingHorizontal: 12, marginBottom: 12 }}>
+    <View style={{ backgroundColor: '#FFFFFF', borderRadius: 14, borderWidth: 2, borderColor: '#6D57C9', paddingHorizontal: 12, marginBottom: 12 }}>
       {([
         [(CREATE_STYLES[category] || CREATE_STYLES.Autre).emoji, category],
         ['🗓️', date ? new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Non renseignée'],
@@ -3527,7 +3527,7 @@ const longitude =
           </Text>
         </View>
 
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', paddingHorizontal: 12, paddingTop: 8, marginBottom: 10 }}>
+        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: '#6D57C9', paddingHorizontal: 12, paddingTop: 8, marginBottom: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 6 }}>
           <ProfileIcon size={19} />
           <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800' }}>Qui es-tu ?</Text>
@@ -3564,7 +3564,7 @@ const longitude =
         <ExtraFields styles={form} year={profileBirthYear} setYear={setProfileBirthYear} gender={profileGender} setGender={setProfileGender} />
         </View>
 
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#BEB6E0', paddingHorizontal: 12, paddingTop: 8, marginBottom: 10 }}>
+        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: '#6D57C9', paddingHorizontal: 12, paddingTop: 8, marginBottom: 10 }}>
         <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 6 }}>✨ À propos de toi</Text>
         <Text style={form.fieldLabel}>Présentation</Text>
         <AutoInput
@@ -4263,8 +4263,8 @@ const styles = StyleSheet.create({
   },
   input: {
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#BEB6E0',
+    borderWidth: 2,
+    borderColor: '#6D57C9',
     borderRadius: 13,
     padding: 15,
     fontSize: 17,
@@ -4335,8 +4335,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     marginBottom: 18,
-    borderWidth: 1,
-    borderColor: '#BEB6E0',
+    borderWidth: 2,
+    borderColor: '#6D57C9',
     overflow: 'hidden',
   },
   eventPhoto: {
@@ -4447,8 +4447,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#BEB6E0',
+    borderWidth: 2,
+    borderColor: '#6D57C9',
     borderRadius: 26,
     marginHorizontal: 10,
     marginBottom: 10,
