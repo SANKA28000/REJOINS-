@@ -1836,7 +1836,7 @@ function leaveChat(activityId?: string) {
 function renderSection(title: string, text: string, color: string, items: any[], anchor?: string) {
   if (!items.length) return null;
   return (
-    <View nativeID={anchor}>
+    <View nativeID={anchor || (title.includes('Sorties') ? 'sorties' : undefined)}>
       {/* Bandeau épais et teinté : on voit où commence chaque partie. */}
       <View style={{ borderTopWidth: 10, borderTopColor: color, borderRadius: 14, backgroundColor: `${color}22`, padding: 14, marginTop: 30, marginBottom: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -2310,6 +2310,26 @@ if (tab === 'Accueil') {
             <Text style={{ color: '#4C28A0', fontWeight: '900' }}>
               {upcomingEvents.length > 1 ? `Voir les ${upcomingEvents.length} activités à venir →` : upcomingEvents.length ? 'Voir l’activité à venir →' : 'Découvrir les activités →'}
             </Text>
+          </TouchableOpacity>
+          {/* Second bouton : les sorties DATAtourisme, plus bas dans « Découvrir ». */}
+          <TouchableOpacity
+            style={{ borderWidth: 2, borderColor: '#FFFFFF', padding: 7, borderRadius: 999, alignItems: 'center', marginTop: 8 }}
+            onPress={() => {
+              setSearchQuery('');
+              setNearbyEnabled(false);
+              setSelectedCategory('Toutes');
+              setTab('Découvrir');
+              // Les sorties peuvent mettre quelques secondes à se charger : on réessaie.
+              let tries = 0;
+              const go = () => {
+                const section = (globalThis as any).document?.getElementById('sorties');
+                if (section) section.scrollIntoView({ block: 'start' });
+                else if (++tries < 20) setTimeout(go, 400);
+              };
+              setTimeout(go, 400);
+            }}
+          >
+            <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>🗺️ Voir les sorties DATAtourisme →</Text>
           </TouchableOpacity>
         </View>
       </View>
