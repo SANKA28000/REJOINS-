@@ -212,6 +212,10 @@ function externalKind(title: string, description: string) {
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])photo/.test(title.toLowerCase())) {
     return { name: 'Culture', photo: '/photographes.jpg' };
   }
+  // Cinéma : une salle avec ses spectateurs.
+  if ((!found || found[0] === 'Culture') && /(^|[^a-zà-ÿ])(cin[ée]ma|cin[ée][- ]|films?($|[^a-zà-ÿ])|projection)/.test(title.toLowerCase() + ' ')) {
+    return { name: 'Culture', photo: '/cinema.jpg' };
+  }
   // Spectacles : une scène plutôt que les pinceaux.
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])(spectacle|humour|one[- ]man|cabaret)/.test(title.toLowerCase())) {
     return { name: 'Culture', photo: '/spectacle-scene.jpg' };
