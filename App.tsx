@@ -3643,7 +3643,7 @@ const longitude =
           onChangeText={setProfileCity}
         />
 
-        <ExtraFields styles={form} details={profileDetails} setDetails={setProfileDetails} gender={profileGender} setGender={setProfileGender} />
+        <ExtraFields styles={form} city={profileCity} details={profileDetails} setDetails={setProfileDetails} gender={profileGender} setGender={setProfileGender} />
         </View>
 
         <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: '#6D57C9', paddingHorizontal: 12, paddingTop: 8, marginBottom: 10 }}>

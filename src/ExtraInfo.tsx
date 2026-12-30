@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { supabase } from './lib/supabaseClient';
 
@@ -23,6 +23,21 @@ const formatBirth = (value: string) => {
   const n = value.replace(/\D/g, '').slice(0, 8);
   return [n.slice(0, 2), n.slice(2, 4), n.slice(4)].filter(Boolean).join('/');
 };
+
+const sameName = (value: string) =>
+  value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Code postal d'une ville française (service public geo.api.gouv.fr). Rien si la ville en a plusieurs.
+export async function findPostalCode(city: string) {
+  try {
+    const response = await fetch(`https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(city)}&fields=nom,codesPostaux&boost=population&limit=5`);
+    const towns: { nom: string; codesPostaux: string[] }[] = await response.json();
+    const town = towns.find((item) => sameName(item.nom) === sameName(city));
+    return town?.codesPostaux?.length === 1 ? town.codesPostaux[0] : '';
+  } catch {
+    return '';
+  }
+}
 
 export function checkDetails(details: Details, gender: string) {
   const [d, m, y] = details.birth.split('/').map(Number);
@@ -61,14 +76,34 @@ export function ExtraLine({ styles, memberId }: { styles: any; memberId: string 
 
 type Props = {
   styles: any;
+  city: string;
   details: Details;
-  setDetails: (value: Details) => void;
+  setDetails: React.Dispatch<React.SetStateAction<Details>>;
   gender: string;
   setGender: (value: string) => void;
 };
 
 // Champs placés dans la carte « Qui es-tu ? » : enregistrés avec le reste du profil.
-export function ExtraFields({ styles, details, setDetails, gender, setGender }: Props) {
+export function ExtraFields({ styles, city, details, setDetails, gender, setGender }: Props) {
+  const filled = useRef(''); // code postal rempli automatiquement
+  const typedFor = useRef<string | null>(null); // ville pour laquelle la personne a écrit elle-même
+  const empty = !details.postal;
+  useEffect(() => {
+    const town = city.trim();
+    if (town.length < 2 || details.country.trim().toLowerCase() !== 'france' || typedFor.current === town) return;
+    let active = true;
+    const timer = setTimeout(async () => {
+      const code = await findPostalCode(town);
+      if (!active) return;
+      // On ne remplace jamais un code écrit ou déjà enregistré : seulement une case vide ou remplie ici.
+      setDetails((current) => {
+        if (current.postal && current.postal !== filled.current) return current;
+        filled.current = code;
+        return { ...current, postal: code };
+      });
+    }, 700);
+    return () => { active = false; clearTimeout(timer); };
+  }, [city, details.country, empty]);
   return (
     <View>
       <Text style={styles.fieldLabel}>Date de naissance</Text>
@@ -76,7 +111,7 @@ export function ExtraFields({ styles, details, setDetails, gender, setGender }: 
       <View style={{ flexDirection: 'row' }}>
         <View style={{ flex: 1, minWidth: 0, marginRight: 8 }}>
           <Text style={styles.fieldLabel}>Code postal</Text>
-          <TextInput style={styles.input} value={details.postal} onChangeText={(v) => setDetails({ ...details, postal: v })} maxLength={12} placeholder="Ex. 28600" placeholderTextColor="#85849A" />
+          <TextInput style={styles.input} value={details.postal} onChangeText={(v) => { typedFor.current = city.trim(); filled.current = ''; setDetails({ ...details, postal: v }); }} maxLength={12} placeholder="Ex. 28600" placeholderTextColor="#85849A" />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.fieldLabel}>Pays</Text>
