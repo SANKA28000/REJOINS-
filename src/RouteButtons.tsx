@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, Text, TouchableOpacity, View } from 'react-native';
+import { RouteIcon } from './MembersIcon';
 
 type Props = {
   // Adresse écrite par l'organisateur.
@@ -49,9 +50,10 @@ export default function RouteButtons({ address, latitude, longitude, styles }: P
   return (
     <View>
       <TouchableOpacity style={styles.secondaryButton} onPress={() => setOpen(!open)}>
-        <Text style={styles.secondaryButtonText}>
-          {open ? '✕ Fermer' : '🧭 Itinéraire'}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+          {open ? null : <RouteIcon />}
+          <Text style={styles.secondaryButtonText}>{open ? '✕ Fermer' : 'Itinéraire'}</Text>
+        </View>
       </TouchableOpacity>
       {open &&
         apps.map((app) => (

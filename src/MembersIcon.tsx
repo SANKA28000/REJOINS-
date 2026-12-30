@@ -32,3 +32,20 @@ export function ProfileIcon({ size = 24, light = false }: { size?: number; light
 export default function MembersIcon({ size = 24, light = false }: { size?: number; light?: boolean }) {
   return <Image source={{ uri: uri(light) }} style={{ width: size * 1.15, height: size }} resizeMode="contain" />;
 }
+
+// Pastilles des boutons « Itinéraire » (flèche de navigation) et « Vidéos » (lecture).
+function badge(glyph: string, size: number) {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">' +
+    `<circle cx="50" cy="50" r="50" fill="#5B3FD1"/>${glyph}</svg>`;
+  const source = { uri: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
+  return <Image source={source} style={{ width: size, height: size }} resizeMode="contain" />;
+}
+
+export function RouteIcon({ size = 30 }: { size?: number }) {
+  return badge('<path d="M76 24L57 79Q55 83 53 79L46 56Q45 54 43 53L21 47Q17 45 21 43Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>', size);
+}
+
+export function PlayIcon({ size = 30 }: { size?: number }) {
+  return badge('<path d="M39 31L72 50L39 69Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/>', size);
+}

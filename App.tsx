@@ -48,7 +48,7 @@ import useReads from './src/useReads';
 import InstallHint, { needsInstall } from './src/InstallHint';
 import Welcome, { markWelcomeSeen, welcomeSeen } from './src/Welcome';
 import { sportImage } from './src/sportImage';
-import MembersIcon, { ProfileIcon } from './src/MembersIcon';
+import MembersIcon, { PlayIcon, ProfileIcon } from './src/MembersIcon';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -2871,7 +2871,10 @@ const longitude =
                 }
               }}
             >
-              <Text style={styles.secondaryButtonText}>▶️ Chercher des vidéos</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                <PlayIcon />
+                <Text style={styles.secondaryButtonText}>Chercher des vidéos</Text>
+              </View>
             </TouchableOpacity>
             <Text style={{ color: '#514C6B', fontSize: 13, textAlign: 'center' }}>
               Ouvre YouTube : les vidéos trouvées ne sont pas vérifiées par REJOINS.
