@@ -15,6 +15,7 @@ const RULES: [string, string][] = [
   ['🕊️', 'Pas de racisme, de politique ni de propos qui sèment la haine.'],
   ['🎭', 'Les fausses activités (faux concert, faux événement…) sont interdites et supprimées.'],
   ['📅', 'Si tu ne peux plus venir, désinscris-toi. Si tu organises et annules, préviens les participants.'],
+  ['✅', 'Après une activité, l’organisateur indique les absents. Des absences répétées sont signalées au modérateur.'],
   ['⚖️', 'Menaces, harcèlement, appel à la haine ou à la violence, atteintes aux mineurs, usurpation d’identité et arnaques sont punis par la loi. REJOINS peut suspendre le compte et signaler les faits aux autorités.'],
   ['🚩', 'Signale ou bloque un membre qui ne respecte pas ces règles. Son compte peut être suspendu.'],
 ];
