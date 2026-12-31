@@ -2651,15 +2651,15 @@ if (tab === 'Accueil') {
     return scrollToOutings();
   }}
 />
-{/* Toutes les catégories visibles d’un coup : 2 grands choix, puis 3 par ligne. */}
-<View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8, marginTop: 6, marginBottom: 8 }}>
-  {['Autour de moi', 'Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée'].map((category, index) => {
+{/* Toutes les catégories visibles d’un coup, en 2 lignes compactes. */}
+<View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6, marginTop: 6, marginBottom: 4 }}>
+  {['Autour de moi', 'Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée'].map((category) => {
     const active = selectedCategory === category;
-    const large = index < 2;
     return (
       <TouchableOpacity
         key={category}
         accessibilityRole="button"
+        accessibilityLabel={category}
         accessibilityState={{ selected: active }}
         onPress={() => {
           if (category === 'Autour de moi') {
@@ -2671,22 +2671,19 @@ if (tab === 'Accueil') {
           }
         }}
         style={{
-          width: large ? '48.8%' : '31.8%',
-          flexDirection: large ? 'row' : 'column',
+          width: '23.8%',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: large ? 6 : 2,
-          minHeight: large ? 46 : 62,
-          paddingVertical: 6,
-          borderRadius: 14,
+          paddingVertical: 4,
+          borderRadius: 12,
           borderWidth: 2,
           borderColor: FILTER_STYLES[category].color,
           backgroundColor: active ? FILTER_STYLES[category].color : '#FFFFFF',
         }}
       >
-        <Text style={{ fontSize: large ? 17 : 22 }}>{FILTER_STYLES[category].emoji}</Text>
-        <Text numberOfLines={1} style={{ color: active ? '#FFFFFF' : '#211A3D', fontWeight: '800', fontSize: large ? 15 : 14 }}>
-          {category}
+        <Text style={{ fontSize: 15 }}>{FILTER_STYLES[category].emoji}</Text>
+        <Text numberOfLines={1} style={{ color: active ? '#FFFFFF' : '#211A3D', fontWeight: '800', fontSize: 12 }}>
+          {category === 'Autour de moi' ? 'Près de moi' : category}
         </Text>
       </TouchableOpacity>
     );
