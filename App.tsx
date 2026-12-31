@@ -33,6 +33,7 @@ import DeleteMine from './src/DeleteMine';
 import CityPicker from './src/CityPicker';
 import CloseEvent from './src/CloseEvent';
 import AutoInput from './src/AutoInput';
+import Dictation from './src/Dictation';
 import { VoiceNote, VoiceRecorder, VOICE_BODY } from './src/Voice';
 import Accounts from './src/Accounts';
 import Organizer from './src/Organizer';
@@ -4112,14 +4113,17 @@ const longitude =
             {chatConversationId ? (
               <VoiceRecorder key={chatConversationId} compact styles={styles} conversationId={chatConversationId} canSend={hasProfilePhoto} onSent={onVoiceSent} />
             ) : null}
-            <AutoInput
-              style={[styles.input, { flex: 1, minWidth: 0, marginBottom: 0, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 22, height: 48, maxHeight: 120 }]}
-              placeholder="Écris ton message..."
-              placeholderTextColor="#85849A"
-              value={chatDraft}
-              onChangeText={setChatDraft}
-              multiline
-            />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <AutoInput
+                style={[styles.input, { marginBottom: 0, paddingVertical: 11, paddingLeft: 14, paddingRight: 48, borderRadius: 22, height: 48, maxHeight: 120 }]}
+                placeholder="Écris ou dicte..."
+                placeholderTextColor="#85849A"
+                value={chatDraft}
+                onChangeText={setChatDraft}
+                multiline
+              />
+              <Dictation key={selectedChat} value={chatDraft} onChange={setChatDraft} onProblem={setMessage} />
+            </View>
             <TouchableOpacity
               accessibilityLabel="Envoyer le message"
               onPress={sendChatMessage}
