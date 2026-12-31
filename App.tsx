@@ -4162,7 +4162,7 @@ return (
 
     </View>
 
-    <ImageBackground source={{ uri: '/fond-rejoins.png' }} resizeMode="repeat" style={{ flex: 1, minHeight: 0 }}>
+    <ImageBackground source={tab === 'Aide' || tab === 'Profil' ? { uri: '/fond-rejoins.png' } : undefined} resizeMode="repeat" style={{ flex: 1, minHeight: 0 }}>
     <ScrollView
 
       ref={pageRef}
