@@ -48,6 +48,7 @@ import useReads from './src/useReads';
 import InstallHint, { needsInstall } from './src/InstallHint';
 import Welcome, { markWelcomeSeen, welcomeSeen } from './src/Welcome';
 import { sportImage } from './src/sportImage';
+import { sportPhoto } from './src/sportPhotos';
 import MembersIcon, { PlayIcon, ProfileIcon } from './src/MembersIcon';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -167,6 +168,8 @@ function photoFor(event: EventItem): string {
     ? PHOTO_BY_CATEGORY.Petanque
     : /(^|[^a-zà-ÿ])(v[ée]los?|vtt|cyclisme)($|[^a-zà-ÿ])/.test(eventText)
     ? PHOTO_BY_CATEGORY.Velo
+    : sportPhoto(eventText)
+    ? (sportPhoto(eventText) as string)
     : sportImage(eventText)
     ? (sportImage(eventText) as string)
     : /natation|piscine|nager|baignade/.test(eventText)
@@ -223,6 +226,9 @@ function externalKind(title: string, description: string) {
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])photo/.test(title.toLowerCase())) {
     return { name: 'Culture', photo: '/photographes.jpg' };
   }
+  // Sports avec leur propre photo.
+  const sport = sportPhoto(title);
+  if (sport) return { name: 'Sport', photo: sport };
   // Natation : des nageurs dans un bassin.
   if (/(^|[^a-zà-ÿ])(natation|piscine|nage|nager|nageurs?|baignade|aquagym|aquatique)($|[^a-zà-ÿ])/.test(title.toLowerCase())) {
     return { name: 'Sport', photo: '/piscine.jpg' };
