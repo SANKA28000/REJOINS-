@@ -3456,8 +3456,16 @@ const longitude =
       {membersLoading ? (
         <ActivityIndicator color="#A78BFA" />
       ) : (
-        directMembers.map((member) => (
-          <View key={member.member_id} style={[styles.eventCard, { padding: 10, marginBottom: 8 }]}>
+        directMembers.map((member, index) => (
+          // Une couleur différente d’un membre au suivant, pour bien séparer les cadres.
+          <View key={member.member_id} style={[styles.eventCard, {
+            padding: 10,
+            marginBottom: 14,
+            borderWidth: 3,
+            borderLeftWidth: 10,
+            borderColor: ['#7657E8', '#EA580C', '#0284C7', '#16A34A', '#DB2777'][index % 5],
+            backgroundColor: ['#F5F2FF', '#FFF4EC', '#EDF8FE', '#EEFBF2', '#FDF0F7'][index % 5],
+          }]}>
           <TouchableOpacity
             onPress={() => openDirectChat(member)}
           >
