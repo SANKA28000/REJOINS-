@@ -461,6 +461,7 @@ const [message, setMessage] = useState('');
   const scrollY = React.useRef(0);
   const pullStart = React.useRef<{ x: number; y: number } | null>(null);
   const chatScrollRef = React.useRef<ScrollView>(null);
+  const stickToEnd = React.useRef(0);
   const swipeStart = React.useRef<{ x: number; y: number; time: number } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   useEffect(() => {
@@ -1761,9 +1762,11 @@ if (
 
   useEffect(() => {
     if (!selectedChat || chatLoading) return;
-    const toTop = () => chatScrollRef.current?.scrollTo({ y: 0, animated: false });
-    const timer = setTimeout(toTop, 60);
-    return () => clearTimeout(timer);
+    stickToEnd.current = Date.now() + 3000;
+    const toEnd = () => chatScrollRef.current?.scrollToEnd({ animated: false });
+    // Plusieurs passages : photos et vocaux prennent leur place un peu après le texte.
+    const timers = [0, 80, 300, 900].map((delay) => setTimeout(toEnd, delay));
+    return () => timers.forEach(clearTimeout);
   }, [selectedChat, chatLoading, chatMessages.length]);
 
   if (loading) {
@@ -3966,9 +3969,42 @@ const longitude =
     <ScrollView
       ref={chatScrollRef}
       style={{ flex: 1 }}
-      contentContainerStyle={{ flexGrow: 1, padding: 14 }}
+      contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', padding: 14 }}
+      // Tant que la page se met en place, on reste collé au dernier message.
+      onContentSizeChange={() => { if (Date.now() < stickToEnd.current) chatScrollRef.current?.scrollToEnd({ animated: false }); }}
       keyboardShouldPersistTaps="handled"
     >
+      {/* Au début d’une discussion, la place libre présente la personne et propose des phrases. */}
+      {!chatLoading && chatMessages.length < 4 ? (
+        <View style={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 16 }}>
+          {other?.avatar_url ? (
+            <Image source={{ uri: other.avatar_url }} style={{ width: 110, height: 110, borderRadius: 55, borderWidth: 4, borderColor: '#7657E8' }} />
+          ) : (
+            <View style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: '#EDE8FE', alignItems: 'center', justifyContent: 'center' }}>
+              {other ? (
+                <Text style={{ color: '#4C28A0', fontSize: 44, fontWeight: '900' }}>{(other.first_name?.[0] || 'R').toUpperCase()}</Text>
+              ) : <MembersIcon size={56} />}
+            </View>
+          )}
+          <Text style={{ color: '#211A3D', fontSize: 20, fontWeight: '900', marginTop: 10, textAlign: 'center' }}>
+            {other ? selectedChatTitle.trim() || 'Discussion' : currentEvent?.title || selectedChatTitle.trim() || 'Discussion'}
+          </Text>
+          {other?.city ? <Text style={{ color: '#3D3857', fontSize: 16, marginTop: 2 }}>📍 {other.city}</Text> : null}
+          {canWrite && !finished ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16 }}>
+              {['Salut ! 👋', 'Tu es disponible ?', 'On se retrouve où ?', 'À bientôt ! 😊'].map((phrase) => (
+                <TouchableOpacity
+                  key={phrase}
+                  onPress={() => setChatDraft(phrase)}
+                  style={{ borderWidth: 2, borderColor: '#7657E8', backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14 }}
+                >
+                  <Text style={{ color: '#4C28A0', fontSize: 16, fontWeight: '800' }}>{phrase}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       {chatLoading ? (
         <ActivityIndicator color="#A78BFA" />
       ) : (
@@ -3987,7 +4023,7 @@ const longitude =
 
           ) : (
 
-            [...chatMessages].reverse().map((item) => (
+            chatMessages.map((item) => (
 
               <View
 
@@ -4063,37 +4099,6 @@ const longitude =
 
         </View>
       )}
-      {/* Au début d’une discussion, la place libre présente la personne et propose des phrases. */}
-      {!chatLoading && chatMessages.length < 4 ? (
-        <View style={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 16 }}>
-          {other?.avatar_url ? (
-            <Image source={{ uri: other.avatar_url }} style={{ width: 110, height: 110, borderRadius: 55, borderWidth: 4, borderColor: '#7657E8' }} />
-          ) : (
-            <View style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: '#EDE8FE', alignItems: 'center', justifyContent: 'center' }}>
-              {other ? (
-                <Text style={{ color: '#4C28A0', fontSize: 44, fontWeight: '900' }}>{(other.first_name?.[0] || 'R').toUpperCase()}</Text>
-              ) : <MembersIcon size={56} />}
-            </View>
-          )}
-          <Text style={{ color: '#211A3D', fontSize: 20, fontWeight: '900', marginTop: 10, textAlign: 'center' }}>
-            {other ? selectedChatTitle.trim() || 'Discussion' : currentEvent?.title || selectedChatTitle.trim() || 'Discussion'}
-          </Text>
-          {other?.city ? <Text style={{ color: '#3D3857', fontSize: 16, marginTop: 2 }}>📍 {other.city}</Text> : null}
-          {canWrite && !finished ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16 }}>
-              {['Salut ! 👋', 'Tu es disponible ?', 'On se retrouve où ?', 'À bientôt ! 😊'].map((phrase) => (
-                <TouchableOpacity
-                  key={phrase}
-                  onPress={() => setChatDraft(phrase)}
-                  style={{ borderWidth: 2, borderColor: '#7657E8', backgroundColor: '#FFFFFF', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14 }}
-                >
-                  <Text style={{ color: '#4C28A0', fontSize: 16, fontWeight: '800' }}>{phrase}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          ) : null}
-        </View>
-      ) : null}
     </ScrollView>
 
     </ImageBackground>
