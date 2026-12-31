@@ -3962,6 +3962,7 @@ const longitude =
 
     </View>
 
+    <ImageBackground source={{ uri: '/fond-rejoins.png' }} resizeMode="repeat" style={{ flex: 1, minHeight: 0 }}>
     <ScrollView
       ref={chatScrollRef}
       style={{ flex: 1 }}
@@ -4094,6 +4095,8 @@ const longitude =
         </View>
       )}
     </ScrollView>
+
+    </ImageBackground>
 
     {/* La zone d’écriture reste en bas de l’écran. */}
     {chatLoading ? null : (
