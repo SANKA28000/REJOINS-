@@ -146,19 +146,24 @@ export default function MyChats({ styles, userId, blockedIds, onOpen }: Props) {
   }
 
   function renderChat(chat: Chat) {
+    // « date · état » sur deux lignes distinctes, plus faciles à lire.
+    const [day, state] = chat.when.split(' · ');
     return (
-            <TouchableOpacity key={chat.id} onPress={() => onOpen(chat.id)} style={[styles.eventCard, { padding: 12, marginBottom: 8, borderLeftWidth: 9, borderLeftColor: chat.color }]}>
-              <Text style={{ color: '#514C6B', fontSize: 13, fontWeight: '700', marginBottom: 2 }}>{chat.kind}</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                {chat.kind === PRIVATE ? null : <MembersIcon size={17} />}
-                <Text style={{ color: '#211A3D', fontWeight: '800', fontSize: 17, flexShrink: 1 }}>{chat.title}</Text>
-              </View>
-              {chat.when ? <Text style={{ color: '#211A3D', fontSize: 14, marginTop: 2 }}>{chat.when}</Text> : null}
-              <Text numberOfLines={1} style={{ color: '#514C6B', fontSize: 15, marginTop: 4 }}>{chat.last}</Text>
-              <Text style={{ color: '#514C6B', fontSize: 13, marginTop: 4, textAlign: 'right' }}>
-                Dernier message : {new Date(chat.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-              </Text>
-            </TouchableOpacity>
+      <TouchableOpacity key={chat.id} onPress={() => onOpen(chat.id)} style={[styles.eventCard, { padding: 14, marginBottom: 12, borderLeftWidth: 9, borderLeftColor: chat.color }]}>
+        <Text style={{ color: '#514C6B', fontSize: 14, fontWeight: '700', marginBottom: 4 }}>{chat.kind}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {chat.kind === PRIVATE ? null : <MembersIcon size={22} />}
+          <Text style={{ color: '#211A3D', fontWeight: '900', fontSize: 21, flexShrink: 1 }}>{chat.title}</Text>
+        </View>
+        {day ? <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '700', marginTop: 8 }}>{day}</Text> : null}
+        {state ? <Text style={{ color: '#211A3D', fontSize: 16, fontWeight: '800', marginTop: 4 }}>{state}</Text> : null}
+        <View style={{ backgroundColor: '#F1EEFC', borderRadius: 12, padding: 10, marginTop: 10 }}>
+          <Text numberOfLines={3} style={{ color: '#211A3D', fontSize: 17, lineHeight: 23 }}>{chat.last}</Text>
+        </View>
+        <Text style={{ color: '#514C6B', fontSize: 14, marginTop: 6, textAlign: 'right' }}>
+          Dernier message : {new Date(chat.date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+        </Text>
+      </TouchableOpacity>
     );
   }
 
