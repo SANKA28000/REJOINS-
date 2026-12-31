@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Dimensions,
   ActivityIndicator,
   Image,
   ImageBackground,
@@ -458,6 +459,7 @@ const [message, setMessage] = useState('');
   // Actualisation : bouton ou geste « glisser vers le bas » en haut de page.
   const scrollY = React.useRef(0);
   const pullStart = React.useRef<{ x: number; y: number } | null>(null);
+  const swipeStart = React.useRef<{ x: number; y: number; time: number } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   useEffect(() => {
     pageRef.current?.scrollTo({ y: 0, animated: false });
@@ -784,6 +786,15 @@ const endChoices = (start: string) => {
   });
 };
 const tabs: Tab[] = ['Accueil', 'Découvrir', 'Créer', 'Membres', 'Aide', 'Profil'];
+// Pas de changement de page si le doigt part d’une case à remplir ou d’une liste qui défile de côté.
+function canSwipeFrom(node: any) {
+  if (typeof window === 'undefined' || !window.getComputedStyle) return true;
+  for (let el = node; el && el.nodeType === 1; el = el.parentElement) {
+    if (['INPUT', 'TEXTAREA', 'SELECT', 'VIDEO', 'IFRAME'].includes(el.tagName)) return false;
+    if (el.scrollWidth > el.clientWidth + 5 && /(auto|scroll)/.test(window.getComputedStyle(el).overflowX)) return false;
+  }
+  return true;
+}
 const FILTER_STYLES: Record<string, { emoji: string; color: string }> = {
   Toutes: { emoji: '✨', color: '#7657E8' },
   Sport: { emoji: '⚽', color: '#16A34A' },
@@ -4131,12 +4142,32 @@ return (
       onScroll={(e) => { scrollY.current = e.nativeEvent.contentOffset.y; }}
       onTouchStart={(e: any) => {
         const touch = e.nativeEvent.touches?.[0] || e.nativeEvent;
+        // Les bords de l’écran restent au geste « retour » de Safari.
+        const width = Dimensions.get('window').width;
+        const free = (e.nativeEvent.touches?.length || 1) === 1 && touch.pageX > 25 && touch.pageX < width - 25 && canSwipeFrom(e.target);
+        swipeStart.current = free ? { x: touch.pageX, y: touch.pageY, time: Date.now() } : null;
         pullStart.current = scrollY.current <= 0 ? { x: touch.pageX, y: touch.pageY } : null;
       }}
       onTouchEnd={(e: any) => {
         const start = pullStart.current;
         const touch = e.nativeEvent.changedTouches?.[0] || e.nativeEvent;
         pullStart.current = null;
+        const swipe = swipeStart.current;
+        swipeStart.current = null;
+        if (swipe) {
+          const dx = touch.pageX - swipe.x;
+          const dy = touch.pageY - swipe.y;
+          if (Math.abs(dx) > 80 && Math.abs(dx) > 2 * Math.abs(dy) && Date.now() - swipe.time < 700) {
+            // Doigt vers la gauche : page suivante ; vers la droite : page précédente.
+            const next = tabs[tabs.indexOf(tab) + (dx < 0 ? 1 : -1)];
+            if (next) {
+              setTab(next);
+              setMessage('');
+              pageRef.current?.scrollTo({ y: 0, animated: false });
+            }
+            return;
+          }
+        }
         if (!start || (tab !== 'Accueil' && tab !== 'Découvrir') || scrollY.current > 0) return;
         if (touch.pageY - start.y > 110 && Math.abs(touch.pageX - start.x) < 80) refreshPage();
       }}
