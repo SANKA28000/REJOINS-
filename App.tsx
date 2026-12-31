@@ -4115,7 +4115,8 @@ const longitude =
             ) : null}
             <View style={{ flex: 1, minWidth: 0 }}>
               <AutoInput
-                style={[styles.input, { marginBottom: 0, paddingVertical: 11, paddingLeft: 14, paddingRight: 48, borderRadius: 22, height: 48, maxHeight: 120 }]}
+                style={[styles.input, { marginBottom: 0, paddingVertical: 11, paddingLeft: 14, paddingRight: 48, borderRadius: 22, minHeight: 48, height: 48, maxHeight: 120 }]}
+                numberOfLines={1}
                 placeholder="Écris ou dicte..."
                 placeholderTextColor="#85849A"
                 value={chatDraft}
