@@ -137,7 +137,7 @@ const PHOTO_BY_CATEGORY: Record<string, string> = {
   Basket: '/sport-basket.jpg',
   Petanque: '/sport-petanque.jpg',
   Velo: '/sport-velo.jpg',
-  Natation: '/sport-natation.jpg',
+  Natation: '/piscine.jpg',
   Musculation: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000',
   Randonnée: 'https://images.unsplash.com/photo-1551632811-561732d1e306?w=1000',
   Sortie: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1000',
@@ -222,6 +222,10 @@ function externalKind(title: string, description: string) {
   // Photographie : des photographes en cercle.
   if (found?.[0] === 'Culture' && /(^|[^a-zà-ÿ])photo/.test(title.toLowerCase())) {
     return { name: 'Culture', photo: '/photographes.jpg' };
+  }
+  // Natation : des nageurs dans un bassin.
+  if (/(^|[^a-zà-ÿ])(natation|piscine|nage|nager|nageurs?|baignade|aquagym|aquatique)($|[^a-zà-ÿ])/.test(title.toLowerCase())) {
+    return { name: 'Sport', photo: '/piscine.jpg' };
   }
   // Pêche : des pêcheurs sur un ponton.
   if (/(^|[^a-zà-ÿ])p[eê]che(ur|urs)?($|[^a-zà-ÿ])/.test(title.toLowerCase())) {
