@@ -45,10 +45,10 @@ export function VoiceNote({ messageId }: { messageId: string }) {
   );
 }
 
-type Props = { styles: any; conversationId: string; canSend: () => Promise<boolean>; onSent: (messageId: string) => void };
+type Props = { styles: any; conversationId: string; canSend: () => Promise<boolean>; onSent: (messageId: string) => void; compact?: boolean };
 
 // Enregistrer, réécouter, puis envoyer.
-export function VoiceRecorder({ styles, conversationId, canSend, onSent }: Props) {
+export function VoiceRecorder({ styles, conversationId, canSend, onSent, compact }: Props) {
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [clip, setClip] = useState<{ url: string; blob: any } | null>(null);
@@ -134,8 +134,17 @@ export function VoiceRecorder({ styles, conversationId, canSend, onSent }: Props
     onSent(id);
   }
 
+  // Dans la messagerie, un simple bouton rond tant qu’on n’enregistre pas.
+  if (compact && !clip && !recording && !note) {
+    return (
+      <TouchableOpacity accessibilityLabel="Message vocal" onPress={start} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#F0ECFD', borderWidth: 1, borderColor: '#A99CE0', alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 22 }}>🎤</Text>
+      </TouchableOpacity>
+    );
+  }
+
   return (
-    <View style={{ marginBottom: 8 }}>
+    <View style={[{ marginBottom: 8 }, compact ? { width: '100%', marginBottom: 0 } : null]}>
       {clip ? (
         <View style={{ alignItems: 'center' }}>
           {player(clip.url)}

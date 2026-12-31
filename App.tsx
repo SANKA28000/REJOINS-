@@ -459,6 +459,7 @@ const [message, setMessage] = useState('');
   // Actualisation : bouton ou geste « glisser vers le bas » en haut de page.
   const scrollY = React.useRef(0);
   const pullStart = React.useRef<{ x: number; y: number } | null>(null);
+  const chatScrollRef = React.useRef<ScrollView>(null);
   const swipeStart = React.useRef<{ x: number; y: number; time: number } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   useEffect(() => {
@@ -1756,6 +1757,14 @@ if (
     setTab('Découvrir');
     loadEvents();
   }
+
+  useEffect(() => {
+    if (!selectedChat || chatLoading) return;
+    const toEnd = () => chatScrollRef.current?.scrollToEnd({ animated: false });
+    // Deux passages : les vocaux prennent leur place un peu après le texte.
+    const timers = [setTimeout(toEnd, 60), setTimeout(toEnd, 900)];
+    return () => timers.forEach(clearTimeout);
+  }, [selectedChat, chatLoading, chatMessages.length]);
 
   if (loading) {
     return (
@@ -3903,12 +3912,11 @@ const longitude =
   return (
 
     <SafeAreaView style={styles.container}>
-    <ScrollView contentContainerStyle={styles.contentInner} keyboardShouldPersistTaps="handled">
-    <View>
+    <View style={{ paddingHorizontal: 14, paddingTop: 10, borderBottomWidth: 1, borderColor: '#D9D2F3' }}>
 
       <DangerButton slim />
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6, marginBottom: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 2 }}>
         <TouchableOpacity
           accessibilityLabel="Retour"
           onPress={() => {
@@ -3952,90 +3960,21 @@ const longitude =
         </View>
       )}
 
+    </View>
+
+    <ScrollView
+      ref={chatScrollRef}
+      style={{ flex: 1 }}
+      contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', padding: 14 }}
+      keyboardShouldPersistTaps="handled"
+    >
       {chatLoading ? (
-
         <ActivityIndicator color="#A78BFA" />
-
       ) : (
-
         <View>
-
-          <Text style={[styles.muted, { textAlign: 'center', marginBottom: 8 }]}>
+          <Text style={{ color: '#514C6B', fontSize: 13, textAlign: 'center', marginBottom: 12 }}>
             🕒 Les messages s’effacent au bout de 30 jours.{'\n'}📵 Ne partage pas cette discussion sans accord.
           </Text>
-
-          {myRequest ? (
-            <Text style={styles.eventInfo}>
-              {chatMessages.length === 0
-                ? '✉️ Écris ton premier message : c’est ta demande. La personne devra l’accepter pour discuter.'
-                : '⏳ Demande envoyée. Tu pourras écrire de nouveau quand elle sera acceptée.'}
-            </Text>
-          ) : null}
-
-          {toAnswer ? (
-            <View>
-              <Text style={styles.eventInfo}>
-                {request?.declined_at
-                  ? 'Tu as refusé cette demande. Tu peux encore changer d’avis.'
-                  : '✉️ Cette personne veut discuter avec toi. Acceptes-tu ?'}
-              </Text>
-              <TouchableOpacity style={styles.primaryButton} onPress={() => answerChatRequest(true)}>
-                <Text style={styles.primaryButtonText}>✅ Accepter</Text>
-              </TouchableOpacity>
-              {request?.declined_at ? null : (
-                <TouchableOpacity style={styles.secondaryButton} onPress={() => answerChatRequest(false)}>
-                  <Text style={styles.secondaryButtonText}>✖️ Refuser</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          ) : null}
-
-          {finished ? (
-            <Text style={[styles.eventInfo, { textAlign: 'center', fontWeight: '800', marginBottom: 10 }]}>
-              ⚫ Activité terminée : tu peux relire la discussion, mais plus écrire.
-            </Text>
-          ) : null}
-
-          {canWrite && !finished ? (
-            <View>
-          <AutoInput
-
-            style={styles.input}
-
-            placeholder="Écris ton message..."
-
-            placeholderTextColor="#85849A"
-
-            value={chatDraft}
-
-            onChangeText={setChatDraft}
-
-            multiline
-
-          />
-
-          <TouchableOpacity
-            style={styles.primaryButton}
-
-            onPress={sendChatMessage}
-
-            disabled={!chatDraft.trim() || chatLoading || sending}
-
-          >
-
-            <Text style={styles.primaryButtonText}>
-
-              {sending ? 'Envoi…' : 'Envoyer le message'}
-
-            </Text>
-
-          </TouchableOpacity>
-          {chatConversationId ? (
-            <VoiceRecorder key={chatConversationId} styles={styles} conversationId={chatConversationId} canSend={hasProfilePhoto} onSent={onVoiceSent} />
-          ) : null}
-            </View>
-          ) : null}
-          {message ? <Text style={styles.message}>{message}</Text> : null}
 
           {chatMessages.length === 0 ? (
 
@@ -4047,7 +3986,7 @@ const longitude =
 
           ) : (
 
-            [...chatMessages].reverse().map((item) => (
+            chatMessages.map((item) => (
 
               <View
 
@@ -4094,12 +4033,71 @@ const longitude =
           )}
 
 
+
+          {myRequest ? (
+            <Text style={styles.eventInfo}>
+              {chatMessages.length === 0
+                ? '✉️ Écris ton premier message : c’est ta demande. La personne devra l’accepter pour discuter.'
+                : '⏳ Demande envoyée. Tu pourras écrire de nouveau quand elle sera acceptée.'}
+            </Text>
+          ) : null}
+
+          {toAnswer ? (
+            <View>
+              <Text style={styles.eventInfo}>
+                {request?.declined_at
+                  ? 'Tu as refusé cette demande. Tu peux encore changer d’avis.'
+                  : '✉️ Cette personne veut discuter avec toi. Acceptes-tu ?'}
+              </Text>
+              <TouchableOpacity style={styles.primaryButton} onPress={() => answerChatRequest(true)}>
+                <Text style={styles.primaryButtonText}>✅ Accepter</Text>
+              </TouchableOpacity>
+              {request?.declined_at ? null : (
+                <TouchableOpacity style={styles.secondaryButton} onPress={() => answerChatRequest(false)}>
+                  <Text style={styles.secondaryButtonText}>✖️ Refuser</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : null}
+
         </View>
-
       )}
-
-    </View>
     </ScrollView>
+
+    {/* La zone d’écriture reste en bas de l’écran. */}
+    {chatLoading ? null : (
+      <View style={{ paddingHorizontal: 10, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderColor: '#D9D2F3', backgroundColor: '#FFFFFF' }}>
+        {message ? <Text style={styles.message}>{message}</Text> : null}
+        {finished ? (
+          <Text style={[styles.eventInfo, { textAlign: 'center', fontWeight: '800' }]}>
+            ⚫ Activité terminée : tu peux relire la discussion, mais plus écrire.
+          </Text>
+        ) : null}
+        {canWrite && !finished ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 8 }}>
+            {chatConversationId ? (
+              <VoiceRecorder key={chatConversationId} compact styles={styles} conversationId={chatConversationId} canSend={hasProfilePhoto} onSent={onVoiceSent} />
+            ) : null}
+            <AutoInput
+              style={[styles.input, { flex: 1, minWidth: 0, marginBottom: 0, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 22, height: 48, maxHeight: 120 }]}
+              placeholder="Écris ton message..."
+              placeholderTextColor="#85849A"
+              value={chatDraft}
+              onChangeText={setChatDraft}
+              multiline
+            />
+            <TouchableOpacity
+              accessibilityLabel="Envoyer le message"
+              onPress={sendChatMessage}
+              disabled={!chatDraft.trim() || chatLoading || sending}
+              style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center', opacity: chatDraft.trim() && !sending ? 1 : 0.45 }}
+            >
+              <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '900' }}>{sending ? '…' : '➤'}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+      </View>
+    )}
     </SafeAreaView>
 
   );
