@@ -1,5 +1,5 @@
 // Photos Pexels validées, sport par sport.
-const PHOTOS: [RegExp, number][] = (
+const PHOTOS: [RegExp, number | string][] = (
   [
     ['rugby', 3746003],
     ['handball|hand-ball', 25048006],
@@ -17,7 +17,7 @@ const PHOTOS: [RegExp, number][] = (
     ['football am[ée]ricain|foot us', 14300284],
     ['futsal', 15673778],
     ['water[- ]?polo', 3800510],
-    ['bowling', 7429762],
+    ['bowling', '/bowling.jpg'],
     ['boxe\\s*tha[iï]|muay[- ]?tha[iï]', 11045283],
     ['halt[ée]rophilie', 9958673],
     ['pentathlon|escrime', 6832255],
@@ -36,13 +36,14 @@ const PHOTOS: [RegExp, number][] = (
     ['mma', 5485616],
     ['escalade|grimpe', 40895386],
     ['ski(?!\\s*nautique)', 848591],
-  ] as [string, number][]
+  ] as [string, number | string][]
 ).map(([words, id]) => [new RegExp(`(^|[^a-zà-ÿ])(${words})s?($|[^a-zà-ÿ])`), id]);
 
 export function sportPhoto(text: string): string | null {
   // Le jet-ski et le kitesurf gardent leur propre image.
   if (/(jet|kite)[- ]?(ski|surf)/i.test(text)) return null;
   const found = PHOTOS.find(([match]) => match.test(text.toLowerCase()));
+  if (found && typeof found[1] === 'string') return found[1]; // photo fournie avec l'application
   return found
     ? `https://images.pexels.com/photos/${found[1]}/pexels-photo-${found[1]}.jpeg?auto=compress&cs=tinysrgb&w=1000`
     : null;
