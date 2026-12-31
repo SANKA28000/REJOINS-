@@ -4124,7 +4124,7 @@ const longitude =
               accessibilityLabel="Envoyer le message"
               onPress={sendChatMessage}
               disabled={!chatDraft.trim() || chatLoading || sending}
-              style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center', opacity: chatDraft.trim() && !sending ? 1 : 0.45 }}
+              style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#4C28A0', alignItems: 'center', justifyContent: 'center', opacity: chatDraft.trim() && !sending ? 1 : 0.85 }}
             >
               <Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '900' }}>{sending ? '…' : '➤'}</Text>
             </TouchableOpacity>

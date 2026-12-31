@@ -137,8 +137,12 @@ export function VoiceRecorder({ styles, conversationId, canSend, onSent, compact
   // Dans la messagerie, un simple bouton rond tant qu’on n’enregistre pas.
   if (compact && !clip && !recording && !note) {
     return (
-      <TouchableOpacity accessibilityLabel="Message vocal" onPress={start} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#F0ECFD', borderWidth: 1, borderColor: '#A99CE0', alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: 22 }}>🎤</Text>
+      <TouchableOpacity accessibilityLabel="Message vocal" onPress={start} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#4C28A0', alignItems: 'center', justifyContent: 'center' }}>
+        {/* Micro blanc dessiné : l’emoji gris se voyait mal sur fond foncé. */}
+        <View style={{ width: 11, height: 18, borderRadius: 6, backgroundColor: '#FFFFFF' }} />
+        <View style={{ width: 20, height: 10, marginTop: -7, borderWidth: 2, borderTopWidth: 0, borderColor: '#FFFFFF', borderBottomLeftRadius: 10, borderBottomRightRadius: 10 }} />
+        <View style={{ width: 2, height: 4, backgroundColor: '#FFFFFF' }} />
+        <View style={{ width: 12, height: 2, backgroundColor: '#FFFFFF' }} />
       </TouchableOpacity>
     );
   }
