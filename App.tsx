@@ -3646,6 +3646,20 @@ const longitude =
           </Text>
         </View>
 
+        {/* Les informations ne s’affichent qu’à la demande : la page reste courte. */}
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityState={{ expanded: editingProfile }}
+          style={form.secondaryButton}
+          onPress={() => { setMessage(''); setEditingProfile(!editingProfile); }}
+        >
+          <Text style={styles.secondaryButtonText}>
+            {editingProfile ? 'Fermer ▲' : !profileDetails.birth || !profileGender ? '⚠️ Compléter mes informations ▼' : '✏️ Modifier mes informations ▼'}
+          </Text>
+        </TouchableOpacity>
+
+        {editingProfile ? (
+        <View>
         <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: '#6D57C9', paddingHorizontal: 12, paddingTop: 8, marginBottom: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 6 }}>
           <ProfileIcon size={19} />
@@ -3712,6 +3726,8 @@ const longitude =
             Enregistrer mon profil
           </Text>
         </TouchableOpacity>
+        </View>
+        ) : null}
         {message ? <Text style={styles.message}>{message}</Text> : null}
 
         <Text style={[styles.sectionTitle, { marginTop: 10, marginBottom: 8 }]}>⚙️ Réglages</Text>
