@@ -62,10 +62,10 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
       <ScrollView key="sens" contentContainerStyle={[styles.authContainer, { justifyContent: 'flex-start' }]}>
         <View style={{ width: '100%', maxWidth: 520, alignSelf: 'center' }}>
           <View style={{ alignItems: 'center' }}>
-            <Image source={{ uri: '/icon-512.png' }} style={{ width: 96, height: 96, borderRadius: 24 }} accessibilityLabel="Logo REJOINS" />
+            <Image source={{ uri: '/icon-512.png' }} style={{ width: 60, height: 60, borderRadius: 16 }} accessibilityLabel="Logo REJOINS" />
             <Text style={[styles.logo, styles.authBrand]}>REJOINS</Text>
           </View>
-          <View style={{ backgroundColor: '#4C28A0', borderRadius: 22, padding: 18, marginVertical: 12 }}>
+          <View style={{ backgroundColor: '#4C28A0', borderRadius: 22, padding: 13, marginVertical: 8 }}>
             <Text style={{ color: '#FFE08A', fontSize: 22, fontWeight: '900', textAlign: 'center', marginBottom: 8 }}>
               REJOINS, ça veut dire : « Viens avec nous ! »
             </Text>
@@ -74,7 +74,7 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
             </Text>
           </View>
           {MEANING.map(([emoji, name, text]) => (
-            <View key={name} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#D9D4F3', borderRadius: 16, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 8 }}>
+            <View key={name} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#D9D4F3', borderRadius: 16, paddingVertical: 7, paddingHorizontal: 12, marginBottom: 6 }}>
               <Text style={{ fontSize: 28, marginRight: 12 }}>{emoji}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: '#4C28A0', fontSize: 18, fontWeight: '900' }}>{name}</Text>
@@ -82,7 +82,7 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
               </View>
             </View>
           ))}
-          <Text style={{ color: '#2F2950', fontSize: 16, lineHeight: 22, textAlign: 'center', marginTop: 4, marginBottom: 6 }}>
+          <Text style={{ color: '#2F2950', fontSize: 16, lineHeight: 22, textAlign: 'center', marginTop: 2, marginBottom: 2 }}>
             Ça marche aussi pour un cinéma, une balade, un concert…
           </Text>
           <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={() => setPage(2)}>
