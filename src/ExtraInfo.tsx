@@ -144,7 +144,7 @@ export function ExtraFields({ styles, city, details, setDetails, gender, setGend
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.fieldLabel}>Pays</Text>
-          <TextInput style={styles.input} value={details.country} onChangeText={(v) => setDetails({ ...details, country: v })} maxLength={60} placeholder="Pays" placeholderTextColor="#85849A" />
+          <TextInput style={[styles.input, details.country.trim().length < 2 && { borderWidth: 3, borderColor: '#DC2626', backgroundColor: '#FEE2E2' }]} value={details.country} onChangeText={(v) => setDetails({ ...details, country: v })} maxLength={60} placeholder="Pays" placeholderTextColor="#85849A" />
         </View>
       </View>
       <Text style={{ color: '#5B5678', fontSize: 13, marginBottom: 10 }}>🔒 Date de naissance et code postal restent privés.</Text>

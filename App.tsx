@@ -3728,7 +3728,13 @@ const longitude =
         </TouchableOpacity>
         </View>
         ) : null}
-        {message ? <Text style={styles.message}>{message}</Text> : null}
+        {message ? (
+          <Text accessibilityRole="alert" style={[styles.message, message === 'Ton profil a bien été enregistré !'
+            ? { color: '#166534', backgroundColor: '#DCFCE7', fontWeight: '900', textAlign: 'center' }
+            : { color: '#B91C1C', backgroundColor: '#FEE2E2', borderWidth: 2, borderColor: '#DC2626', fontWeight: '900', fontSize: 18, textAlign: 'center' }]}>
+            {message === 'Ton profil a bien été enregistré !' ? '✅' : '⚠️'} {message}
+          </Text>
+        ) : null}
 
         <Text style={[styles.sectionTitle, { marginTop: 10, marginBottom: 8 }]}>⚙️ Réglages</Text>
 

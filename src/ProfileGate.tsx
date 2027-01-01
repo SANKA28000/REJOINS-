@@ -65,7 +65,7 @@ export default function ProfileGate({ styles, userId, profile, onDone, onSignOut
         <ExtraFields styles={styles} city={city} details={details} setDetails={setDetails} gender={gender} setGender={setGender} />
         <Text style={styles.capacityText}>Quelques mots sur toi</Text>
         <TextInput {...KEYBOARD} style={styles.input} value={bio} onChangeText={setBio} multiline placeholder="Ce que tu aimes faire…" placeholderTextColor="#85849A" />
-        {error ? <Text style={styles.message}>{error}</Text> : null}
+        {error ? <Text style={[styles.message, { color: '#B91C1C', backgroundColor: '#FEE2E2', borderWidth: 2, borderColor: '#DC2626', fontWeight: '900', fontSize: 18, textAlign: 'center' }]}>⚠️ {error}</Text> : null}
         <TouchableOpacity style={styles.primaryButton} onPress={save} disabled={saving}>
           <Text style={styles.primaryButtonText}>{saving ? 'Patiente…' : 'Continuer'}</Text>
         </TouchableOpacity>
