@@ -2421,51 +2421,10 @@ if (tab === 'Accueil') {
             color: '#FFFFFF',
             fontSize: 17,
             marginTop: 4,
-            marginBottom: 6,
+            marginBottom: 2,
           }}>
             Toutes les rencontres, toutes les générations, toutes les cultures.
           </Text>
-          <TouchableOpacity
-            style={{
-              backgroundColor: '#FFFFFF',
-              padding: 8,
-              borderRadius: 999,
-              alignItems: 'center',
-            }}
-            // Ouvre « Découvrir » sans filtre, pour voir toutes les activités.
-            onPress={() => {
-              setSearchQuery('');
-              setNearbyEnabled(false);
-              setSelectedCategory('Toutes');
-              setTab('Découvrir');
-              // Descend directement jusqu'aux activités des membres.
-              setTimeout(() => (globalThis as any).document?.getElementById('membres')?.scrollIntoView({ block: 'start' }), 400);
-            }}
-          >
-            <Text style={{ color: '#4C28A0', fontWeight: '900' }}>
-              {upcomingEvents.length > 1 ? `Voir les ${upcomingEvents.length} activités à venir →` : upcomingEvents.length ? 'Voir l’activité à venir →' : 'Découvrir les activités →'}
-            </Text>
-          </TouchableOpacity>
-          {/* Second bouton : les sorties DATAtourisme, plus bas dans « Découvrir ». */}
-          <TouchableOpacity
-            style={{ borderWidth: 2, borderColor: '#FFFFFF', padding: 7, borderRadius: 999, alignItems: 'center', marginTop: 8 }}
-            onPress={() => {
-              setSearchQuery('');
-              setNearbyEnabled(false);
-              setSelectedCategory('Toutes');
-              setTab('Découvrir');
-              // Les sorties peuvent mettre quelques secondes à se charger : on réessaie.
-              let tries = 0;
-              const go = () => {
-                const section = (globalThis as any).document?.getElementById('sorties');
-                if (section) section.scrollIntoView({ block: 'start' });
-                else if (++tries < 20) setTimeout(go, 400);
-              };
-              setTimeout(go, 400);
-            }}
-          >
-            <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>🗺️ Voir les sorties et événements →</Text>
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -2520,36 +2479,6 @@ if (tab === 'Accueil') {
           </TouchableOpacity>
         ))}
       </View>
-
-      {/* Conseil, sous les catégories : le symbole à gauche, le titre puis le conseil. */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#EFECFC', borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 8 }}>
-        <Text style={{ fontSize: 34, marginRight: 12 }}>📵</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#4C28A0', fontSize: 18, fontWeight: '900' }}>Profite du moment</Text>
-          <Text style={{ color: '#2F2950', fontSize: 15, lineHeight: 20, marginTop: 2 }}>
-            Garde ton téléphone dans la poche, seulement pour les urgences.
-          </Text>
-        </View>
-      </View>
-
-      <TouchableOpacity
-        style={[styles.primaryButton, { paddingVertical: 11, marginTop: 2, marginBottom: 8 }]}
-        onPress={() => setTab('Créer')}
-      >
-        <Text style={styles.primaryButtonText}>
-          + Proposer une activité
-        </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={[styles.secondaryButton, { paddingVertical: 10, marginTop: 0, marginBottom: 8 }]}
-        onPress={() => setTab('Membres')}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          <MembersIcon size={20} />
-          <Text style={styles.secondaryButtonText}>Rencontrer les membres</Text>
-        </View>
-      </TouchableOpacity>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={styles.sectionTitle}>
@@ -2614,6 +2543,22 @@ if (tab === 'Accueil') {
           </Text>
         </TouchableOpacity>
       ) : null}
+      {upcomingEvents.length === 0 ? (
+        <Text style={[styles.muted, { marginBottom: 12 }]}>
+          Aucune activité pour le moment. Touche « Créer » en bas pour en proposer une !
+        </Text>
+      ) : null}
+
+      {/* Conseil, tout en bas de l’accueil : le symbole à gauche, le titre puis le conseil. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#EFECFC', borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 8 }}>
+        <Text style={{ fontSize: 34, marginRight: 12 }}>📵</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: '#4C28A0', fontSize: 18, fontWeight: '900' }}>Profite du moment</Text>
+          <Text style={{ color: '#2F2950', fontSize: 15, lineHeight: 20, marginTop: 2 }}>
+            Garde ton téléphone dans la poche, seulement pour les urgences.
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }
