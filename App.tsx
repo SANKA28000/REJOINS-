@@ -2980,18 +2980,19 @@ const longitude =
         <View>
           <Text style={[styles.heading, { marginBottom: 2 }]}>Créer une activité</Text>
           <Text style={[styles.subtitle, { marginBottom: 10 }]}>
-            Propose un moment sympa à partager.
+            Réponds à 4 questions, c’est tout.
           </Text>
+          <Text style={{ color: '#4C28A0', fontSize: 20, fontWeight: '900', marginTop: 0, marginBottom: 8 }}>1. Quoi ?</Text>
 
           <TextInput {...KEYBOARD}
             style={form.input}
-            placeholder="Titre de l'activité"
+            placeholder="Titre (ex. : Foot au parc)"
             placeholderTextColor="#85849A"
             value={title}
             onChangeText={setTitle}
           />
 
-          <Text style={[styles.fieldLabel, { marginBottom: 6 }]}>Catégorie</Text>
+          <Text style={[styles.fieldLabel, { marginBottom: 6 }]}>Type d’activité</Text>
           <View style={[styles.categoryRow, { marginBottom: 6 }]}>
             {['Sortie', 'Sport', 'Football', 'Culture', 'Repas', 'Autre'].map((item) => (
               <TouchableOpacity
@@ -3023,14 +3024,14 @@ const longitude =
 
           <AutoInput
             style={[form.input, styles.multiline, { minHeight: 66 }]}
-            placeholder="Décris ton activité"
+            placeholder="Quelques mots (facultatif)"
             placeholderTextColor="#85849A"
             value={description}
             onChangeText={setDescription}
             multiline
           />
 
-          
+          <Text style={{ color: '#4C28A0', fontSize: 20, fontWeight: '900', marginTop: 6, marginBottom: 8 }}>2. Quand ?</Text>
 <TouchableOpacity
   style={form.input}
   onPress={() => setShowCalendar(!showCalendar)}
@@ -3261,7 +3262,7 @@ const longitude =
 ) : null}
   
           <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: '#6D57C9', paddingHorizontal: 12, paddingTop: 8, marginBottom: 8 }}>
-            <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 6 }}>📍 Où ?</Text>
+            <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', marginBottom: 6 }}>3. Où ?</Text>
             <AddressInput
               value={place}
               onChangeText={setPlace}
@@ -3269,12 +3270,12 @@ const longitude =
                 setPlace(name);
                 if (city) setPlaceCity(city);
               }}
-              placeholder={profileCity ? `Lieu de rendez-vous (${profileCity})` : 'Lieu de rendez-vous'}
+              placeholder="Lieu de rendez-vous (ex. : stade)"
               nearCity={placeCity || profileCity}
               styles={form}
             />
 
-            <Text style={[styles.fieldLabel, { marginBottom: 4 }]}>Ville de l’activité</Text>
+            <Text style={[styles.fieldLabel, { marginBottom: 4 }]}>Ville</Text>
             <TextInput {...KEYBOARD}
               style={form.input}
               placeholder={profileCity || 'Ex. Lucé'}
@@ -3287,9 +3288,9 @@ const longitude =
           <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: numberMissing && !maxParticipants ? '#DC2626' : '#6D57C9', paddingHorizontal: 12, paddingVertical: 8, marginBottom: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 2 }}>
               <MembersIcon size={18} />
-              <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', flexShrink: 1 }}>Combien de participants ?</Text>
+              <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', flexShrink: 1 }}>4. Combien de personnes ?</Text>
             </View>
-            <Text style={{ color: '#3D3857', fontSize: 15, marginBottom: 6 }}>C’est toi qui choisis le maximum.</Text>
+            <Text style={{ color: '#3D3857', fontSize: 15, marginBottom: 6 }}>Le maximum de participants.</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
               <TouchableOpacity
                 onPress={() => setMaxParticipants(maxParticipants && Number(maxParticipants) > 1 ? String(Number(maxParticipants) - 1) : '')}
@@ -3363,7 +3364,7 @@ const longitude =
   disabled={busy}
 >
   <Text style={styles.primaryButtonText}>
-    Prévisualiser mon activité
+    Vérifier avant de publier →
   </Text>
 </TouchableOpacity>
         
