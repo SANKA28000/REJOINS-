@@ -364,6 +364,7 @@ function AppContent() {
   const [participantCounts, setParticipantCounts] = useState<Record<string, number>>({});
   const [selectedCategory, setSelectedCategory] = useState('Toutes');
   const [showTypes, setShowTypes] = useState(false);
+  const [openHelp, setOpenHelp] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [userLocation, setUserLocation] = useState<{
   latitude: number;
@@ -3536,8 +3537,21 @@ const longitude =
         <View>
           <Text style={styles.heading}>Besoin d'aide ?</Text>
           <DangerButton />
+          <View style={{ backgroundColor: '#7F1D1D', borderRadius: 18, padding: 16, marginBottom: 18 }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 17, lineHeight: 23, fontWeight: '700' }}>
+              🚨 En cas de danger, appelle le 17 ou le 112 (114 par SMS pour les personnes sourdes ou malentendantes).
+            </Text>
+          </View>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={{ expanded: openHelp === 'fonctionnement' }}
+            style={[styles.secondaryButton, { marginTop: 0, marginBottom: 8 }]}
+            onPress={() => setOpenHelp(openHelp === 'fonctionnement' ? '' : 'fonctionnement')}
+          >
+            <Text style={styles.secondaryButtonText}>❓ Comment ça marche ? {openHelp === 'fonctionnement' ? '▲' : '▼'}</Text>
+          </TouchableOpacity>
+          {openHelp === 'fonctionnement' ? (
           <View style={[styles.eventCard, { padding: 16 }]}>
-            <Text style={styles.eventTitle}>Comment fonctionne REJOINS ?</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#EA580C', alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
                 <Text style={{ color: '#FFFFFF', fontWeight: '900' }}>1</Text>
@@ -3563,8 +3577,17 @@ const longitude =
               <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Consulte ton profil pour gérer ton compte.</Text>
             </View>
           </View>
+          ) : null}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={{ expanded: openHelp === 'securite' }}
+            style={[styles.secondaryButton, { marginTop: 0, marginBottom: 8 }]}
+            onPress={() => setOpenHelp(openHelp === 'securite' ? '' : 'securite')}
+          >
+            <Text style={styles.secondaryButtonText}>🛡️ Rester en sécurité {openHelp === 'securite' ? '▲' : '▼'}</Text>
+          </TouchableOpacity>
+          {openHelp === 'securite' ? (
           <View style={[styles.eventCard, { padding: 16 }]}>
-            <Text style={styles.eventTitle}>Rencontrer en sécurité</Text>
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
               <Text style={{ fontSize: 18, width: 34 }}>📍</Text>
               <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Pour une première rencontre, choisis un lieu public et fréquenté.</Text>
@@ -3590,15 +3613,20 @@ const longitude =
               <Text style={{ flex: 1, color: '#2F2950', fontSize: 17, lineHeight: 22 }}>Si tu te sens mal à l’aise, tu peux partir à tout moment.</Text>
             </View>
           </View>
-          <View style={{ backgroundColor: '#7F1D1D', borderRadius: 18, padding: 16, marginBottom: 18 }}>
-            <Text style={{ color: '#FFFFFF', fontSize: 17, lineHeight: 23, fontWeight: '700' }}>
-              🚨 En cas de danger, appelle le 17 ou le 112 (114 par SMS pour les personnes sourdes ou malentendantes).
-            </Text>
-          </View>
+          ) : null}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={{ expanded: openHelp === 'regles' }}
+            style={[styles.secondaryButton, { marginTop: 0, marginBottom: 8 }]}
+            onPress={() => setOpenHelp(openHelp === 'regles' ? '' : 'regles')}
+          >
+            <Text style={styles.secondaryButtonText}>📜 Les règles {openHelp === 'regles' ? '▲' : '▼'}</Text>
+          </TouchableOpacity>
+          {openHelp === 'regles' ? (
           <View style={[styles.eventCard, { padding: 16 }]}>
-            <Text style={styles.eventTitle}>Règles de la communauté</Text>
             <RulesList />
           </View>
+          ) : null}
           <PrivacyPolicy />
         </View>
       );
