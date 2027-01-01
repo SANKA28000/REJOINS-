@@ -34,9 +34,9 @@ const TRUST: [string, string][] = [
 ];
 
 const MEANING: [string, string, string][] = [
-  ['👋', 'Une invitation', '« Rejoins-nous ! » : tu n’as pas à rester seul, il y a une place pour toi.'],
-  ['🚶', 'Sortir de chez soi', 'L’écran sert à se trouver, puis la vraie rencontre commence dehors.'],
-  ['🌍', 'Tous ensemble', 'Toutes les générations et toutes les cultures, dans le respect.'],
+  ['😕', 'Le problème', 'Tu as envie de jouer au foot, mais tu n’as personne avec qui jouer.'],
+  ['📱', 'L’idée', 'Sur REJOINS, tu trouves des gens près de chez toi qui veulent jouer aussi.'],
+  ['😃', 'Le résultat', 'Vous vous retrouvez pour de vrai et vous jouez ensemble !'],
 ];
 
 type Props = { styles: any; onSignup: () => void; onLogin: () => void };
@@ -67,10 +67,10 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
           </View>
           <View style={{ backgroundColor: '#4C28A0', borderRadius: 22, padding: 18, marginVertical: 12 }}>
             <Text style={{ color: '#FFE08A', fontSize: 22, fontWeight: '900', textAlign: 'center', marginBottom: 8 }}>
-              Que veut dire REJOINS ?
+              REJOINS, ça veut dire : « Viens avec nous ! »
             </Text>
             <Text style={{ color: '#FFFFFF', fontSize: 18, lineHeight: 26, textAlign: 'center' }}>
-              Rejoindre, c’est aller vers les autres. REJOINS t’invite à retrouver des gens près de chez toi pour partager une activité.
+              C’est une application pour ne plus faire les choses tout seul.
             </Text>
           </View>
           {MEANING.map(([emoji, name, text]) => (
@@ -82,6 +82,9 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
               </View>
             </View>
           ))}
+          <Text style={{ color: '#2F2950', fontSize: 16, lineHeight: 22, textAlign: 'center', marginTop: 4, marginBottom: 6 }}>
+            Ça marche aussi pour un cinéma, une balade, un concert…
+          </Text>
           <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={() => setPage(2)}>
             <Text style={styles.primaryButtonText}>Suivant →</Text>
           </TouchableOpacity>
