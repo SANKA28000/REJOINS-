@@ -51,7 +51,7 @@ import InstallHint, { needsInstall } from './src/InstallHint';
 import Welcome, { markWelcomeSeen, welcomeSeen } from './src/Welcome';
 import { sportImage } from './src/sportImage';
 import { sportPhoto } from './src/sportPhotos';
-import MembersIcon, { PlayIcon, ProfileIcon } from './src/MembersIcon';
+import MembersIcon, { ProfileIcon } from './src/MembersIcon';
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding)
@@ -363,6 +363,7 @@ function AppContent() {
   const [chatConversationId, setChatConversationId] = useState<string | null>(null);
   const [participantCounts, setParticipantCounts] = useState<Record<string, number>>({});
   const [selectedCategory, setSelectedCategory] = useState('Toutes');
+  const [showTypes, setShowTypes] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [userLocation, setUserLocation] = useState<{
   latitude: number;
@@ -2631,44 +2632,59 @@ if (tab === 'Accueil') {
     return scrollToOutings();
   }}
 />
-{/* Toutes les catégories visibles d’un coup, en 2 lignes compactes. */}
-<View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6, marginTop: 6, marginBottom: 4 }}>
-  {['Autour de moi', 'Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée'].map((category) => {
-    const active = selectedCategory === category;
-    return (
-      <TouchableOpacity
-        key={category}
-        accessibilityRole="button"
-        accessibilityLabel={category}
-        accessibilityState={{ selected: active }}
-        onPress={() => {
-          if (category === 'Autour de moi') {
-            setSelectedCategory('Autour de moi');
-            activateNearby();
-          } else {
+{/* Deux boutons seulement ; la liste des types s’ouvre à la demande. */}
+<View style={{ flexDirection: 'row', gap: 8, marginTop: 6, marginBottom: 6 }}>
+  {([
+    ['📍 Près de moi', selectedCategory === 'Autour de moi', () => {
+      setShowTypes(false);
+      if (selectedCategory === 'Autour de moi') {
+        setNearbyEnabled(false);
+        setSelectedCategory('Toutes');
+      } else {
+        setSelectedCategory('Autour de moi');
+        activateNearby();
+      }
+    }],
+    [
+      `${selectedCategory === 'Toutes' || selectedCategory === 'Autour de moi' ? 'Type d’activité' : `${FILTER_STYLES[selectedCategory]?.emoji || ''} ${selectedCategory}`} ${showTypes ? '▲' : '▼'}`,
+      selectedCategory !== 'Toutes' && selectedCategory !== 'Autour de moi',
+      () => setShowTypes(!showTypes),
+    ],
+  ] as [string, boolean, () => void][]).map(([label, active, onPress], index) => (
+    <TouchableOpacity
+      key={index}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 12, borderWidth: 2, borderColor: '#7657E8', backgroundColor: active ? '#4C28A0' : '#FFFFFF' }}
+    >
+      <Text numberOfLines={1} style={{ color: active ? '#FFFFFF' : '#211A3D', fontWeight: '800', fontSize: 16 }}>{label}</Text>
+    </TouchableOpacity>
+  ))}
+</View>
+{showTypes ? (
+  <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6, marginBottom: 6 }}>
+    {['Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée'].map((category) => {
+      const active = selectedCategory === category;
+      return (
+        <TouchableOpacity
+          key={category}
+          accessibilityRole="button"
+          accessibilityState={{ selected: active }}
+          onPress={() => {
             setNearbyEnabled(false);
             setSelectedCategory(category);
-          }
-        }}
-        style={{
-          width: '23.8%',
-          alignItems: 'center',
-          justifyContent: 'center',
-          paddingVertical: 4,
-          borderRadius: 12,
-          borderWidth: 2,
-          borderColor: FILTER_STYLES[category].color,
-          backgroundColor: active ? FILTER_STYLES[category].color : '#FFFFFF',
-        }}
-      >
-        <Text style={{ fontSize: 15 }}>{FILTER_STYLES[category].emoji}</Text>
-        <Text numberOfLines={1} style={{ color: active ? '#FFFFFF' : '#211A3D', fontWeight: '800', fontSize: 12 }}>
-          {category === 'Autour de moi' ? 'Près de moi' : category}
-        </Text>
-      </TouchableOpacity>
-    );
-  })}
-</View>
+            setShowTypes(false);
+          }}
+          style={{ width: '48.5%', flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 12, borderWidth: 2, borderColor: FILTER_STYLES[category].color, backgroundColor: active ? FILTER_STYLES[category].color : '#FFFFFF' }}
+        >
+          <Text style={{ fontSize: 18 }}>{FILTER_STYLES[category].emoji}</Text>
+          <Text style={{ color: active ? '#FFFFFF' : '#211A3D', fontWeight: '800', fontSize: 16 }}>{category}</Text>
+        </TouchableOpacity>
+      );
+    })}
+  </View>
+) : null}
 
 {busy ? <ActivityIndicator color="#A78BFA" /> : null}
 
@@ -2892,11 +2908,11 @@ const longitude =
             ) : null}
 
             {description ? (
-              <Text style={styles.eventDescription} numberOfLines={opened ? undefined : 3}>
+              <Text style={styles.eventDescription} numberOfLines={opened ? undefined : 2}>
                 {description}
               </Text>
             ) : null}
-            {description.length > 130 ? (
+            {description.length > 80 ? (
               <TouchableOpacity onPress={() => setOpenedExternal(opened ? null : cardKey)}>
                 <Text style={{ color: '#5B3DD1', fontWeight: '700', marginBottom: 12 }}>
                   {opened ? 'Réduire' : 'Lire la suite'}
@@ -2913,7 +2929,7 @@ const longitude =
 
             {/* DATAtourisme ne fournit pas de vidéo : on ouvre une recherche YouTube. */}
             <TouchableOpacity
-              style={styles.secondaryButton}
+              style={{ paddingVertical: 10 }}
               onPress={() => {
                 const search = `www.youtube.com/results?search_query=${encodeURIComponent(`${label} ${city}`.trim())}`;
                 // Sur l'écran d'accueil d'un iPhone, un lien web laisse une page blanche
@@ -2925,16 +2941,10 @@ const longitude =
                 }
               }}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-                <PlayIcon />
-                <Text style={styles.secondaryButtonText}>Chercher des vidéos</Text>
-              </View>
+              <Text style={{ color: '#5B3DD1', fontWeight: '800', fontSize: 15, textAlign: 'center' }}>▶ Vidéos sur YouTube (non vérifiées)</Text>
             </TouchableOpacity>
-            <Text style={{ color: '#514C6B', fontSize: 13, textAlign: 'center' }}>
-              Ouvre YouTube : les vidéos trouvées ne sont pas vérifiées par REJOINS.
-            </Text>
 
-            <Text style={[styles.capacityText, { marginTop: 14, textAlign: 'center' }]}>
+            <Text style={[styles.capacityText, { marginTop: 4, textAlign: 'center' }]}>
               Activité proposée par DATAtourisme
             </Text>
           </View>
