@@ -147,6 +147,7 @@ const PHOTO_BY_CATEGORY: Record<string, string> = {
   Culture: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1000',
   Musique: 'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=1000',
   Repas: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000',
+  'Bien-être': '/bien-etre.jpg',
   Senegal: 'https://commons.wikimedia.org/wiki/Special:FilePath/Thi%C3%A9bou%20dieune.jpg?width=1000',
   Autre: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=1000',
 };
@@ -174,6 +175,8 @@ function photoFor(event: EventItem): string {
     ? (sportPhoto(eventText) as string)
     : sportImage(eventText)
     ? (sportImage(eventText) as string)
+    : /yoga|méditation|meditation|relaxation|sophrologie|pilates|qi gong/.test(eventText)
+    ? PHOTO_BY_CATEGORY['Bien-être']
     : /natation|piscine|nager|baignade/.test(eventText)
     ? PHOTO_BY_CATEGORY.Natation
     : /p[aà]dd?el|raquette/.test(eventText)
@@ -808,6 +811,7 @@ const FILTER_STYLES: Record<string, { emoji: string; color: string }> = {
   Sorties: { emoji: '🎉', color: '#EA580C' },
   Musique: { emoji: '🎵', color: '#DB2777' },
   Randonnée: { emoji: '🥾', color: '#0F766E' },
+  'Bien-être': { emoji: '🧘', color: '#7C3AED' },
   'Autour de moi': { emoji: '📍', color: '#0284C7' },
 };
 const CREATE_STYLES: Record<string, { emoji: string; color: string }> = {
@@ -816,6 +820,7 @@ const CREATE_STYLES: Record<string, { emoji: string; color: string }> = {
   Football: { emoji: '⚽', color: '#15803D' },
   Culture: { emoji: '🎭', color: '#2563EB' },
   Repas: { emoji: '🍽️', color: '#DC2626' },
+  'Bien-être': { emoji: '🧘', color: '#7C3AED' },
   Autre: { emoji: '✨', color: '#7657E8' },
 };
 const TAB_ICONS: Record<string, string> = {
@@ -2665,7 +2670,7 @@ if (tab === 'Accueil') {
 </View>
 {showTypes ? (
   <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6, marginBottom: 6 }}>
-    {['Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée'].map((category) => {
+    {['Toutes', 'Sport', 'Culture', 'Repas', 'Sorties', 'Musique', 'Randonnée', 'Bien-être'].map((category) => {
       const active = selectedCategory === category;
       return (
         <TouchableOpacity
@@ -2735,12 +2740,14 @@ if (tab === 'Accueil') {
       Sorties: ['sortie', 'balade', 'loisir', 'visite', 'cinéma', 'bar'],
       Musique: ['musique', 'concert', 'chant', 'danse', 'dj'],
       Randonnée: ['randonnée', 'randonnee', 'marche', 'nature', 'sentier'],
+      'Bien-être': ['bien-être', 'bien être', 'yoga', 'méditation', 'relaxation', 'sophrologie', 'pilates', 'qi gong'],
     };
 
     const chosen: Record<string, string[]> = {
       Sport: ['Sport', 'Football'],
       Culture: ['Culture'],
       Repas: ['Repas'],
+      'Bien-être': ['Bien-être'],
       Sorties: ['Sortie'],
     };
     if ((chosen[selectedCategory] || []).includes(event.category)) return true;
@@ -2809,6 +2816,7 @@ if (searchQuery.trim() && !matchesSearch(text, searchQuery, externalKind(label, 
         Sorties: ['sortie', 'balade', 'loisir', 'visite', 'cinéma', 'bar'],
         Musique: ['musique', 'concert', 'chant', 'danse', 'dj'],
         Randonnée: ['randonnée', 'randonnee', 'marche', 'nature', 'sentier'],
+        'Bien-être': ['bien-être', 'bien être', 'yoga', 'méditation', 'relaxation', 'sophrologie', 'pilates', 'qi gong'],
       };
 
       // Le mot doit commencer par le mot-clé (« art » ne doit pas trouver « Chartres »).
@@ -2995,7 +3003,7 @@ const longitude =
 
           <Text style={[styles.fieldLabel, { marginBottom: 6 }]}>Type d’activité</Text>
           <View style={[styles.categoryRow, { marginBottom: 6 }]}>
-            {['Sortie', 'Sport', 'Football', 'Culture', 'Repas', 'Autre'].map((item) => (
+            {['Sortie', 'Sport', 'Football', 'Culture', 'Repas', 'Bien-être', 'Autre'].map((item) => (
               <TouchableOpacity
                 key={item}
                 style={[
