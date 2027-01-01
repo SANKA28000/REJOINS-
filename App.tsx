@@ -1122,6 +1122,18 @@ async function viewMember(person: any) {
   setViewedMember(member || ({ ...person, member_id: person.id } as DirectMember));
 }
 
+async function openSender(senderId: string) {
+  setMessage('');
+  const { data, error } = await supabase.rpc('list_active_members');
+  const member = ((data || []) as DirectMember[]).find((item) => item.member_id === senderId);
+  if (error || !member) {
+    setMessage('Impossible d’écrire en privé à cette personne pour le moment.');
+    return;
+  }
+  setChatDraft('');
+  await openDirectChat(member);
+}
+
 async function openDirectChat(member: DirectMember) {
   setMembersLoading(true);
   setSelectedDirectMember(member);
@@ -3965,7 +3977,7 @@ const longitude =
 
     </View>
 
-    <ImageBackground source={{ uri: '/fond-rejoins.png' }} resizeMode="repeat" style={{ flex: 1, minHeight: 0 }}>
+    <View style={{ flex: 1, minHeight: 0, backgroundColor: '#F4F2FC' }}>
     <ScrollView
       ref={chatScrollRef}
       style={{ flex: 1 }}
@@ -4044,9 +4056,23 @@ const longitude =
               >
 
                 {/* Chaque message indique qui parle. */}
-                <Text style={{ color: item.sender_id === userId ? '#211A3D' : '#5B3DD1', fontWeight: '800', fontSize: 15, marginBottom: 2 }}>
-                  {item.sender_id === userId ? 'Toi' : senderNames[item.sender_id] || other?.first_name || 'Participant'}
-                </Text>
+                {/* Dans un groupe, appuyer sur un prénom ouvre la messagerie privée de cette personne. */}
+                {item.sender_id !== userId && !other ? (
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={`Écrire en privé à ${senderNames[item.sender_id] || 'ce participant'}`}
+                    onPress={() => openSender(item.sender_id)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Text style={{ color: '#5B3DD1', fontWeight: '800', fontSize: 15, marginBottom: 2 }}>
+                      {senderNames[item.sender_id] || 'Participant'} 💬
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <Text style={{ color: item.sender_id === userId ? '#211A3D' : '#5B3DD1', fontWeight: '800', fontSize: 15, marginBottom: 2 }}>
+                    {item.sender_id === userId ? 'Toi' : senderNames[item.sender_id] || other?.first_name || 'Participant'}
+                  </Text>
+                )}
 
                 {item.body === VOICE_BODY ? (
                   <VoiceNote messageId={item.id} />
@@ -4101,7 +4127,7 @@ const longitude =
       )}
     </ScrollView>
 
-    </ImageBackground>
+    </View>
 
     {/* La zone d’écriture reste en bas de l’écran. */}
     {chatLoading ? null : (
