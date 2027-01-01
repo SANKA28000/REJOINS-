@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import InstallHint from './InstallHint';
 import PrivacyPolicy from './PrivacyPolicy';
@@ -33,10 +33,18 @@ const TRUST: [string, string][] = [
   ['🔞', 'Compte réservé aux 18 ans et plus.'],
 ];
 
+const MEANING: [string, string, string][] = [
+  ['👋', 'Une invitation', '« Rejoins-nous ! » : tu n’as pas à rester seul, il y a une place pour toi.'],
+  ['🚶', 'Sortir de chez soi', 'L’écran sert à se trouver, puis la vraie rencontre commence dehors.'],
+  ['🌍', 'Tous ensemble', 'Toutes les générations et toutes les cultures, dans le respect.'],
+];
+
 type Props = { styles: any; onSignup: () => void; onLogin: () => void };
 
 // Page de présentation, montrée avant la connexion aux nouveaux visiteurs.
 export default function Welcome({ styles, onSignup, onLogin }: Props) {
+  // Deux pages : d’abord le sens du nom, puis le fonctionnement et l’inscription.
+  const [page, setPage] = useState(1);
   const title = { color: '#211A3D', fontSize: 22, fontWeight: '900' as const, marginTop: 12, marginBottom: 6 };
   const signup = (
     <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={onSignup}>
@@ -49,8 +57,42 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
     </TouchableOpacity>
   );
 
+  if (page === 1) {
+    return (
+      <ScrollView key="sens" contentContainerStyle={[styles.authContainer, { justifyContent: 'flex-start' }]}>
+        <View style={{ width: '100%', maxWidth: 520, alignSelf: 'center' }}>
+          <View style={{ alignItems: 'center' }}>
+            <Image source={{ uri: '/icon-512.png' }} style={{ width: 96, height: 96, borderRadius: 24 }} accessibilityLabel="Logo REJOINS" />
+            <Text style={[styles.logo, styles.authBrand]}>REJOINS</Text>
+          </View>
+          <View style={{ backgroundColor: '#4C28A0', borderRadius: 22, padding: 18, marginVertical: 12 }}>
+            <Text style={{ color: '#FFE08A', fontSize: 22, fontWeight: '900', textAlign: 'center', marginBottom: 8 }}>
+              Que veut dire REJOINS ?
+            </Text>
+            <Text style={{ color: '#FFFFFF', fontSize: 18, lineHeight: 26, textAlign: 'center' }}>
+              Rejoindre, c’est aller vers les autres. REJOINS t’invite à retrouver des gens près de chez toi pour partager une activité.
+            </Text>
+          </View>
+          {MEANING.map(([emoji, name, text]) => (
+            <View key={name} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#D9D4F3', borderRadius: 16, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 8 }}>
+              <Text style={{ fontSize: 28, marginRight: 12 }}>{emoji}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#4C28A0', fontSize: 18, fontWeight: '900' }}>{name}</Text>
+                <Text style={{ color: '#2F2950', fontSize: 16, lineHeight: 21 }}>{text}</Text>
+              </View>
+            </View>
+          ))}
+          <TouchableOpacity accessibilityRole="button" style={styles.primaryButton} onPress={() => setPage(2)}>
+            <Text style={styles.primaryButtonText}>Suivant →</Text>
+          </TouchableOpacity>
+          {login}
+        </View>
+      </ScrollView>
+    );
+  }
+
   return (
-    <ScrollView contentContainerStyle={[styles.authContainer, { justifyContent: 'flex-start' }]}>
+    <ScrollView key="fonctionnement" contentContainerStyle={[styles.authContainer, { justifyContent: 'flex-start' }]}>
       <View style={{ width: '100%', maxWidth: 520, alignSelf: 'center' }}>
         <View style={{ alignItems: 'center' }}>
           <Image source={{ uri: '/icon-512.png' }} style={{ width: 72, height: 72, borderRadius: 18 }} accessibilityLabel="Logo REJOINS" />
@@ -76,6 +118,9 @@ export default function Welcome({ styles, onSignup, onLogin }: Props) {
 
         {signup}
         {login}
+        <TouchableOpacity accessibilityRole="button" onPress={() => setPage(1)}>
+          <Text style={styles.link}>← Que veut dire REJOINS ?</Text>
+        </TouchableOpacity>
         <InstallHint />
 
         <Text style={title}>Comment ça marche ?</Text>
