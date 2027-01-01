@@ -3451,8 +3451,8 @@ const longitude =
           <View key={member.member_id} style={[styles.eventCard, {
             padding: 10,
             marginBottom: 14,
-            borderWidth: 3,
-            borderLeftWidth: 10,
+            borderWidth: 1.5,
+            borderLeftWidth: 8,
             borderColor: ['#7657E8', '#EA580C', '#0284C7', '#16A34A', '#DB2777'][index % 5],
             backgroundColor: ['#F5F2FF', '#FFF4EC', '#EDF8FE', '#EEFBF2', '#FDF0F7'][index % 5],
           }]}>
@@ -3490,10 +3490,10 @@ const longitude =
             </View>
 
             {member.bio ? (
-              <Text style={[styles.eventInfo, { marginTop: 4 }]} numberOfLines={2}>{member.bio}</Text>
+              <Text style={[styles.eventInfo, { marginTop: 4, marginBottom: 0 }]} numberOfLines={1}>{member.bio}</Text>
             ) : null}
           </TouchableOpacity>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#BEB6E0', marginTop: 8, paddingTop: 6 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#E3DEF5', marginTop: 8, paddingTop: 6, paddingHorizontal: 6 }}>
           {reportingId === member.member_id ? (
             <View style={{ width: '100%', marginTop: 12 }}>
               <Text style={styles.eventInfo}>Pourquoi signales-tu ce membre ?</Text>
@@ -3512,12 +3512,12 @@ const longitude =
             </View>
           ) : (
             <TouchableOpacity onPress={() => setReportingId(member.member_id)}>
-              <Text style={[styles.muted, { fontSize: 15, marginTop: 0, marginBottom: 0 }]}>🚩 Signaler ce membre</Text>
+              <Text style={[styles.muted, { fontSize: 15, marginTop: 0, marginBottom: 0 }]}>🚩 Signaler</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity onPress={() => toggleBlock(member.member_id)}>
             <Text style={[styles.muted, { fontSize: 15, marginTop: 0, marginBottom: 0 }]}>
-              {blockedIds.includes(member.member_id) ? '✅ Débloquer ce membre' : '🚫 Bloquer ce membre'}
+              {blockedIds.includes(member.member_id) ? '✅ Débloquer' : '🚫 Bloquer'}
             </Text>
           </TouchableOpacity>
           </View>
