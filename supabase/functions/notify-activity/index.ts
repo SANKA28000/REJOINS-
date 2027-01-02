@@ -1,4 +1,4 @@
-// Prévient sur leur téléphone les membres qui pratiquent souvent la même catégorie d'activité.
+// Prévient sur leur téléphone les membres validés qu'une nouvelle activité est proposée.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
@@ -50,18 +50,11 @@ Deno.serve(async (req) => {
     const { error: already } = await admin.from("activity_alerts").insert({ event_id });
     if (already) return json({ sent: 0, reason: "déjà envoyée" });
 
-    // Qui pratique cette catégorie : organisateurs et participants d'activités précédentes.
-    const { data: same } = await admin
-      .from("events").select("id, creator_id").eq("category", event.category)
-      .neq("id", event_id).order("starts_at", { ascending: false }).limit(200);
-    const ids = (same || []).map((e) => e.id);
-    const { data: joined } = ids.length
-      ? await admin.from("event_members").select("user_id").in("event_id", ids)
-      : { data: [] };
-    const interested = new Set<string>([
-      ...(same || []).map((e) => e.creator_id),
-      ...(joined || []).map((m) => m.user_id),
-    ]);
+    // Tous les membres validés et non suspendus sont prévenus.
+    const { data: members, error: membersError } = await admin
+      .from("profiles").select("id").eq("approved", true).eq("is_suspended", false);
+    if (membersError) throw membersError;
+    const interested = new Set<string>((members || []).map((m) => m.id));
 
     // On retire l'organisateur, les personnes déjà inscrites et les blocages.
     interested.delete(me);
@@ -72,11 +65,7 @@ Deno.serve(async (req) => {
     (blocks || []).forEach((b) => interested.delete(b.blocker_id === me ? b.blocked_id : b.blocker_id));
     if (!interested.size) return json({ sent: 0 });
 
-    const { data: allowed } = await admin
-      .from("profiles").select("id").in("id", [...interested])
-      .eq("approved", true).eq("is_suspended", false);
-    const recipients = (allowed || []).map((p) => p.id);
-    if (!recipients.length) return json({ sent: 0 });
+    const recipients = [...interested];
 
     const { data: subscriptions } = await admin
       .from("push_subscriptions").select("id, endpoint, p256dh, auth").in("user_id", recipients);
