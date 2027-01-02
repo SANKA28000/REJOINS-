@@ -668,6 +668,25 @@ const [accessible, setAccessible] = useState(false);
 const [maxParticipants, setMaxParticipants] = useState('');
 const [numberMissing, setNumberMissing] = useState(false);
 
+// « Tout effacer » sur la page Créer : on repart d’un formulaire vide.
+const clearCreateForm = () => {
+  if (typeof window !== 'undefined' && window.confirm && !window.confirm('Effacer tout ce que tu as écrit ?')) return;
+  setTitle('');
+  setDescription('');
+  setCategory('Sortie');
+  setDate('');
+  setTime('');
+  setEndTime('');
+  setPlace('');
+  setPlaceCity('');
+  setAccessible(false);
+  setMaxParticipants('');
+  setNumberMissing(false);
+  setShowPreview(false);
+  setShowCalendar(false);
+  setMessage('');
+};
+
 const changeCalendarMonth = (amount: number) => {
   setCalendarMonth(
     new Date(
@@ -3018,6 +3037,9 @@ const longitude =
           <Text style={[styles.subtitle, { marginBottom: 10 }]}>
             Réponds à 4 questions, c’est tout.
           </Text>
+          <TouchableOpacity accessibilityRole="button" style={{ alignSelf: 'flex-end', paddingVertical: 6 }} onPress={clearCreateForm}>
+            <Text style={{ color: '#B91C1C', fontWeight: '800', fontSize: 16 }}>🔄 Tout effacer</Text>
+          </TouchableOpacity>
           <Text style={{ color: '#4C28A0', fontSize: 20, fontWeight: '900', marginTop: 0, marginBottom: 8 }}>1. Quoi ?</Text>
 
           <TextInput {...KEYBOARD}
