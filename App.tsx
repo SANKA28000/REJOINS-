@@ -206,6 +206,22 @@ function matchesSearch(text: string, query: string, category?: string) {
   return plain(query).split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
 }
 
+// Site de l'organisateur indiqué par DATAtourisme (jamais une adresse e-mail ni un téléphone).
+function officialSite(contact: any): string | null {
+  const links: string[] = [];
+  const visit = (value: any) => {
+    if (typeof value === 'string') {
+      const link = value.trim();
+      if (/^https?:\/\/[^\s]+$/i.test(link)) links.push(link);
+      else if (/^www\.[^\s]+\.[a-z]{2,}/i.test(link)) links.push(`https://${link}`);
+    } else if (value && typeof value === 'object') {
+      Object.values(value).forEach(visit);
+    }
+  };
+  visit(contact);
+  return links[0] || null;
+}
+
 // Choisit la photo d'illustration d'une activité DATAtourisme (début de mot, pour que « art » ne trouve pas « Chartres »).
 function externalKind(title: string, description: string) {
   const rules: [string, string, RegExp][] = [
@@ -2935,6 +2951,17 @@ const longitude =
               longitude={longitude}
               styles={styles}
             />
+
+            {/* Billets et réservations : uniquement chez l’organisateur, jamais dans REJOINS. */}
+            {officialSite(event?.hasContact) ? (
+              <TouchableOpacity
+                accessibilityRole="link"
+                style={[styles.secondaryButton, { marginTop: 8, marginBottom: 0 }]}
+                onPress={() => Linking.openURL(officialSite(event?.hasContact) as string)}
+              >
+                <Text style={styles.secondaryButtonText}>🎟️ Infos et billets (site officiel)</Text>
+              </TouchableOpacity>
+            ) : null}
 
             {/* DATAtourisme ne fournit pas de vidéo : on ouvre une recherche YouTube. */}
             <TouchableOpacity
