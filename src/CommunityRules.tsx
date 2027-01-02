@@ -10,7 +10,7 @@ const RULES: [string, string][] = [
   ['🏪', 'Professionnels : pas de publicité sans l’accord de REJOINS. Écris à sankarejoins28@gmail.com.'],
   ['🤝', 'Respecte chacun : pas d’insultes, de menaces, de harcèlement ni de discrimination.'],
   ['🙋', 'Sois toi-même : ton vrai prénom et une photo qui t’appartient, pas de faux profil.'],
-  ['💶', 'Ne demande jamais d’argent et ne fais pas de publicité ou de vente.'],
+  ['💶', 'Ne demande jamais d’argent. Pas de publicité, de vente ni de demande de service (coiffeur, ménage, emploi, logement…) : on propose seulement des activités à partager.'],
   ['🚫', 'Aucun contenu sexuel, violent ou illégal.'],
   ['🕊️', 'Pas de racisme, de politique ni de propos qui sèment la haine.'],
   ['🎭', 'Les fausses activités (faux concert, faux événement…) sont interdites et supprimées.'],

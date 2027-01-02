@@ -1747,7 +1747,7 @@ if (
     if (error) {
   console.log('ERREUR CRÉATION ACTIVITÉ :', error);
   if (error.message.includes('ACTIVITE_INTERDITE')) {
-    const refus = 'Activité refusée : elle contient un sujet interdit sur REJOINS (violence, haine, politique, mineurs, sexe, drogue, armes, argent…).';
+    const refus = 'Activité refusée : elle contient un sujet interdit sur REJOINS (violence, haine, politique, mineurs, sexe, drogue, armes, argent, vente, recherche de service…).';
     setMessage(refus);
     if (typeof window !== 'undefined' && window.alert) window.alert(refus);
   } else if (error.message.includes('TROP_ACTIVITES')) {
