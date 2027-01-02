@@ -1668,8 +1668,8 @@ async function openDirectChat(member: DirectMember) {
 
     const maximum = Number(maxParticipants);
 
-    if (!Number.isInteger(maximum) || maximum < 1) {
-      setMessage('Choisis le nombre maximum de participants.');
+    if (!Number.isInteger(maximum) || maximum < 2) {
+      setMessage('Il faut au moins 2 personnes : toi et une autre.');
       return;
     }
 
@@ -2982,7 +2982,7 @@ const longitude =
         !date && 'la date',
         !time && 'l’heure de début',
         !endTime && 'l’heure de fin',
-        !(Number(maxParticipants) >= 1) && 'le nombre de participants',
+        !(Number(maxParticipants) >= 2) && 'le nombre de personnes (2 au minimum)',
         !!date && !!time && new Date(`${date}T${time}:00`) <= new Date() && 'une date et une heure à venir',
       ].filter(Boolean);
       return (
@@ -3299,10 +3299,10 @@ const longitude =
               <MembersIcon size={18} />
               <Text style={{ color: '#211A3D', fontSize: 17, fontWeight: '800', flexShrink: 1 }}>4. Combien de personnes ?</Text>
             </View>
-            <Text style={{ color: '#3D3857', fontSize: 15, marginBottom: 6 }}>Le maximum de participants.</Text>
+            <Text style={{ color: '#3D3857', fontSize: 15, marginBottom: 6 }}>Toi compris : 2 au minimum.</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
               <TouchableOpacity
-                onPress={() => setMaxParticipants(maxParticipants && Number(maxParticipants) > 1 ? String(Number(maxParticipants) - 1) : '')}
+                onPress={() => setMaxParticipants(maxParticipants && Number(maxParticipants) > 2 ? String(Number(maxParticipants) - 1) : '')}
                 style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#E6E2F5', alignItems: 'center', justifyContent: 'center' }}
                 accessibilityLabel="Un participant de moins"
               >
@@ -3318,7 +3318,7 @@ const longitude =
                 accessibilityLabel="Nombre maximum de participants"
               />
               <TouchableOpacity
-                onPress={() => setMaxParticipants(String(Math.min((Number(maxParticipants) || 0) + 1, 9999)))}
+                onPress={() => setMaxParticipants(String(Math.max(2, Math.min((Number(maxParticipants) || 0) + 1, 9999))))}
                 style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: '#7657E8', alignItems: 'center', justifyContent: 'center' }}
                 accessibilityLabel="Un participant de plus"
               >
